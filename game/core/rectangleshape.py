@@ -11,9 +11,8 @@ class RectangleShape(pygame.sprite.Sprite):
         else:
             super().__init__()
 
-        self.position: pygame.Vector2 = pygame.Vector2(x, y)
-        self.width = width
-        self.height = height
+        self.rect = pygame.Rect(0, 0, width, height)
+        self.rect.center = (x, y)
 
     def draw(self, screen: pygame.Surface) -> None:
         # must override
