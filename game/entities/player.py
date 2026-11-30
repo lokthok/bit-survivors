@@ -24,11 +24,15 @@ class Player(CircleShape):
     def rotate(self, dt):
         self.rotation += s.PLAYER_TURN_SPEED * dt
     
-    def move(self, dt):
+    def move_up_down(self, dt):
         unit_vector = pygame.Vector2(0, 1)
-        rotated_vector = unit_vector.rotate(self.rotation)
-        rotated_with_speed_vector = rotated_vector * s.PLAYER_SPEED * dt
-        self.position += rotated_with_speed_vector
+        speed_vector = s.PLAYER_SPEED * dt
+        self.position.y += speed_vector
+
+    def move_left_right(self, dt):
+        unit_vector = pygame.Vector2(0, 1)
+        speed_vector = s.PLAYER_SPEED * dt
+        self.position.x += speed_vector
 
     def update(self, dt: float) -> None:
         self.shoot_timer -= dt
@@ -36,15 +40,13 @@ class Player(CircleShape):
         keys = pygame.key.get_pressed()
 
         if keys[pygame.K_a]:
-            self.rotate(-dt)
+            self.move_left_right(-dt)
         if keys[pygame.K_d]:
-            self.rotate(dt)
+            self.move_left_right(dt)
         if keys[pygame.K_w]:
-            self.move(dt)
+            self.move_up_down(-dt)
         if keys[pygame.K_s]:
-            self.move(-dt)
-        if keys[pygame.K_SPACE]:
-            self.shoot()
+            self.move_up_down(dt)
     
     def shoot(self):
         if self.shoot_timer > 0:
