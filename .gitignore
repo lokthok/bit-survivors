@@ -1,1 +1,14 @@
-build/
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment (uv)
+.venv/
+
+# Boot.dev logger output
+*.jsonl
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
