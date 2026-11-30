@@ -2,9 +2,7 @@ import pygame
 from player import Player
 from asteroid import Asteroid
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT
-from logger import log_state
 from asteroidfield import AsteroidField
-from logger import log_event
 import sys
 from shot import Shot
 
@@ -17,7 +15,6 @@ def game_loop(updatable, drawable, screen, clock, asteroids, player, shots):
     dt = 0.0
 
     while True:
-        log_state()
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -32,12 +29,10 @@ def game_loop(updatable, drawable, screen, clock, asteroids, player, shots):
         
         for asteroid in asteroids:
             if asteroid.collides_with(player):
-                log_event("player_hit")
                 print("Game over!")
                 sys.exit()
             for shot in shots:
                 if asteroid.collides_with(shot):
-                    log_event("asteroid_shot")
                     asteroid.split()
                     shot.kill()
 

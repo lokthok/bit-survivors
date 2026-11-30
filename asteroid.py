@@ -2,7 +2,6 @@ import pygame
 from circleshape import CircleShape
 import constants as c
 import random
-from logger import log_event
 
 
 class Asteroid(CircleShape):
@@ -21,7 +20,6 @@ class Asteroid(CircleShape):
         if self.radius <= c.ASTEROID_MIN_RADIUS:
             return
         
-        log_event("asteroid_split")
 
         angle = random.uniform(20, 50)
         vec1 = self.velocity.rotate(angle)
