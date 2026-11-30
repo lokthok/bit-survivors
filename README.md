@@ -14,6 +14,8 @@ Ob das Spiel später nach C++ und OpenGL portiert wird, entscheide ich, wenn die
 
 Geplante Features und aktueller Stand: siehe [ROADMAP.md](ROADMAP.md).
 
+Aufbau des Codes und getroffene Entscheidungen: siehe [docs/](docs/README.md).
+
 ## Voraussetzungen
 
 - [uv](https://docs.astral.sh/uv/)
