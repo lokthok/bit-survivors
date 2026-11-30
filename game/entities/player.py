@@ -9,10 +9,11 @@ class Player(CircleShape):
         super().__init__(x, y, s.PLAYER_RADIUS)
         self.rotation = 0
         self.shoot_timer = 0
+        self.facing = pygame.Vector2(0, -1)
 
     def triangle(self) -> list[pygame.Vector2]:
-        forward = pygame.Vector2(0, 1).rotate(self.rotation)
-        right = pygame.Vector2(0, 1).rotate(self.rotation + 90) * self.radius / 1.5
+        forward = self.facing
+        right = self.facing.rotate(self.rotation + 90) * self.radius / 1.5
         a = self.position + forward * self.radius
         b = self.position - forward * self.radius - right
         c = self.position - forward * self.radius + right
@@ -21,33 +22,30 @@ class Player(CircleShape):
     def draw(self, screen):
         pygame.draw.polygon(screen, "white", self.triangle(), s.LINE_WIDTH)
 
-    def rotate(self, dt):
-        self.rotation += s.PLAYER_TURN_SPEED * dt
+    def get_facing(self, keys) -> pygame.Vector2:
+        facing = pygame.Vector2(
+            keys[pygame.K_d] - keys[pygame.K_a],
+            keys[pygame.K_s] - keys[pygame.K_w],
+        )
+        return facing
     
-    def move_up_down(self, dt):
-        unit_vector = pygame.Vector2(0, 1)
-        speed_vector = s.PLAYER_SPEED * dt
-        self.position.y += speed_vector
+    def move(self, dt: float) -> None:
+        speed_vector = self.facing * s.PLAYER_SPEED * dt
+        self.position += speed_vector
 
-    def move_left_right(self, dt):
-        unit_vector = pygame.Vector2(0, 1)
-        speed_vector = s.PLAYER_SPEED * dt
-        self.position.x += speed_vector
 
     def update(self, dt: float) -> None:
+        keys = pygame.key.get_pressed()
+        facing = self.get_facing(keys)
+        if facing != (0, 0):
+            facing = facing.normalize()
+            self.facing = facing
+            self.move(dt)
+           
         self.shoot_timer -= dt
 
-        keys = pygame.key.get_pressed()
+ 
 
-        if keys[pygame.K_a]:
-            self.move_left_right(-dt)
-        if keys[pygame.K_d]:
-            self.move_left_right(dt)
-        if keys[pygame.K_w]:
-            self.move_up_down(-dt)
-        if keys[pygame.K_s]:
-            self.move_up_down(dt)
-    
     def shoot(self):
         if self.shoot_timer > 0:
             return
