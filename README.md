@@ -10,6 +10,10 @@ Ausgangspunkt ist das Asteroids-Projekt von Boot.dev. Darauf baut Bit Survivors 
 
 Ob das Spiel später nach C++ und OpenGL portiert wird, entscheide ich, wenn die Python-Version fertig ist.
 
+## Roadmap
+
+Geplante Features und aktueller Stand: siehe [ROADMAP.md](ROADMAP.md).
+
 ## Voraussetzungen
 
 - [uv](https://docs.astral.sh/uv/)
