@@ -11,6 +11,7 @@ class Player(CircleShape):
         self.shoot_timer = 0
         self.facing = pygame.Vector2(0, -1)
 
+
     def triangle(self) -> list[pygame.Vector2]:
         forward = self.facing
         right = self.facing.rotate(self.rotation + 90) * self.radius / 1.5
@@ -19,8 +20,10 @@ class Player(CircleShape):
         c = self.position - forward * self.radius + right
         return [a, b, c]
 
+
     def draw(self, screen):
         pygame.draw.polygon(screen, "white", self.triangle(), s.LINE_WIDTH)
+
 
     def get_facing(self, keys) -> pygame.Vector2:
         facing = pygame.Vector2(
@@ -28,7 +31,8 @@ class Player(CircleShape):
             keys[pygame.K_s] - keys[pygame.K_w],
         )
         return facing
-    
+
+
     def move(self, dt: float) -> None:
         speed_vector = self.facing * s.PLAYER_SPEED * dt
         self.position += speed_vector
@@ -44,7 +48,6 @@ class Player(CircleShape):
            
         self.shoot_timer -= dt
 
- 
 
     def shoot(self):
         if self.shoot_timer > 0:
