@@ -4,7 +4,7 @@ Sortiert nach Abhängigkeiten: Jeder Meilenstein baut auf den vorherigen auf.
 
 ## 1. Grundgerüst Survivors
 
-- [ ] Fenster auf 1920×1080 vergrößern
+- [x] Fenster auf 1920×1080 vergrößern
 - [ ] Spieler bewegt sich in alle Richtungen (WASD), keine Rotation mehr
 - [ ] Letzte Bewegungsrichtung als Blickrichtung speichern (für Richtungswaffen)
 - [ ] Kamera zentriert auf den Spieler: Trennung von Welt- und Bildschirmkoordinaten
