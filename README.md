@@ -18,3 +18,5 @@ Den Befehl unten an `~/.zshrc.local` anhängen und laden:
 echo "alias runbs='cmake --build ~/codeforge/github/lokthok/bit-survivors/build && ~/codeforge/github/lokthok/bit-survivors/build/game'" >> ~/.zshrc.local
 source ~/.zshrc.local
 ```
+
+*Das Grundgerüst basiert auf dem Asteroids-Projekt von Boot.dev und wurde von mir zu einem Vampire-Survivors-artigen Spiel erweitert.*
