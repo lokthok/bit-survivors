@@ -1,7 +1,7 @@
 [project]
 name = "bit-survivors"
 version = "0.1.0"
-description = "Add your description here"
+description = "Ein Vampire-Survivors-Like in Python mit Pygame"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
