@@ -1,10 +1,10 @@
 import pygame
-from player import Player
-from asteroid import Asteroid
-from constants import SCREEN_WIDTH, SCREEN_HEIGHT
-from asteroidfield import AsteroidField
+from game.entities.player import Player
+from game.entities.enemies.asteroid import Asteroid
+from game.settings import SCREEN_WIDTH, SCREEN_HEIGHT
+from game.systems.spawner import AsteroidField
 import sys
-from shot import Shot
+from game.weapons.shot import Shot
 
 
 def delta_time(clock):
