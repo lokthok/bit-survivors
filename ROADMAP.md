@@ -8,7 +8,7 @@ Sortiert nach Abhängigkeiten: Jeder Meilenstein baut auf den vorherigen auf.
 - [x] Spieler bewegt sich in alle Richtungen (WASD), keine Rotation mehr
 - [x] Letzte Bewegungsrichtung als Blickrichtung speichern (für Richtungswaffen)
 - [x] Kamera zentriert auf den Spieler: Trennung von Welt- und Bildschirmkoordinaten
-- [ ] Spielfeld größer als das Fenster, mit festen Grenzen, die der Spieler nicht verlassen kann
+- [x] Spielfeld größer als das Fenster, mit festen Grenzen, die der Spieler nicht verlassen kann
 - [ ] Hintergrund: Raster aus Zeichen (`-`, `+`, `|`), stark ausgegraut, bewegt sich mit der Welt, damit Bewegung sichtbar wird
 - [ ] Standardgegner laufen auf den Spieler zu, deutlich langsamer als die Asteroiden
 - [ ] Standardwaffe (heutiger Shot) feuert automatisch im eigenen Intervall auf den nächsten Gegner; manuelles Schießen entfällt

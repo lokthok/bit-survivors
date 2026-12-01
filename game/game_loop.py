@@ -7,13 +7,14 @@ from game.settings import SCREEN_WIDTH, SCREEN_HEIGHT, MAP_WIDTH, MAP_HEIGHT
 from game.systems.spawner import AsteroidField
 import sys
 from game.weapons.shot import Shot
+from game.maps.grid import Grid
 
 
 def delta_time(clock):
     return clock.tick(60) / 1000
 
 
-def game_loop(updatable, drawable, screen, clock, camera, map, asteroids, player, shots):
+def game_loop(updatable, drawable, screen, clock, camera, map, asteroids, player, shots, grid):
     dt = 0.0
 
     while True:
@@ -28,6 +29,7 @@ def game_loop(updatable, drawable, screen, clock, camera, map, asteroids, player
         camera_offset = camera.offset()
 
         screen.fill("black")
+        grid.draw(screen, camera_offset)
         for obj in drawable:
             obj.draw(screen, camera_offset)
 
@@ -67,4 +69,7 @@ def run_game():
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, map.rect)
     asteroid_field = AsteroidField()
 
-    game_loop(updatable, drawable, screen, clock, camera, map, asteroids, player, shots)
+    grid = Grid(map.rect)
+    
+
+    game_loop(updatable, drawable, screen, clock, camera, map, asteroids, player, shots, grid)
