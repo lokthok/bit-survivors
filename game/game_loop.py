@@ -50,7 +50,6 @@ def run_game():
 
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     clock = pygame.time.Clock()
-    camera = Camera(x=SCREEN_WIDTH / 2, y=SCREEN_HEIGHT / 2)
 
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
@@ -64,7 +63,8 @@ def run_game():
     Shot.containers = (shots, updatable, drawable)
 
     map = Map(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, MAP_WIDTH, MAP_HEIGHT)
-    player = Player(x=SCREEN_WIDTH / 2, y=SCREEN_HEIGHT / 2)
+    camera = Camera(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, map.rect)
+    player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, map.rect)
     asteroid_field = AsteroidField()
 
     game_loop(updatable, drawable, screen, clock, camera, map, asteroids, player, shots)

@@ -5,11 +5,17 @@ from game.weapons.shot import Shot
 
 
 class Player(CircleShape):
-    def __init__(self, x, y):
+    # Von CircleShape geerbt:
+    #   self.position  Vector2, Mittelpunkt in Weltkoordinaten
+    #   self.velocity  Vector2, Geschwindigkeit (beim Spieler ungenutzt)
+    #   self.radius    float, Radius der Hitbox (hier s.PLAYER_RADIUS)
+    #   collides_with(other)  Kreis-Kollision über Abstand der Mittelpunkte
+    def __init__(self, x, y, bounds):
         super().__init__(x, y, s.PLAYER_RADIUS)
         self.rotation = 0
         self.shoot_timer = 0
         self.facing = pygame.Vector2(0, -1)
+        self.bounds = bounds
 
 
     def triangle(self, offset) -> list[pygame.Vector2]:
@@ -23,8 +29,8 @@ class Player(CircleShape):
 
 
     def draw(self, screen, offset):
-        triangle_offset = self.triangle(offset)
-        pygame.draw.polygon(screen, "white", triangle_offset, s.LINE_WIDTH)
+        screen_pos = self.triangle(offset)
+        pygame.draw.polygon(screen, "white", screen_pos, s.LINE_WIDTH)
 
 
     def get_facing(self, keys) -> pygame.Vector2:
@@ -38,6 +44,8 @@ class Player(CircleShape):
     def move(self, dt: float) -> None:
         speed_vector = self.facing * s.PLAYER_SPEED * dt
         self.position += speed_vector
+        self.position.x = pygame.math.clamp(self.position.x, self.bounds.left + self.radius, self.bounds.right - self.radius)
+        self.position.y = pygame.math.clamp(self.position.y, self.bounds.top + self.radius, self.bounds.bottom - self.radius)
 
 
     def update(self, dt: float) -> None:
