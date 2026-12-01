@@ -9,7 +9,7 @@ Sortiert nach Abhängigkeiten: Jeder Meilenstein baut auf den vorherigen auf.
 - [x] Letzte Bewegungsrichtung als Blickrichtung speichern (für Richtungswaffen)
 - [x] Kamera zentriert auf den Spieler: Trennung von Welt- und Bildschirmkoordinaten
 - [x] Spielfeld größer als das Fenster, mit festen Grenzen, die der Spieler nicht verlassen kann
-- [ ] Hintergrund: Raster aus Zeichen (`-`, `+`, `|`), stark ausgegraut, bewegt sich mit der Welt, damit Bewegung sichtbar wird
+- [x] Hintergrund: Raster aus Zeichen (`-`, `+`, `|`), stark ausgegraut, bewegt sich mit der Welt, damit Bewegung sichtbar wird
 - [ ] Standardgegner laufen auf den Spieler zu, deutlich langsamer als die Asteroiden
 - [ ] Standardwaffe (heutiger Shot) feuert automatisch im eigenen Intervall auf den nächsten Gegner; manuelles Schießen entfällt
 
