@@ -11,8 +11,8 @@ class Camera:
 
     def follow(self, target):
         self.position = target.position.copy()
-        self.position.x = pygame.math.clamp(self.position.x, self.bounds.left + self.center.x - 50, self.bounds.right - self.center.x + 50)
-        self.position.y = pygame.math.clamp(self.position.y, self.bounds.top + self.center.y - 50, self.bounds.bottom - self.center.y + 50)
+        self.position.x = pygame.math.clamp(self.position.x, self.bounds.left + self.center.x - s.CAMERA_MARGIN, self.bounds.right - self.center.x + s.CAMERA_MARGIN)
+        self.position.y = pygame.math.clamp(self.position.y, self.bounds.top + self.center.y - s.CAMERA_MARGIN, self.bounds.bottom - self.center.y + s.CAMERA_MARGIN)
 
 
     def offset(self):
