@@ -8,5 +8,6 @@ class Map(RectangleShape):
         super().__init__(x, y, width, height)
 
 
-    def draw(self, screen):
-        pygame.draw.rect(screen, "orange", self.rect, s.LINE_WIDTH)
+    def draw(self, screen, offset):
+        rect_offset = self.rect.move(offset)
+        pygame.draw.rect(screen, "orange", rect_offset, s.LINE_WIDTH)

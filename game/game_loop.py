@@ -1,4 +1,5 @@
 import pygame
+from game.core.camera import Camera
 from game.maps.map import Map
 from game.entities.player import Player
 from game.entities.enemies.asteroid import Asteroid
@@ -12,7 +13,7 @@ def delta_time(clock):
     return clock.tick(60) / 1000
 
 
-def game_loop(updatable, drawable, screen, clock, map, asteroids, player, shots):
+def game_loop(updatable, drawable, screen, clock, camera, map, asteroids, player, shots):
     dt = 0.0
 
     while True:
@@ -23,15 +24,17 @@ def game_loop(updatable, drawable, screen, clock, map, asteroids, player, shots)
                 return
 
         updatable.update(dt)
+        camera.follow(player)
+        camera_offset = camera.offset()
 
         screen.fill("black")
         for obj in drawable:
-            obj.draw(screen)
-        
+            obj.draw(screen, camera_offset)
+
         for asteroid in asteroids:
             if asteroid.collides_with(player):
                 print("Game over!")
-                sys.exit()
+                # sys.exit()
             for shot in shots:
                 if asteroid.collides_with(shot):
                     asteroid.split()
@@ -47,7 +50,7 @@ def run_game():
 
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     clock = pygame.time.Clock()
-
+    camera = Camera(x=SCREEN_WIDTH / 2, y=SCREEN_HEIGHT / 2)
 
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
@@ -64,4 +67,4 @@ def run_game():
     player = Player(x=SCREEN_WIDTH / 2, y=SCREEN_HEIGHT / 2)
     asteroid_field = AsteroidField()
 
-    game_loop(updatable, drawable, screen, clock, map, asteroids, player, shots)
+    game_loop(updatable, drawable, screen, clock, camera, map, asteroids, player, shots)

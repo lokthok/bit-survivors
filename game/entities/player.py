@@ -12,17 +12,19 @@ class Player(CircleShape):
         self.facing = pygame.Vector2(0, -1)
 
 
-    def triangle(self) -> list[pygame.Vector2]:
+    def triangle(self, offset) -> list[pygame.Vector2]:
+        screen_pos = self.position + offset
         forward = self.facing
         right = self.facing.rotate(self.rotation + 90) * self.radius / 1.5
-        a = self.position + forward * self.radius
-        b = self.position - forward * self.radius - right
-        c = self.position - forward * self.radius + right
+        a = screen_pos + forward * self.radius
+        b = screen_pos - forward * self.radius - right
+        c = screen_pos - forward * self.radius + right
         return [a, b, c]
 
 
-    def draw(self, screen):
-        pygame.draw.polygon(screen, "white", self.triangle(), s.LINE_WIDTH)
+    def draw(self, screen, offset):
+        triangle_offset = self.triangle(offset)
+        pygame.draw.polygon(screen, "white", triangle_offset, s.LINE_WIDTH)
 
 
     def get_facing(self, keys) -> pygame.Vector2:
