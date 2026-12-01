@@ -5,6 +5,7 @@ from game.entities.player import Player
 from game.entities.enemies.bit import Bit
 from game import settings as s
 from game.systems.spawner import Spawner
+from game.systems.separation import separate
 import sys
 from game.weapons.shot import Shot
 from game.maps.grid import Grid
@@ -25,6 +26,8 @@ def game_loop(updatable, drawable, screen, clock, camera, map, bits, player, sho
                 return
 
         updatable.update(dt)
+        separate(bits)
+        player.shoot(bits)
         camera.follow(player)
         camera_offset = camera.offset()
 
@@ -33,15 +36,14 @@ def game_loop(updatable, drawable, screen, clock, camera, map, bits, player, sho
         for obj in drawable:
             obj.draw(screen, camera_offset)
 
-        # TODO: Kollision neu bauen (Schaden/Tod in der Gegnerklasse)
-        # for bit in bits:
-        #     if bit.collides_with(player):
-        #         print("Game over!")
-        #         # sys.exit()
-        #     for shot in shots:
-        #         if bit.collides_with(shot):
-        #             bit.split()
-        #             shot.kill()
+        # Treffer: Schuss und Gegner verschwinden. Später über take_damage() in der Gegnerklasse.
+        # Kontaktschaden am Spieler folgt mit den Lebenspunkten.
+        for bit in bits:
+            for shot in shots:
+                if bit.collides_with(shot):
+                    bit.kill()
+                    shot.kill()
+                    break
 
 
         pygame.display.flip()

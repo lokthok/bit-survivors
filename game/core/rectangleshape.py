@@ -33,5 +33,14 @@ class RectangleShape(pygame.sprite.Sprite):
 
 
     def collides_with(self, other):
-        # wip
-        pass
+        # other ist ein Kreis (Spieler oder Projektil).
+        # Kreismittelpunkt auf das Rechteck begrenzen: ergibt den Punkt im Rechteck, der dem Kreis am nächsten liegt.
+        left = self.position.x - self.width / 2
+        right = self.position.x + self.width / 2
+        top = self.position.y - self.height / 2
+        bottom = self.position.y + self.height / 2
+        closest = pygame.Vector2(
+            pygame.math.clamp(other.position.x, left, right),
+            pygame.math.clamp(other.position.y, top, bottom),
+        )
+        return other.position.distance_to(closest) <= other.radius

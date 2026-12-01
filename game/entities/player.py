@@ -61,12 +61,17 @@ class Player(CircleShape):
         self.shoot_timer -= dt
 
 
-    def shoot(self):
+    def shoot(self, targets):
+        # Feuert automatisch im eigenen Intervall auf den nächsten Gegner in Reichweite
         if self.shoot_timer > 0:
             return
+        in_range = [t for t in targets if self.position.distance_to(t.position) <= s.PLAYER_ATTACK_RANGE]
+        if len(in_range) == 0:
+            return
+        # distance_squared_to reicht zum Vergleichen und spart die Wurzel
+        nearest = min(in_range, key=lambda enemy: self.position.distance_squared_to(enemy.position))
+        direction = nearest.position - self.position
+        if direction.length() == 0:
+            return
         self.shoot_timer = s.PLAYER_SHOOT_COOLDOWN_SECONDS
-        shot = Shot(self.position.x, self.position.y)
-        unit_vector = pygame.Vector2(0, 1)
-        rotated_vector = unit_vector.rotate(self.rotation)
-        rotated_with_speed_vector = rotated_vector * s.PLAYER_SHOOT_SPEED
-        shot.velocity = rotated_with_speed_vector
+        shot = Shot(self.position.x, self.position.y, nearest)

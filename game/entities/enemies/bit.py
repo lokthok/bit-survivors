@@ -7,6 +7,7 @@ class Bit(RectangleShape):
     def __init__(self, x: float, y: float, target) -> None:
         super().__init__(x, y, s.BIT_SIZE, s.BIT_SIZE)
         self.target = target
+        self.push_radius = s.BIT_SIZE / 2
 
 
     def update(self, dt):
