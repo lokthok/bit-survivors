@@ -15,7 +15,7 @@ class Asteroid(CircleShape):
 
 
     def draw(self, screen, offset):
-        screen_pos = self.position + offset
+        screen_pos = self.screen_position(offset)
         pygame.draw.circle(screen, "white", screen_pos, self.radius, s.LINE_WIDTH)
 
     def update(self, dt: float) -> None:

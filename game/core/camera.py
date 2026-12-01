@@ -16,4 +16,5 @@ class Camera:
 
 
     def offset(self):
-        return self.center - self.position
+        offset = self.center - self.position
+        return pygame.Vector2(round(offset.x), round(offset.y))

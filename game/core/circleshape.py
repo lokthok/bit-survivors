@@ -15,6 +15,12 @@ class CircleShape(pygame.sprite.Sprite):
         self.velocity = pygame.Vector2(0, 0)
         self.radius = radius
 
+    def screen_position(self, offset: pygame.Vector2) -> pygame.Vector2:
+        # Weltposition auf ganze Pixel runden, dann um den (ganzzahligen) Kamera-Offset verschieben.
+        # So landen alle Objekte jedes Bild auf demselben Pixelraster und zittern nicht.
+        return pygame.Vector2(round(self.position.x), round(self.position.y)) + offset
+
+
     def draw(self, screen: pygame.Surface) -> None:
         # must override
         pass

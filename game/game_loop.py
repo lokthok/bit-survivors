@@ -2,19 +2,19 @@ import pygame
 from game.core.camera import Camera
 from game.maps.map import Map
 from game.entities.player import Player
-from game.entities.enemies.asteroid import Asteroid
-from game.settings import SCREEN_WIDTH, SCREEN_HEIGHT, MAP_WIDTH, MAP_HEIGHT
-from game.systems.spawner import AsteroidField
+from game.entities.enemies.bit import Bit
+from game import settings as s
+from game.systems.spawner import Spawner
 import sys
 from game.weapons.shot import Shot
 from game.maps.grid import Grid
 
 
 def delta_time(clock):
-    return clock.tick(60) / 1000
+    return clock.tick() / 1000
 
 
-def game_loop(updatable, drawable, screen, clock, camera, map, asteroids, player, shots, grid):
+def game_loop(updatable, drawable, screen, clock, camera, map, bits, player, shots, grid):
     dt = 0.0
 
     while True:
@@ -33,14 +33,15 @@ def game_loop(updatable, drawable, screen, clock, camera, map, asteroids, player
         for obj in drawable:
             obj.draw(screen, camera_offset)
 
-        for asteroid in asteroids:
-            if asteroid.collides_with(player):
-                print("Game over!")
-                # sys.exit()
-            for shot in shots:
-                if asteroid.collides_with(shot):
-                    asteroid.split()
-                    shot.kill()
+        # TODO: Kollision neu bauen (Schaden/Tod in der Gegnerklasse)
+        # for bit in bits:
+        #     if bit.collides_with(player):
+        #         print("Game over!")
+        #         # sys.exit()
+        #     for shot in shots:
+        #         if bit.collides_with(shot):
+        #             bit.split()
+        #             shot.kill()
 
 
         pygame.display.flip()
@@ -50,26 +51,26 @@ def game_loop(updatable, drawable, screen, clock, camera, map, asteroids, player
 def run_game():
     pygame.init()
 
-    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+    screen = pygame.display.set_mode((s.SCREEN_WIDTH, s.SCREEN_HEIGHT), pygame.SCALED, vsync=1)
     clock = pygame.time.Clock()
 
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
-    asteroids = pygame.sprite.Group()
+    bits = pygame.sprite.Group()
     shots = pygame.sprite.Group()
 
     Map.containers = (drawable,)
     Player.containers = (updatable, drawable)
-    Asteroid.containers = (asteroids, updatable, drawable)
-    AsteroidField.containers = (updatable,)
+    Bit.containers = (bits, updatable, drawable)
+    Spawner.containers = (updatable,)
     Shot.containers = (shots, updatable, drawable)
 
-    map = Map(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, MAP_WIDTH, MAP_HEIGHT)
-    camera = Camera(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, map.rect)
-    player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, map.rect)
-    asteroid_field = AsteroidField()
+    map = Map(s.SCREEN_WIDTH / 2, s.SCREEN_HEIGHT / 2, s.MAP_WIDTH, s.MAP_HEIGHT)
+    camera = Camera(s.SCREEN_WIDTH / 2, s.SCREEN_HEIGHT / 2, map.get_rect())
+    player = Player(s.SCREEN_WIDTH / 2, s.SCREEN_HEIGHT / 2, map.get_rect())
+    spawner = Spawner(Bit, player, 1.0)
 
-    grid = Grid(map.rect)
+    grid = Grid(map.get_rect())
     
 
-    game_loop(updatable, drawable, screen, clock, camera, map, asteroids, player, shots, grid)
+    game_loop(updatable, drawable, screen, clock, camera, map, bits, player, shots, grid)

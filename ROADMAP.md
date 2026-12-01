@@ -10,7 +10,7 @@ Sortiert nach Abhängigkeiten: Jeder Meilenstein baut auf den vorherigen auf.
 - [x] Kamera zentriert auf den Spieler: Trennung von Welt- und Bildschirmkoordinaten
 - [x] Spielfeld größer als das Fenster, mit festen Grenzen, die der Spieler nicht verlassen kann
 - [x] Hintergrund: Raster aus Zeichen (`-`, `+`, `|`), stark ausgegraut, bewegt sich mit der Welt, damit Bewegung sichtbar wird
-- [ ] Standardgegner laufen auf den Spieler zu, deutlich langsamer als die Asteroiden
+- [x] Standardgegner laufen auf den Spieler zu, deutlich langsamer als die Asteroiden
 - [ ] Standardwaffe (heutiger Shot) feuert automatisch im eigenen Intervall auf den nächsten Gegner; manuelles Schießen entfällt
 
 ## 2. Kampf und Lebenspunkte
@@ -82,6 +82,7 @@ Nach dem Vorbild von Vampire Survivors: Der Build entsteht aus gefundenen Gegens
 
 - [ ] Event-System für Animationen und Effekte (Treffer, Tod, Level-up)
 - [ ] Grundsatzentscheidung zur Optik: reines 2D oder pseudo-isometrisch mit geometrischen Formen
+- [ ] Slime-Hüpfen: Gegner federn beim Laufen leicht, Breite und Höhe ändern sich periodisch gegeneinander (gedrückt/gestreckt), dezent statt übertrieben
 
 ## Vorerst ausgeklammert
 
