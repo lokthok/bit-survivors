@@ -5,11 +5,11 @@ from game.weapons.shot import Shot
 
 
 class Player(CircleShape):
-    # Von CircleShape geerbt:
-    #   self.position  Vector2, Mittelpunkt in Weltkoordinaten
-    #   self.velocity  Vector2, Geschwindigkeit (beim Spieler ungenutzt)
-    #   self.radius    float, Radius der Hitbox (hier s.PLAYER_RADIUS)
-    #   collides_with(other)  Kreis-Kollision über Abstand der Mittelpunkte
+    # Inherited from CircleShape:
+    # - self.position          Vector2   Mittelpunkt in Weltkoordinaten
+    # - self.velocity          Vector2   Geschwindigkeit
+    # - self.radius            float     Radius der Hitbox (hier s.PLAYER_RADIUS)
+    # - collides_with(other)   method    Kreis-Kollision über Abstand der Mittelpunkte
     def __init__(self, x, y, bounds):
         super().__init__(x, y, s.PLAYER_RADIUS)
         self.rotation = 0

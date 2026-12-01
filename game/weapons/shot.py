@@ -4,6 +4,11 @@ from game import settings as s
 
 
 class Shot(CircleShape):
+    # Inherited from CircleShape:
+    # - self.position          Vector2   Mittelpunkt in Weltkoordinaten
+    # - self.velocity          Vector2   Geschwindigkeit
+    # - self.radius            float     Radius der Hitbox (hier s.SHOT_RADIUS)
+    # - collides_with(other)   method    Kreis-Kollision über Abstand der Mittelpunkte
     def __init__(self, x: float, y: float) -> None:
         super().__init__(x, y, s.SHOT_RADIUS)
 
