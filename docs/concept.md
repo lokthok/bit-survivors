@@ -6,7 +6,7 @@ Survivors-Kampf (automatische Angriffe, der Spieler steuert nur die Bewegung) ko
 
 Abgrenzung zu Vampire Survivors: Der Build entsteht nicht zufällig während eines Runs, und Rerolls oder Bannen sind nicht nötig, um ihn zu erzwingen. Er wird zwischen den Runs gezielt zusammengestellt und durch Beute verbessert.
 
-Die technische Umsetzung steht in [architecture.md](architecture.md), die Reihenfolge des Ausbaus in der [Roadmap](../ROADMAP.md).
+Die technische Umsetzung steht in [architecture.md](architecture.md), die Reihenfolge des Ausbaus in der [Roadmap](ROADMAP.md).
 
 ## Spielablauf
 

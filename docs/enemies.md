@@ -2,7 +2,7 @@
 
 ## Aktueller Stand
 
-Einziger Gegnertyp im Spiel ist `Bit` (`game/entities/enemies/bit.py`), ein Quadrat auf Basis von `RectangleShape`. Es läuft direkt auf den Spieler zu. `Spawner` (`game/systems/spawner.py`) erzeugt in festen Abständen Bits im Abstand `SPAWN_DISTANCE` um den Spieler, außerhalb des Bildschirms. `separate()` (`game/systems/separation.py`) schiebt überlappende Gegner auseinander. Ein Treffer entfernt Bit und Schuss sofort, Lebenspunkte gibt es noch nicht. `Asteroid` liegt noch im Ordner, ist aber nicht mehr im Spiel.
+Einziger Gegnertyp im Spiel ist `Bit` (`game/entities/enemies/bit.py`), ein Quadrat auf Basis von `RectangleShape`. Es läuft direkt auf den Spieler zu. `Spawner` (`game/systems/spawner.py`) erzeugt in festen Abständen Bits im Abstand `SPAWN_DISTANCE` um den Spieler, außerhalb des Bildschirms. `separate()` (`game/systems/separation.py`) schiebt überlappende Gegner auseinander. Ein Treffer entfernt Bit und Schuss sofort, Lebenspunkte gibt es noch nicht.
 
 ## Geplante Struktur
 

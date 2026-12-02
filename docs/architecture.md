@@ -15,12 +15,12 @@ game/
     player.py
     enemies/
       bit.py            Standardgegner
-      asteroid.py       Altbestand aus Asteroids, nicht mehr im Spiel
   maps/
     map.py              Spielfeld mit festen Grenzen
     grid.py             Hintergrundraster aus Zeichen
   weapons/              Waffen und Projektile
-    shot.py
+    weapon.py           Weapon: Basisklasse, Abklingzeit, Reichweite, Zielwahl
+    bullet.py           Bullet: Projektil der Rifle, verfolgt sein Ziel
   systems/              Logik, die viele Objekte steuert
     spawner.py          Erzeugt in festen Abständen Gegner außerhalb des Bildschirms
     separation.py       Schiebt überlappende Gegner auseinander
@@ -48,7 +48,7 @@ Jeder Ordner mit Python-Code enthält eine `__init__.py`. `game/__init__.py` ble
 
 1. Events verarbeiten (Fenster schließen)
 2. `updatable.update(dt)`: alle Objekte bewegen sich und führen ihre Logik aus
-3. Gegner auseinanderschieben (`separate`), Spieler feuert (`player.shoot`)
+3. Gegner auseinanderschieben (`separate`). Gefeuert wird in Schritt 2: `Player.update()` ruft `update(dt)` bei jeder Waffe in `self.weapons` auf
 4. Kamera folgt dem Spieler, Offset einmal pro Frame berechnen
 5. Bildschirm leeren, Raster und alle Objekte aus `drawable` mit dem Offset zeichnen
 6. Kollisionen prüfen
@@ -63,7 +63,7 @@ Jeder Ordner mit Python-Code enthält eine `__init__.py`. `game/__init__.py` ble
 | `updatable` | alles mit Logik | einmal pro Frame `update(dt)` |
 | `drawable` | alles Sichtbare | einmal pro Frame `draw(screen, offset)` |
 | `bits` | Gegner | Kollisionsprüfung, Zielsuche, Separation |
-| `shots` | Projektile | Kollisionsprüfung |
+| `bullets` | Projektile | Kollisionsprüfung |
 
 Jede Klasse bekommt ein Klassenattribut `containers` mit den Groups, in die neue Exemplare automatisch eingetragen werden:
 
@@ -118,7 +118,7 @@ Spiellogik arbeitet auf einer flachen 2D-Ebene. Nur `draw()` entscheidet, wie ei
 
 ## Geplante Architektur
 
-Grundlage für das [Spielkonzept](concept.md). Die Reihenfolge der Umsetzung steht in der [Roadmap](../ROADMAP.md).
+Grundlage für das [Spielkonzept](concept.md). Die Reihenfolge der Umsetzung steht in der [Roadmap](ROADMAP.md).
 
 ### Komposition statt Vererbung
 

@@ -2,7 +2,11 @@
 
 ## Aktueller Stand
 
-Der Spieler feuert automatisch alle `PLAYER_SHOOT_COOLDOWN_SECONDS` auf den nächsten Gegner innerhalb von `PLAYER_ATTACK_RANGE` (`Player.shoot()`). `Shot` (`game/weapons/shot.py`) verfolgt sein Ziel, solange es lebt, fliegt nach dessen Tod zur letzten bekannten Position und verschwindet dort. Abklingzeit und Zielauswahl liegen noch im `Player`. Geplant ist, sie in eine eigene Klasse `Weapon` zu verschieben (siehe [architecture.md](architecture.md)).
+`Weapon` (`game/weapons/weapon.py`) hält Besitzer, Abklingzeit, Timer, Schaden, Reichweite, Projektilanzahl und die Gruppe der Ziele als Instanzattribute. Besitzer und Ziele sind Referenzen: Die Waffe braucht vom Besitzer nur `position` und kennt seinen Typ nicht, deshalb kann später auch ein Gegner oder ein Turret dieselbe Klasse nutzen. `update(dt)` zählt den Timer herunter und feuert nach Ablauf ein `Bullet` auf den nächsten Gegner in Reichweite.
+
+Die Standardwaffe ist die Rifle: eine `Weapon` mit den Werten `RIFLE_*` aus `settings.py`, keine eigene Klasse, weil sie sich nur in Werten unterscheidet. Sie wird in `run_game()` erzeugt und mit `player.weapons.append(weapon)` übergeben. `Player.update()` ruft jeden Frame bei jeder Waffe in `self.weapons` `update(dt)` auf.
+
+`Bullet` (`game/weapons/bullet.py`) verfolgt sein Ziel, solange es lebt, fliegt nach dessen Tod zur letzten bekannten Position und verschwindet dort. Schaden und Projektilanzahl sind angelegt, werden aber noch nicht genutzt: Ein Treffer entfernt Gegner und Projektil sofort, und es wird immer nur ein Ziel beschossen. Eine Basisklasse `Projectile` kommt mit der zweiten Variante (`Wave` für den Angriff des Bits).
 
 ## Grundprinzip
 
@@ -20,7 +24,7 @@ Waffe und Projektil sind getrennt: Die Waffe entscheidet, wann und wohin gefeuer
 
 | Typ | Verhalten |
 |---|---|
-| Zielsuchend | Feuert im Intervall auf die nächsten Gegner, ein Projektil pro Ziel. Standardwaffe, entsteht aus dem heutigen `Shot`. |
+| Zielsuchend | Feuert im Intervall auf die nächsten Gegner, ein Projektil pro Ziel. Standardwaffe, heute die Rifle mit `Bullet` als Projektil. |
 | Orbit | Projektile kreisen in einem Muster um den Spieler. |
 | Richtung | Feuert in die zuletzt gelaufene Richtung (Blickrichtung des Spielers). |
 | Aura | Bereich um den Spieler, der regelmäßig Schaden verursacht oder Effekte auslöst. |

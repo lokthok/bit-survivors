@@ -1,7 +1,6 @@
 import pygame
 from game.core.circleshape import CircleShape
 from game import settings as s
-from game.weapons.shot import Shot
 
 
 class Player(CircleShape):
@@ -13,10 +12,9 @@ class Player(CircleShape):
     def __init__(self, x, y, bounds):
         super().__init__(x, y, s.PLAYER_RADIUS)
         self.rotation = 0
-        self.shoot_timer = 0
         self.facing = pygame.Vector2(0, -1)
         self.bounds = bounds
-
+        self.weapons = []
 
     def triangle(self, offset) -> list[pygame.Vector2]:
         screen_pos = self.screen_position(offset)
@@ -57,21 +55,6 @@ class Player(CircleShape):
             facing = facing.normalize()
             self.facing = facing
             self.move(dt)
-           
-        self.shoot_timer -= dt
 
-
-    def shoot(self, targets):
-        # Feuert automatisch im eigenen Intervall auf den nächsten Gegner in Reichweite
-        if self.shoot_timer > 0:
-            return
-        in_range = [t for t in targets if self.position.distance_to(t.position) <= s.PLAYER_ATTACK_RANGE]
-        if len(in_range) == 0:
-            return
-        # distance_squared_to reicht zum Vergleichen und spart die Wurzel
-        nearest = min(in_range, key=lambda enemy: self.position.distance_squared_to(enemy.position))
-        direction = nearest.position - self.position
-        if direction.length() == 0:
-            return
-        self.shoot_timer = s.PLAYER_SHOOT_COOLDOWN_SECONDS
-        shot = Shot(self.position.x, self.position.y, nearest)
+        for weapon in self.weapons:
+            weapon.update(dt)

@@ -12,7 +12,7 @@ Ob das Spiel später nach C++ und OpenGL portiert wird, entscheide ich, wenn die
 
 ## Roadmap
 
-Geplante Features und aktueller Stand: siehe [ROADMAP.md](ROADMAP.md).
+Geplante Features und aktueller Stand: siehe [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Aufbau des Codes und getroffene Entscheidungen: siehe [docs/](docs/README.md).
 

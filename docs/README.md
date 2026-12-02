@@ -6,4 +6,4 @@
 - [Spielkonzept](concept.md): Spielablauf, Run und Knotenkarte, Extraction, Kampfdesign, Verkabelung
 - [Entscheidungen](decisions.md): getroffene Grundsatzentscheidungen mit Begründung
 
-Geplante Features und Fortschritt stehen in der [Roadmap](../ROADMAP.md).
+Geplante Features und Fortschritt stehen in der [Roadmap](ROADMAP.md).

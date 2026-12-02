@@ -1,6 +1,6 @@
 # Bit Survivors – Roadmap
 
-Sortiert nach Abhängigkeiten: Jeder Meilenstein baut auf den vorherigen auf. Spielkonzept: [docs/concept.md](docs/concept.md), Architektur: [docs/architecture.md](docs/architecture.md).
+Sortiert nach Abhängigkeiten: Jeder Meilenstein baut auf den vorherigen auf. Spielkonzept: [concept.md](concept.md), Architektur: [architecture.md](architecture.md).
 
 Leitlinie: Erst eine spielbare Schleife (Map → Fortschritt → Ende), dann die Systeme, auf denen Ausrüstung und Verkabelung aufbauen, dann Inhalte und Knotenkarte.
 
@@ -17,12 +17,13 @@ Leitlinie: Erst eine spielbare Schleife (Map → Fortschritt → Ende), dann die
 
 ## 2. Kampf und Lebenspunkte
 
-- [ ] `Weapon` aus `Player` herausziehen: Abklingzeit, Timer, Schaden, Reichweite, Projektilanzahl als Instanzattribute
-- [ ] `Player` hält eine Liste `self.weapons` und ruft bei jeder Waffe dieselbe Methode auf; die Waffe wird von außen übergeben
+- [x] `Weapon` aus `Player` herausziehen: Abklingzeit, Timer, Schaden, Reichweite, Projektilanzahl als Instanzattribute
+- [x] `Player` hält eine Liste `self.weapons` und ruft bei jeder Waffe dieselbe Methode auf; die Waffe wird von außen übergeben
 - [ ] Zielauswahl: Gegner in Reichweite sortieren, die ersten `n` anvisieren (Mehrfachschuss)
 - [ ] Basisklasse `Enemy` mit Lebenspunkten, `take_damage(amount, source)` und `die()`; Tod nur über `die()`
 - [ ] Lebenspunkte für den Spieler
 - [ ] Bit-Angriff als Schleife aus Zuständen mit Timer: verfolgen → aufladen (sichtbar) → Welle mit Radius um sich → Abklingzeit → verfolgen, bis das Bit zerstört ist
+- [ ] Basisklasse `Projectile` einführen, sobald mit `Wave` die zweite Variante neben `Bullet` entsteht; die Welle feuert das Bit über eine normale `Weapon` mit dem Spieler als Ziel
 - [ ] Kurze Unverwundbarkeit nach einem Treffer
 - [ ] Kollision Spieler gegen Gegner: Gegner blockieren, ohne Schaden zu verursachen
 - [ ] Treffereffekt: Gegner blinken kurz auf, wenn sie Schaden nehmen

@@ -7,15 +7,16 @@ from game import settings as s
 from game.systems.spawner import Spawner
 from game.systems.separation import separate
 import sys
-from game.weapons.shot import Shot
+from game.weapons.bullet import Bullet
 from game.maps.grid import Grid
+from game.weapons.weapon import Weapon
 
 
 def delta_time(clock):
     return clock.tick() / 1000
 
 
-def game_loop(updatable, drawable, screen, clock, camera, map, bits, player, shots, grid):
+def game_loop(updatable, drawable, screen, clock, camera, map, bits, player, bullets, grid):
     dt = 0.0
 
     while True:
@@ -27,7 +28,6 @@ def game_loop(updatable, drawable, screen, clock, camera, map, bits, player, sho
 
         updatable.update(dt)
         separate(bits)
-        player.shoot(bits)
         camera.follow(player)
         camera_offset = camera.offset()
 
@@ -39,10 +39,10 @@ def game_loop(updatable, drawable, screen, clock, camera, map, bits, player, sho
         # Treffer: Schuss und Gegner verschwinden. Später über take_damage() in der Gegnerklasse.
         # Kontaktschaden am Spieler folgt mit den Lebenspunkten.
         for bit in bits:
-            for shot in shots:
-                if bit.collides_with(shot):
+            for bullet in bullets:
+                if bit.collides_with(bullet):
                     bit.kill()
-                    shot.kill()
+                    bullet.kill()
                     break
 
 
@@ -56,23 +56,26 @@ def run_game():
     screen = pygame.display.set_mode((s.SCREEN_WIDTH, s.SCREEN_HEIGHT), pygame.SCALED, vsync=1)
     clock = pygame.time.Clock()
 
+
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
     bits = pygame.sprite.Group()
-    shots = pygame.sprite.Group()
+    bullets = pygame.sprite.Group()
 
     Map.containers = (drawable,)
     Player.containers = (updatable, drawable)
     Bit.containers = (bits, updatable, drawable)
     Spawner.containers = (updatable,)
-    Shot.containers = (shots, updatable, drawable)
+    Bullet.containers = (bullets, updatable, drawable)
 
     map = Map(s.SCREEN_WIDTH / 2, s.SCREEN_HEIGHT / 2, s.MAP_WIDTH, s.MAP_HEIGHT)
     camera = Camera(s.SCREEN_WIDTH / 2, s.SCREEN_HEIGHT / 2, map.get_rect())
     player = Player(s.SCREEN_WIDTH / 2, s.SCREEN_HEIGHT / 2, map.get_rect())
-    spawner = Spawner(Bit, player, 1.0)
+    weapon = Weapon(player, s.RIFLE_COOLDOWN, s.RIFLE_DAMAGE, s.RIFLE_RANGE, s.RIFLE_PROJECTILE_COUNT, bits)
+    player.weapons.append(weapon)
+    spawner = Spawner(Bit, player, s.SPAWN_INTERVAL)
 
     grid = Grid(map.get_rect())
     
 
-    game_loop(updatable, drawable, screen, clock, camera, map, bits, player, shots, grid)
+    game_loop(updatable, drawable, screen, clock, camera, map, bits, player, bullets, grid)
