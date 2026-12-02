@@ -58,7 +58,7 @@ Gegner verursachen standardmäßig keinen Kontaktschaden, sondern greifen mit an
 
 ## Spawning und Wellen
 
-Im Spielkonzept ist jeder Kampf eine Map auf der Knotenkarte. Ein Kampfraum ist geschafft, wenn die Fortschrittsleiste über eine festgelegte Zahl an Kills voll ist. Die folgenden Mechanismen steuern, welche Gegner innerhalb einer Map auftauchen.
+Im Spielkonzept ist jeder Kampf ein Raum im Level. Ein Kampfraum ist geschafft, wenn die Fortschrittsleiste über eine festgelegte Zahl an Kills voll ist. Die folgenden Mechanismen steuern, welche Gegner innerhalb einer Map auftauchen.
 
 Der Spawner hält eine Tabelle statt fest verdrahteter Klassen:
 

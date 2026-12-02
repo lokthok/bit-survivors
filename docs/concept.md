@@ -10,17 +10,18 @@ Die technische Umsetzung steht in [architecture.md](architecture.md), die Reihen
 
 ## Spielablauf
 
-### Run und Knotenkarte
+### Run und Level
 
-- Ein Run besteht aus mehreren kurzen Maps, die auf einer Knotenkarte mit Abzweigungen angeordnet sind (Vorbild: Slay the Spire).
-- Am Ende der Karte steht der Boss. Er ist der Hauptausgang und zugleich die wichtigste Quelle für Beute.
-- Nebel des Krieges: Welcher Knoten welchen Typ hat, ist erst nach dem Freischalten sichtbar.
-- Knotentypen (Ausbaustufen):
+- Ein Run führt durch ein Level aus mehreren kurzen Räumen, die mit Abzweigungen verbunden sind. Technisch ist das Level ein Graph aus Räumen.
+- Wie das Level dargestellt wird, ist noch offen: als Knotenkarte, auf der man den nächsten Raum wählt (Vorbild: Slay the Spire), oder als Räume mit Türen und Minimap (Vorbild: The Binding of Isaac). Entschieden wird in Meilenstein 10.
+- Am Ende des Levels steht der Boss. Er ist der Hauptausgang und zugleich die wichtigste Quelle für Beute.
+- Nebel des Krieges: Welcher Raum welchen Typ hat, ist erst sichtbar, wenn er entdeckt ist.
+- Besuchte Räume bleiben begehbar, z. B. um zu einem früher entdeckten Tresor zurückzukehren. Damit der Rückweg durch leere Räume keine tote Zeit wird, wählt man das Ziel auf der Karte bzw. Minimap und wird direkt hinteleportiert, oder der Charakter fährt automatisch und stark beschleunigt dorthin.
+- Raumtypen (Ausbaustufen):
   - **Kampf:** Map mit einer Zusammenstellung von Gegnern.
   - **Rast:** Lebenspunkte auffüllen oder ein beschädigtes Modul reparieren.
   - **Tresor:** ein Gegenstand kann nach Hause geschickt werden.
-  - **Händler:** verkauft gegen Währung aus dem Run, z. B. Tresor-Marken.
-  - **Energie:** zusätzliche Energie für die Knotenkarte.
+  - **Händler:** verkauft gegen Währung aus dem Run, z. B. Tresor-Marken und Schlüsselkarten.
   - **Nebenausgang:** sehr selten, Run ohne Verluste verlassen.
   - **Boss:** Hauptausgang.
   - später: Ereignis, Miniboss, erkundbare Map.
@@ -37,13 +38,11 @@ Die technische Umsetzung steht in [architecture.md](architecture.md), die Reihen
   - **Fallenraum:** nur ausweichen, z. B. Blitze, keine Gegner. Fortschritt über Zeit, jeder Treffer setzt den Timer zurück (z. B. +10 s).
   - später: **erkundbare Map** mit vorab platzierten Gegnern und einem Ausgang, der erreicht werden muss.
 
-### Energie
+### Optionale Räume und Schlüsselkarten
 
-- Energie ist die Ressource für die Bewegung auf der Knotenkarte, unabhängig von der Kampfkraft.
-- Neue Knoten freischalten kostet Energie. Über bereits freigeschaltete Knoten läuft man kostenlos hin und her, z. B. zurück zu einem früher entdeckten Tresor.
-- Die Grundenergie reicht genau für den direkten Weg zum Boss (pro Ebene ein Knoten).
-- Zusätzliche Energie findet man unterwegs. Sie schaltet Seitenarme frei: zusätzliche Maps, Tresore, Händler, Nebenausgänge.
-- Wer ohne Zusatzenergie einen Seitenarm öffnet, braucht dort neue Energie, um den Boss noch zu erreichen. Erkunden ist damit eine Wette.
+- Der Hauptweg zum Boss ist immer offen.
+- Optionale Räume (zusätzliche Kampfräume mit Beute, Tresor, Händler, Nebenausgang) sind als solche markiert und lassen sich nur mit einer **Schlüsselkarte** öffnen. Schlüsselkarten droppen von Gegnern oder liegen in Räumen und werden beim Öffnen verbraucht.
+- Eine eigene Ressource für die Bewegung im Level gibt es nicht. Das Risiko beim Erkunden tragen die Lebenspunkte: Sie regenerieren nicht, und jeder zusätzliche Kampfraum kann Lebenspunkte und Module kosten. Erkunden ist damit eine Wette.
 
 ### Währung
 
@@ -54,35 +53,32 @@ Die technische Umsetzung steht in [architecture.md](architecture.md), die Reihen
 ### Schild, Lebenspunkte und Modulschaden
 
 - **Schild:** fängt genau einen Treffer ab. Er lädt sich wieder auf, wenn der Spieler eine Zeit lang (z. B. 5 s) nicht getroffen wird. Ein Treffer auf den Schild verursacht keinen Schaden an Lebenspunkten oder Modulen. Später können Skills den Schild auf Knopfdruck aufladen oder verstärken.
-- **Lebenspunkte** stehen für die Integrität der Hardware. Sie regenerieren nicht passiv und bleiben über alle Maps eines Runs erhalten. Aufgefüllt werden sie nur an Rastknoten.
+- **Lebenspunkte** stehen für die Integrität der Hardware. Sie regenerieren nicht passiv und bleiben über alle Maps eines Runs erhalten. Aufgefüllt werden sie nur an Rastplätzen.
 - **Modulschaden:** Bei jedem echten Treffer (nicht Schild) besteht die Chance, dass ein ausgerüstetes Modul beschädigt wird. Ein beschädigtes Modul arbeitet für den Rest des Runs schwächer (z. B. halbe Feuerrate, halber Schaden) oder gar nicht.
-- Modulschaden gilt nur im laufenden Run und wird am Rastknoten repariert, als Alternative zum Heilen.
+- Modulschaden gilt nur im laufenden Run und wird am Rastplatz repariert, als Alternative zum Heilen.
 - Zu viel Schaden insgesamt führt zum Tod.
-- Risiko Abwärtsspirale (beschädigt → schwächer → öfter getroffen): Gegenmittel sind Schild, Reparatur an Rastknoten und das Balancing der Schadenschance.
+- Risiko Abwärtsspirale (beschädigt → schwächer → öfter getroffen): Gegenmittel sind Schild, Reparatur an Rastplätzen und das Balancing der Schadenschance.
 
 ### Extraction und Ausgänge
 
 - **Ausgerüstete** Gegenstände sind sicher und bleiben auch beim Tod erhalten.
 - Unterwegs gefundene Beute liegt im **Inventar**. Sie kann während des Runs nicht angelegt werden.
-- Der Run hat ein festes Ziel: Den Boss besiegen oder einen Nebenausgang erreichen. Ein Run lässt sich nicht einfach beliebig auf der Karte beenden.
+- Der Run hat ein festes Ziel: Den Boss besiegen oder einen Nebenausgang erreichen. Ein Run lässt sich nicht beliebig zwischendurch beenden.
 
 Mögliche Enden eines Runs, vom besten zum schlechtesten:
 
 1. **Boss besiegt oder Nebenausgang erreicht:** Das gesamte Inventar kommt ins Lager, beim Boss zusätzlich seine Beute.
 2. **Tresor:** Genau ein Gegenstand wurde unterwegs vollständig gesichert.
-3. **Energie aufgebraucht:** Der Run endet. Zufällig gerettet werden höchstens ein Gegenstand und ein ausgewürfelter Anteil an Materialien.
-4. **Tod:** Das Inventar geht verloren. Nur der sichere Slot liefert Fragmente.
-
-Balancing-Regel: Das Ergebnis von Stufe 3 muss im Durchschnitt deutlich unter Stufe 2 liegen. Sonst wird absichtliches Verhungern zur Farmstrategie.
+3. **Tod:** Das Inventar geht verloren. Nur der sichere Slot liefert Fragmente.
 
 ### Tresor (Gegenstand nach Hause schicken)
 
-- An einem Tresorknoten kann genau ein Gegenstand aus dem Inventar ins Lager geschickt werden, vollständig mit allen Zusatzeffekten.
+- In einem Tresorraum kann genau ein Gegenstand aus dem Inventar ins Lager geschickt werden, vollständig mit allen Zusatzeffekten.
 - Voraussetzung ist eine **Marke**. Sie droppt zufällig von Gegnern oder ist gelegentlich beim Händler zu kaufen.
 - Das Verschicken kostet zusätzlich viel Währung, auch im späteren Spielverlauf.
-- Tresorknoten erscheinen zufällig auf der Knotenkarte und sind nicht garantiert.
+- Tresorräume erscheinen zufällig im Level und sind nicht garantiert.
 - Marken verfallen am Ende des Runs und lassen sich nicht ansammeln.
-- Ziel: Findet der Spieler eine Marke und einen wertvollen Gegenstand, steuert er bewusst einen Tresorknoten an. Dafür muss einer auf dem verbleibenden Weg oder auf bereits freigeschalteten Knoten liegen, oder er schaltet mit Energie einen Weg dorthin frei.
+- Ziel: Findet der Spieler eine Marke und einen wertvollen Gegenstand, steuert er bewusst einen Tresorraum an. Dafür muss einer auf dem verbleibenden Weg liegen oder schon entdeckt sein, notfalls läuft er zurück.
 
 ### Sicherer Slot (Vorbild: Arc Raiders)
 
@@ -95,8 +91,8 @@ Balancing-Regel: Das Ergebnis von Stufe 3 muss im Durchschnitt deutlich unter St
 
 - Die Stärke kommt aus der mitgebrachten Ausrüstung. Innerhalb eines Runs gibt es vorerst keine Boni.
 - Stärker wird der Spieler zwischen den Runs, indem er neue Beute anlegt. Die Runs sind kurz, damit diese Schleife schnell läuft.
-- Die Schwierigkeit hängt von der Wahl der Map bzw. des Knotens ab und nicht von einem Machtzuwachs im Run.
-- Option für später: vorübergehende Run-Boni als eigener Knotentyp (Ereignis mit Auswahl), falls sich Runs zu flach anfühlen.
+- Die Schwierigkeit hängt von der Wahl des Levels und der Räume ab und nicht von einem Machtzuwachs im Run.
+- Option für später: vorübergehende Run-Boni als eigener Raumtyp (Ereignis mit Auswahl), falls sich Runs zu flach anfühlen.
 
 ## Fortbewegung
 
@@ -139,7 +135,7 @@ Grundgegner (Bit, Byte) und weitere Gegnerideen stehen in [enemies.md](enemies.m
 - Keine zeitbegrenzten Buffs, die Hektik erzeugen (wie Schreine in Diablo oder Path of Exile).
 - Zufall dient Entscheidungen im Run (Weg, Risiko, Beute), nicht dem Aufbau des Builds.
 - Jeder echte Treffer soll spürbar sein. Nicht getroffen zu werden ist das zentrale Ziel im Kampf.
-- Die Energie für die Knotenkarte ist von der Kampfkraft getrennt. Erkunden bringt Möglichkeiten, keine Stärke.
+- Erkunden kostet keine eigene Ressource, sondern Risiko für Lebenspunkte und Module. Es bringt Möglichkeiten, keine Stärke.
 
 ## Verkabelung (Kernmechanik)
 
@@ -169,3 +165,4 @@ Grundgegner (Bit, Byte) und weitere Gegnerideen stehen in [enemies.md](enemies.m
 - Woraus besteht die Meta-Progression außer der Ausrüstung?
 - Wie hoch ist die Chance auf Modulschaden, und hängt sie von der Höhe des Treffers ab?
 - Welche Antriebe passen zu welchen Mobilitätsmodulen?
+- Wird das Level als Knotenkarte oder als Räume mit Türen und Minimap dargestellt? Entscheidung in Meilenstein 10.

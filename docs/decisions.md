@@ -42,7 +42,7 @@ Weltpositionen bleiben Floats, gezeichnet wird bei gerundeter Position plus geru
 
 ## Build aus Ausrüstung, Run als Prüfung
 
-Der Build entsteht zwischen den Runs aus dauerhafter Ausrüstung (Vorbild Path of Exile), nicht zufällig während eines Runs. Bei Vampire Survivors und ähnlichen Spielen lässt sich der Zufall über Rerolls und Bannen ohnehin aushebeln, und am Ende geht es nur noch ums Hochziehen von Werten. Ein Run besteht aus kurzen Maps auf einer Knotenkarte, unterwegs gefundene Beute ist erst nach dem Run nutzbar und beim Tod verloren (Extraction). Stärker wird der Spieler zwischen den Runs. Details: [concept.md](concept.md).
+Der Build entsteht zwischen den Runs aus dauerhafter Ausrüstung (Vorbild Path of Exile), nicht zufällig während eines Runs. Bei Vampire Survivors und ähnlichen Spielen lässt sich der Zufall über Rerolls und Bannen ohnehin aushebeln, und am Ende geht es nur noch ums Hochziehen von Werten. Ein Run führt durch ein Level aus kurzen Räumen mit Abzweigungen, unterwegs gefundene Beute ist erst nach dem Run nutzbar und beim Tod verloren (Extraction). Stärker wird der Spieler zwischen den Runs. Details: [concept.md](concept.md).
 
 ## Verkabelung als Kernmechanik
 
@@ -71,3 +71,7 @@ Gegner verursachen standardmäßig keinen Kontaktschaden, sondern greifen mit an
 ## Fortschrittsleiste statt Erfahrungspunkte
 
 Ohne Machtzuwachs im Run haben Erfahrungspunkte keine Funktion. Die Leiste zeigt stattdessen den Fortschritt der Map (Kills, Zeit) und gibt bei 100 % den Ausgang frei.
+
+## Keine Energie für die Bewegung im Level
+
+Geplant war eine Energie, die das Freischalten neuer Räume kostet und gerade für den direkten Weg zum Boss reicht. Das Erkunden hat aber schon einen Preis: Lebenspunkte regenerieren nicht, und jeder zusätzliche Kampfraum kann Lebenspunkte und Module kosten. Die Energie hätte außerdem ein eigenes Run-Ende bei leerer Energie gebraucht, samt Regeln gegen absichtliches Verhungern als Farmstrategie. Stattdessen ist der Hauptweg immer offen, und optionale Räume werden mit Schlüsselkarten geöffnet. Ob das Level als Knotenkarte oder als Räume mit Türen dargestellt wird, ist davon unabhängig und wird in Meilenstein 10 entschieden.

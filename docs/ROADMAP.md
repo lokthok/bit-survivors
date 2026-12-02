@@ -2,7 +2,7 @@
 
 Sortiert nach Abhängigkeiten: Jeder Meilenstein baut auf den vorherigen auf. Spielkonzept: [concept.md](concept.md), Architektur: [architecture.md](architecture.md).
 
-Leitlinie: Erst eine spielbare Schleife (Map → Fortschritt → Ende), dann die Systeme, auf denen Ausrüstung und Verkabelung aufbauen, dann Inhalte und Knotenkarte.
+Leitlinie: Erst eine spielbare Schleife (Map → Fortschritt → Ende), dann die Systeme, auf denen Ausrüstung und Verkabelung aufbauen, dann Inhalte und Levelaufbau.
 
 ## 1. Grundgerüst Survivors (abgeschlossen)
 
@@ -94,21 +94,22 @@ Basisklasse `Weapon`, darauf Mechaniktypen, davon Varianten.
 - [ ] Konter-Gegner gegen Nahkampf bzw. Fernkampf
 - [ ] Räumliches Raster (Broad Phase), falls die Gegnerzahlen es erfordern
 
-## 10. Knotenkarte
+## 10. Level und Räume
 
-- [ ] Knotenkarte mit Ebenen und Abzweigungen, Weg wählen
-- [ ] Energie: Freischalten kostet Energie, Grundenergie reicht für den direkten Weg, freigeschaltete Knoten frei begehbar
+- [ ] Entscheidung zur Darstellung: Knotenkarte, auf der man den nächsten Raum wählt (Vorbild: Slay the Spire), oder Räume mit Türen und Minimap (Vorbild: The Binding of Isaac). Die Struktur ist in beiden Fällen ein Graph aus Räumen. Für die Karte spricht die Planung mit Überblick, für die Räume der Wegfall eines eigenen Kartenbildschirms. Ohne Karte braucht es Türen, die anzeigen, was dahinter liegt, und eine Schnellreise zu besuchten Räumen
+- [ ] Level als Graph aus Räumen mit Abzweigungen, Hauptweg zum Boss immer offen
 - [ ] Nebel des Krieges
-- [ ] Knotentypen: Kampf, Rast (heilen), Energie
+- [ ] Raumtypen: Kampf, Rast (heilen)
+- [ ] Optionale Räume markiert, Zugang über Schlüsselkarten
+- [ ] Besuchte Räume bleiben begehbar. Damit das Zurücklaufen keine tote Zeit wird: über die Karte bzw. Minimap einen besuchten Raum anklicken und direkt dorthin teleportieren, oder der Charakter fährt automatisch und stark beschleunigt (z. B. 10-fach) dorthin
 - [ ] Boss als Hauptausgang mit eigener Beute, erster Boss
-- [ ] Run-Ende bei leerer Energie mit zufälliger Teilrettung
 
 ## 11. Währung, Tresor und Händler
 
 - [ ] Währung nur im Run
 - [ ] Tresor-Marke als zufälliger Drop, verfällt am Run-Ende
-- [ ] Tresorknoten: ein Gegenstand gegen Marke und Währung ins Lager
-- [ ] Händlerknoten, verkauft u. a. Marken
+- [ ] Tresorraum: ein Gegenstand gegen Marke und Währung ins Lager
+- [ ] Händlerraum, verkauft u. a. Marken und Schlüsselkarten
 - [ ] Gegenstand mit Startbetrag für den nächsten Run
 - [ ] Seltener Nebenausgang
 - [ ] Sonderereignisse: besondere Schatzkisten, fliehende Beutegegner
@@ -117,7 +118,7 @@ Basisklasse `Weapon`, darauf Mechaniktypen, davon Varianten.
 
 - [ ] Schild: ein Treffer, Wiederaufladen nach Zeit ohne Treffer
 - [ ] Modulschaden als Chance bei echten Treffern, wirkt als Modifikator für den Rest des Runs
-- [ ] Rastknoten: heilen oder reparieren
+- [ ] Rastplatz: heilen oder reparieren
 
 ## 13. Fortbewegung
 
