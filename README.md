@@ -1,12 +1,12 @@
 # Bit Survivors
 
-Ein Vampire-Survivors-Like in Python mit Pygame. Trainingsprojekt.
+Ein Survivors-Like mit Action-RPG-Progression in Python mit Pygame. Trainingsprojekt.
 
 ## Hintergrund
 
 Ursprünglich war Bit Survivors in C++ mit OpenGL geplant. Das war für den Einstieg zu viel auf einmal: Build-System, Speicherverwaltung und Grafik-API gleichzeitig, bevor überhaupt etwas Spielbares entsteht. Deshalb wechselt das Projekt auf Python und Pygame. Hier steht die Spiellogik im Vordergrund.
 
-Ausgangspunkt ist das Asteroids-Projekt von Boot.dev. Darauf baut Bit Survivors schrittweise auf: Gegner, die den Spieler verfolgen, Waffen, Erfahrungspunkte und Level-ups.
+Ausgangspunkt ist das Asteroids-Projekt von Boot.dev. Darauf baut Bit Survivors schrittweise auf: Gegner, die den Spieler verfolgen, automatische Waffen, dazu Ausrüstung, die zwischen den Runs dauerhaft aufgebaut wird, und Runs über eine Knotenkarte mit Extraction. Das Spielkonzept steht in [docs/concept.md](docs/concept.md).
 
 Ob das Spiel später nach C++ und OpenGL portiert wird, entscheide ich, wenn die Python-Version fertig ist.
 
@@ -39,12 +39,13 @@ main.py                 Einstiegspunkt
 game/
   settings.py           Konstanten (Fenstergröße, Geschwindigkeiten, ...)
   game_loop.py          Spielschleife, Sprite-Groups
-  core/                 Basisklassen ohne Spielinhalt
+  core/                 Basisklassen ohne Spielinhalt, Kamera
   entities/             Spieler und Gegner
     enemies/
+  maps/                 Spielfeld und Hintergrundraster
   weapons/              Waffen und Projektile
   systems/              Logik über viele Objekte, z. B. Spawner
-assets/                 Grafiken und Sounds
+assets/                 Schriften, Grafiken und Sounds
 ```
 
 Das Spiel immer vom Projektordner aus starten. Die Imports (`from game.core.circleshape import ...`) gehen vom Projektordner aus.

@@ -26,6 +26,48 @@ Alle Spiellogik rechnet auf einer flachen Ebene in Weltkoordinaten. Nur das Zeic
 
 Wie bei Vampire Survivors entsteht der Build während eines Runs aus gefundenen Gegenständen mit Stufen und Fusionen. Dauerhafte Stat-Verbesserungen gibt es über die Meta-Progression zwischen den Runs.
 
+*Ersetzt durch „Build aus Ausrüstung, Run als Prüfung“ (siehe unten).*
+
 ## Dokumentation im Repo statt GitHub-Wiki
 
 Dokumentation liegt in `docs/` und wird zusammen mit dem Code versioniert. Ein GitHub-Wiki wäre ein separates Repository; Code- und Doku-Änderungen ließen sich nicht im selben Commit festhalten.
+
+## Kollision: Kreise gegen achsenparallele Formen
+
+Spieler und Projektile sind Kreise, Gegner haben eigene Formen, drehen sich aber nicht. Geprüft wird nur „Kreis gegen Form“, jede Formklasse bringt dafür eine Methode mit. Das hält die Kollision einfach und trotzdem 1:1 zur Grafik, ohne einen allgemeinen Test für beliebige Polygone zu brauchen.
+
+## Gerundete Zeichenpositionen und VSync
+
+Weltpositionen bleiben Floats, gezeichnet wird bei gerundeter Position plus gerundetem Kamera-Offset. Werden Objekte unterschiedlich auf Pixel gebracht (abgeschnitten im `Rect`, ungerundet im Polygon), zittern sie gegeneinander. VSync mit `pygame.SCALED` und ohne festes Bildratenlimit verhindert Reißen auf Monitoren mit mehr als 60 Hz.
+
+## Build aus Ausrüstung, Run als Prüfung
+
+Der Build entsteht zwischen den Runs aus dauerhafter Ausrüstung (Vorbild Path of Exile), nicht zufällig während eines Runs. Bei Vampire Survivors und ähnlichen Spielen lässt sich der Zufall über Rerolls und Bannen ohnehin aushebeln, und am Ende geht es nur noch ums Hochziehen von Werten. Ein Run besteht aus kurzen Maps auf einer Knotenkarte, unterwegs gefundene Beute ist erst nach dem Run nutzbar und beim Tod verloren (Extraction). Stärker wird der Spieler zwischen den Runs. Details: [concept.md](concept.md).
+
+## Verkabelung als Kernmechanik
+
+Module werden auf einer Platine verkabelt, Trigger verbinden Ereignisse mit Wirkungen. Das übernimmt die Kombinationsvielfalt der Trigger-Systeme aus Path of Exile in reduziertem Umfang und passt zum Thema. Endlosschleifen sind erlaubt.
+
+## Komposition statt Vererbung für Spieler und Charaktere
+
+`Player` ist eine Hülle, Charaktere sind Daten, austauschbares Verhalten (Antrieb, Mobilitätsmodul, Form) läuft über das Strategy-Muster. Charaktere unterscheiden sich überwiegend in Werten, nicht im Verhalten. Unterklassen pro Charakter würden gleiche Methoden wiederholen, und Kombinationen (z. B. Ketten mit Enterhaken) ließen sich über Vererbung nicht abbilden.
+
+## Waffen hinter einer gemeinsamen Schnittstelle
+
+Der Spieler hält eine Liste von Waffen und ruft bei jeder dieselbe Methode auf. Neue Waffentypen ändern dadurch weder `Player` noch den Game Loop. Die Zielauswahl sortiert die Gegner in Reichweite, damit zusätzliche Projektile weitere Ziele treffen statt zweimal dasselbe.
+
+## Grundwerte und Modifikatoren
+
+Konstanten sind Grundwerte und bleiben unverändert. Endwerte entstehen aus Grundwert und Modifikatoren aus Ausrüstung, Modulschaden und Meta-Progression. Damit der spätere Umbau auf eine Stelle beschränkt bleibt, werden Konstanten schon jetzt nur in `__init__` gelesen.
+
+## Event Bus mit Warteschlange
+
+Ereignisse laufen über einen zentralen Event Bus, Trigger melden sich dort an. Ausgelöste Ereignisse werden erst im nächsten Frame verarbeitet. Trigger-Schleifen führen dadurch nicht zu unendlicher Rekursion, sondern feuern einmal pro Frame und lassen sich über Abklingzeiten begrenzen.
+
+## Angekündigte Angriffe statt Kontaktschaden
+
+Gegner verursachen standardmäßig keinen Kontaktschaden, sondern greifen mit angekündigten Angriffen an. Jeder Treffer soll spürbar sein (keine Regeneration, Modulschaden). Das funktioniert nur, wenn Treffer vermeidbar sind. Kontaktschaden bleibt als Eigenschaft einzelner Gegnertypen erhalten.
+
+## Fortschrittsleiste statt Erfahrungspunkte
+
+Ohne Machtzuwachs im Run haben Erfahrungspunkte keine Funktion. Die Leiste zeigt stattdessen den Fortschritt der Map (Kills, Zeit) und gibt bei 100 % den Ausgang frei.

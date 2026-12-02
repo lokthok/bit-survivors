@@ -2,7 +2,7 @@
 
 ## Aktueller Stand
 
-`Shot` (`game/weapons/shot.py`) ist ein Projektil, das geradeaus fliegt. Der Spieler feuert es manuell in Blickrichtung ab, mit einem Cooldown (`PLAYER_SHOOT_COOLDOWN_SECONDS`).
+Der Spieler feuert automatisch alle `PLAYER_SHOOT_COOLDOWN_SECONDS` auf den nächsten Gegner innerhalb von `PLAYER_ATTACK_RANGE` (`Player.shoot()`). `Shot` (`game/weapons/shot.py`) verfolgt sein Ziel, solange es lebt, fliegt nach dessen Tod zur letzten bekannten Position und verschwindet dort. Abklingzeit und Zielauswahl liegen noch im `Player`. Geplant ist, sie in eine eigene Klasse `Weapon` zu verschieben (siehe [architecture.md](architecture.md)).
 
 ## Grundprinzip
 
@@ -10,7 +10,7 @@ Waffen feuern automatisch. Der Spieler steuert nur die Bewegung.
 
 Aufbau in drei Ebenen:
 
-1. **Basisklasse `Weapon`:** Intervall, Schaden, Stufe, Timer. Gehört zum Spieler und wird jeden Frame aktualisiert.
+1. **Basisklasse `Weapon`:** Intervall, Timer, Schaden, Reichweite, Projektilanzahl. Der Spieler hält eine Liste von Waffen und ruft bei jeder jeden Frame dieselbe Methode auf, ohne den konkreten Typ zu kennen.
 2. **Mechaniktypen:** legen fest, *wie* eine Waffe wirkt.
 3. **Varianten:** erben von einem Mechaniktyp und ändern Werte und Aussehen.
 
@@ -20,7 +20,7 @@ Waffe und Projektil sind getrennt: Die Waffe entscheidet, wann und wohin gefeuer
 
 | Typ | Verhalten |
 |---|---|
-| Zielsuchend | Feuert im Intervall auf den nächsten Gegner. Standardwaffe, entsteht aus dem heutigen `Shot`. |
+| Zielsuchend | Feuert im Intervall auf die nächsten Gegner, ein Projektil pro Ziel. Standardwaffe, entsteht aus dem heutigen `Shot`. |
 | Orbit | Projektile kreisen in einem Muster um den Spieler. |
 | Richtung | Feuert in die zuletzt gelaufene Richtung (Blickrichtung des Spielers). |
 | Aura | Bereich um den Spieler, der regelmäßig Schaden verursacht oder Effekte auslöst. |
@@ -33,13 +33,13 @@ Waffe und Projektil sind getrennt: Die Waffe entscheidet, wann und wohin gefeuer
 Passend zu den Gegnern als kaputte Daten:
 
 - **Antivirus-Scan:** Aura um den Spieler.
-- **Garbage Collector:** zieht XP-Items ein.
+- **Garbage Collector:** zieht Beute in der Nähe ein.
 - **Debugger:** verlangsamt Gegner (Statuseffekt).
 - **`kill -9`:** Einzelschuss mit hohem Schaden.
 
 ## Zielauswahl
 
-Die Standardwaffe zielt auf den nächsten Gegner. Die Auswahl des Ziels ist eine eigene Regel, damit Waffen und Minions sie austauschen können.
+Die Standardwaffe zielt auf die nächsten Gegner. Dafür werden die Gegner in Reichweite nach Abstand sortiert und die ersten `n` anvisiert, `n` ist die Projektilanzahl der Waffe. Ein zusätzliches Projektil trifft so das nächste weitere Ziel statt zweimal dasselbe. Gibt es weniger Ziele als Projektile, liefert der Slice einfach alle vorhandenen. Die Auswahl des Ziels ist eine eigene Regel, damit Waffen und Minions sie austauschen können.
 
 Ideen für weitere Regeln:
 
@@ -74,10 +74,12 @@ Minions sind Waffen mit eigener Bewegung.
 - Priorität einstellbar, mit denselben Regeln wie bei der Zielauswahl der Waffen (wenigste Lebenspunkte, verletzte Gegner, Fernkämpfer, Bosse, stationäre Ziele).
 - Minions allgemein können eine Zielregel mitbringen, z. B. Minions, die Fernkämpfer priorisieren.
 
-## Gegenstände und Fusion
+## Ausrüstung und Verkabelung
 
-Der Build entsteht nach dem Vorbild von Vampire Survivors aus gefundenen Gegenständen:
+Waffen sind Module, die in Slots am Charakter stecken. Sie werden zwischen den Runs aus gefundener Ausrüstung zusammengestellt, nicht während eines Runs gefunden und hochgestuft.
 
-- Waffen und Gegenstände haben Stufen bis zu einer Maximalstufe.
-- Bestimmte Kombinationen auf Maximalstufe fusionieren zu einer neuen Waffe.
-- Dauerhafte Stat-Verbesserungen kommen aus der Meta-Progression zwischen den Runs, nicht aus zufälligen Boni während eines Runs.
+- Module werden auf einer Platine verkabelt. Trigger verbinden Ereignisse mit Wirkungen, z. B. „Gegner durch Feuerball getötet → 5 Feuerbälle ab dessen Position“ (Vorbild: Path of Exile, reduziert).
+- Werte wie Feuerrate, Schaden oder Projektilanzahl sind Grundwerte, die über Modifikatoren aus Ausrüstung, Modulschaden und Meta-Progression verändert werden.
+- Bei Treffern kann ein Modul beschädigt werden und arbeitet dann für den Rest des Runs schwächer.
+
+Details: [concept.md](concept.md).

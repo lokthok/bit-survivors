@@ -5,19 +5,26 @@
 ```
 main.py                 Einstiegspunkt, ruft run_game() auf
 game/
-  settings.py           Konstanten: Fenstergröße, Geschwindigkeiten, Radien, Raten
+  settings.py           Konstanten: Fenstergröße, Geschwindigkeiten, Radien, Farben, Raten
   game_loop.py          Initialisierung, Sprite-Groups, Spielschleife
   core/                 Basisklassen ohne Spielinhalt
     circleshape.py      CircleShape: Position, Geschwindigkeit, Radius, Kreis-Kollision
+    rectangleshape.py   RectangleShape: Position, Breite, Höhe, Kollision Kreis gegen Rechteck
+    camera.py           Camera: folgt dem Spieler, liefert den Offset für das Zeichnen
   entities/             Objekte mit Position in der Welt
     player.py
     enemies/
-      asteroid.py
+      bit.py            Standardgegner
+      asteroid.py       Altbestand aus Asteroids, nicht mehr im Spiel
+  maps/
+    map.py              Spielfeld mit festen Grenzen
+    grid.py             Hintergrundraster aus Zeichen
   weapons/              Waffen und Projektile
     shot.py
   systems/              Logik, die viele Objekte steuert
-    spawner.py          Erzeugt in festen Abständen Gegner am Rand
-assets/                 Grafiken und Sounds
+    spawner.py          Erzeugt in festen Abständen Gegner außerhalb des Bildschirms
+    separation.py       Schiebt überlappende Gegner auseinander
+assets/                 Schriften, Grafiken und Sounds
 ```
 
 Ordner sind nach ihrer Rolle im Spiel sortiert, nicht nach Dateityp. Unterordner entstehen erst, wenn es mehrere Dateien derselben Art gibt.
@@ -41,9 +48,11 @@ Jeder Ordner mit Python-Code enthält eine `__init__.py`. `game/__init__.py` ble
 
 1. Events verarbeiten (Fenster schließen)
 2. `updatable.update(dt)`: alle Objekte bewegen sich und führen ihre Logik aus
-3. Bildschirm leeren und alle Objekte aus `drawable` zeichnen
-4. Kollisionen prüfen
-5. Bild anzeigen, `dt` aus `clock.tick(60)` berechnen
+3. Gegner auseinanderschieben (`separate`), Spieler feuert (`player.shoot`)
+4. Kamera folgt dem Spieler, Offset einmal pro Frame berechnen
+5. Bildschirm leeren, Raster und alle Objekte aus `drawable` mit dem Offset zeichnen
+6. Kollisionen prüfen
+7. Bild anzeigen, `dt` aus `clock.tick()` berechnen (ohne festes Limit, VSync begrenzt die Bildrate)
 
 `dt` ist die vergangene Zeit in Sekunden. Alle Bewegungen und Timer rechnen mit `dt`, damit die Spielgeschwindigkeit nicht von der Framerate abhängt.
 
@@ -52,35 +61,102 @@ Jeder Ordner mit Python-Code enthält eine `__init__.py`. `game/__init__.py` ble
 | Group | Inhalt | Zweck |
 |---|---|---|
 | `updatable` | alles mit Logik | einmal pro Frame `update(dt)` |
-| `drawable` | alles Sichtbare | einmal pro Frame `draw(screen)` |
-| `asteroids` | Gegner | Kollisionsprüfung |
+| `drawable` | alles Sichtbare | einmal pro Frame `draw(screen, offset)` |
+| `bits` | Gegner | Kollisionsprüfung, Zielsuche, Separation |
 | `shots` | Projektile | Kollisionsprüfung |
 
 Jede Klasse bekommt ein Klassenattribut `containers` mit den Groups, in die neue Exemplare automatisch eingetragen werden:
 
 ```python
-Asteroid.containers = (asteroids, updatable, drawable)
+Bit.containers = (bits, updatable, drawable)
 ```
 
-`CircleShape.__init__` übergibt `containers` an `pygame.sprite.Sprite.__init__`. Unterklassen erben `containers`: Wird es auf einer Basisklasse wie `Enemy` gesetzt, landen alle Gegnertypen automatisch in den richtigen Groups, ohne dass `game_loop.py` die einzelnen Typen kennen muss.
+`CircleShape.__init__` und `RectangleShape.__init__` übergeben `containers` an `pygame.sprite.Sprite.__init__`. Unterklassen erben `containers`: Wird es auf einer Basisklasse wie `Enemy` gesetzt, landen alle Gegnertypen automatisch in den richtigen Groups, ohne dass `game_loop.py` die einzelnen Typen kennen muss.
 
 `kill()` entfernt ein Objekt aus allen Groups.
 
-## Koordinatensysteme (geplant)
+## Koordinatensysteme
 
-Das Spielfeld wird größer als das Fenster, und die Kamera folgt dem Spieler. Dafür gibt es zwei Koordinatensysteme:
+Das Spielfeld ist größer als das Fenster, und die Kamera folgt dem Spieler. Dafür gibt es zwei Koordinatensysteme:
 
 - **Weltkoordinaten:** Position eines Objekts auf dem Spielfeld. Alle Spiellogik (Bewegung, Kollision, Reichweite, Zielsuche) rechnet ausschließlich hier.
 - **Bildschirmkoordinaten:** Position auf dem Fenster. Nur das Zeichnen rechnet hier.
 
-Umrechnung über einen Kamera-Offset:
+Umrechnung über den Kamera-Offset:
 
 ```
-bildschirm = welt - kamera_position + fenstermitte
+offset = fenstermitte - kamera_position
+bildschirm = welt + offset
 ```
 
-Die Kamera-Position ist die Position des Spielers. Objekte bekommen beim Zeichnen den Offset übergeben, statt selbst die Kamera zu kennen.
+`Camera.follow()` übernimmt eine Kopie der Spielerposition und begrenzt sie so, dass höchstens `CAMERA_MARGIN` Pixel außerhalb des Spielfelds sichtbar sind. Am Rand bleibt die Kamera stehen, der Spieler läuft allein bis an die Grenze weiter. Objekte bekommen beim Zeichnen den Offset übergeben, statt selbst die Kamera zu kennen.
+
+## Rendering
+
+- Weltpositionen bleiben Floats. Gezeichnet wird bei gerundeter Position plus ganzzahligem Offset (`CircleShape.screen_position()`, `RectangleShape.get_rect()`). So landen alle Objekte nach derselben Regel auf Pixeln und zittern nicht gegeneinander.
+- VSync über `pygame.SCALED` und `vsync=1`, Bildrate ohne festes Limit.
+- Farben als RGB-Konstanten in `settings.py`.
+
+## Kollision
+
+- Spieler und Projektile sind immer Kreise, nur Gegner haben unterschiedliche Formen.
+- Gegner drehen sich nicht, Formen bleiben achsenparallel.
+- Geprüft wird nur „Kreis gegen Form“: Jede Formklasse hat eine Methode, die einen Kreis gegen sich prüft.
+  - Kreis: Abstand der Mittelpunkte
+  - Rechteck: Kreismittelpunkt auf das Rechteck begrenzen, Abstand zum Kreismittelpunkt < Radius (umgesetzt in `RectangleShape.collides_with()`)
+  - Raute: per Betrag in den ersten Quadranten spiegeln, dann Innen-Test bzw. Abstand Punkt–Strecke
+  - Zusammengesetzte Formen (z. B. Tetris-Teil): Liste von Rechtecken
+- Treffer 1:1 zur Grafik, kein Aufschlag auf Projektilradien.
+- Gegnerangriffe (z. B. die Welle des Bits) sind Kreise und nutzen denselben Test.
+- Gegner untereinander: Pushbox-Kreis (`push_radius`), überlappende Gegner werden je zur Hälfte auseinandergeschoben (`separate()`).
+- Später nötig: räumliches Raster (Broad Phase), sobald die Gegnerzahlen steigen. Tunneling bei sehr schnellen Projektilen beachten.
 
 ## Trennung von Logik und Darstellung
 
 Spiellogik arbeitet auf einer flachen 2D-Ebene. Nur `draw()` entscheidet, wie ein Objekt aussieht. Dadurch lässt sich die Optik später austauschen (z. B. pseudo-isometrische geometrische Formen oder eine Portierung nach OpenGL), ohne die Spiellogik anzufassen.
+
+
+## Geplante Architektur
+
+Grundlage für das [Spielkonzept](concept.md). Die Reihenfolge der Umsetzung steht in der [Roadmap](../ROADMAP.md).
+
+### Komposition statt Vererbung
+
+- `Player` ist eine Hülle mit Position, Lebenspunkten, Begrenzung auf das Spielfeld, `update` und `draw`.
+- Was einen Charakter ausmacht, bekommt `Player` von außen übergeben.
+- **Charakterdefinition als Daten** (Dictionary oder `@dataclass`): Name, Grundwerte, Startausrüstung, Farbe, Form. Charaktere, die sich nur in Werten unterscheiden, brauchen keine eigene Klasse.
+- **Strategy-Muster** für austauschbares Verhalten:
+  - Antrieb (Beine, Räder, Ketten, Schweben) als eigene Klassen mit gemeinsamer Methode. Er ist Teil der Ausrüstung.
+  - Mobilitätsmodul ebenso als austauschbares Objekt.
+  - Form (Dreieck, Fünfeck, …) als Objekt, das die Eckpunkte liefert. `draw` bleibt im `Player`.
+  - Eine Strategy-Klasse wird erst eingeführt, wenn es die zweite Variante gibt.
+
+### Waffen
+
+- `Player` hält eine Liste `self.weapons` und ruft jeden Frame bei jeder Waffe dieselbe Methode auf, ohne den konkreten Waffentyp zu kennen.
+- Festgelegt ist nur diese Schnittstelle. Wie eine Waffe wirkt, entscheidet sie selbst.
+- Waffen werden dem `Player` übergeben und nicht von ihm selbst erzeugt.
+- Zielauswahl: Gegner in Reichweite nach Abstand sortieren und die ersten `n` nehmen. Ein zusätzliches Projektil heißt `n + 1` und trifft dann das nächste Ziel in der Reihenfolge.
+
+### Gegnerangriffe
+
+- Gegner verursachen Schaden über eigene Angriffe. Kontaktschaden ist eine optionale Eigenschaft einzelner Gegnertypen.
+- Ein Angriff ist eine Schleife aus Zuständen mit Timer: Verfolgen → Aufladen (sichtbar) → Auslösen (Hitbox, z. B. Welle als Kreis) → Abklingzeit → Verfolgen.
+- Die Hitbox des Angriffs wird mit dem Kollisionstest Kreis gegen Form gegen den Spieler geprüft.
+- Fernangriffe (Byte) nutzen Projektile wie die Waffen des Spielers, mit dem Spieler als Ziel.
+
+### Werte und Modifikatoren
+
+- Konstanten in `settings.py` sind Grundwerte und werden nie verändert.
+- Endwert = (Grundwert + Summe der festen Boni) × (1 + Summe der Prozentboni).
+- Ausrüstung, Meta-Progression, Modulschaden und spätere Run-Boni sind nur verschiedene Quellen für Modifikatoren.
+- Regel ab sofort: Konstanten werden nur in `__init__` gelesen und Instanzattributen zugewiesen. Die Logik arbeitet ausschließlich mit `self.…`. So bleibt der spätere Umbau auf berechnete Werte auf eine Stelle beschränkt.
+
+### Ereignisse
+
+- Ereignisse werden als Objekte an einen zentralen **Event Bus** geschickt (Observer- bzw. Publish/Subscribe-Muster).
+- Ein Ereignis hat einen Typ (z. B. `enemy_killed`, `player_damaged`, `shield_hit`) und trägt alle zugehörigen Daten als Attribute mit: Gegner, Position, Schadensquelle, Waffe, Zeitpunkt.
+- Ein Trigger meldet sich für einen Ereignistyp an und besteht aus einer Bedingung und einer Wirkung.
+- Ausgelöste Ereignisse werden über eine **Warteschlange im nächsten Frame** verarbeitet und nicht sofort rekursiv. Endlosschleifen werden dadurch zu einem Effekt, der jeden Frame feuert, statt zum Absturz zu führen. Begrenzung über Abklingzeiten pro Trigger.
+- Modulschaden, Fortschrittsleiste und Kill-Zähler hängen sich an Ereignisse.
+- Vorbereitung ab Meilenstein 2: Jede Zustandsänderung läuft über genau eine Methode (`take_damage()`, `die()`), nie über `kill()` direkt im Game Loop. `take_damage()` bekommt neben dem Betrag auch die Quelle.

@@ -1,92 +1,163 @@
 # Bit Survivors – Roadmap
 
-Sortiert nach Abhängigkeiten: Jeder Meilenstein baut auf den vorherigen auf.
+Sortiert nach Abhängigkeiten: Jeder Meilenstein baut auf den vorherigen auf. Spielkonzept: [docs/concept.md](docs/concept.md), Architektur: [docs/architecture.md](docs/architecture.md).
 
-## 1. Grundgerüst Survivors
+Leitlinie: Erst eine spielbare Schleife (Map → Fortschritt → Ende), dann die Systeme, auf denen Ausrüstung und Verkabelung aufbauen, dann Inhalte und Knotenkarte.
+
+## 1. Grundgerüst Survivors (abgeschlossen)
 
 - [x] Fenster auf 1920×1080 vergrößern
 - [x] Spieler bewegt sich in alle Richtungen (WASD), keine Rotation mehr
 - [x] Letzte Bewegungsrichtung als Blickrichtung speichern (für Richtungswaffen)
 - [x] Kamera zentriert auf den Spieler: Trennung von Welt- und Bildschirmkoordinaten
 - [x] Spielfeld größer als das Fenster, mit festen Grenzen, die der Spieler nicht verlassen kann
-- [x] Hintergrund: Raster aus Zeichen (`-`, `+`, `|`), stark ausgegraut, bewegt sich mit der Welt, damit Bewegung sichtbar wird
-- [x] Standardgegner laufen auf den Spieler zu, deutlich langsamer als die Asteroiden
-- [x] Standardwaffe (heutiger Shot) feuert automatisch im eigenen Intervall auf den nächsten Gegner; manuelles Schießen entfällt
+- [x] Hintergrund: Raster aus Zeichen, stark ausgegraut, bewegt sich mit der Welt
+- [x] Standardgegner laufen auf den Spieler zu
+- [x] Standardwaffe feuert automatisch im eigenen Intervall auf den nächsten Gegner
 
 ## 2. Kampf und Lebenspunkte
 
-- [ ] Lebenspunkte für Spieler und Gegner
-- [ ] Schadenssystem: jede Waffe verursacht Schaden, Gegner verursachen Kontaktschaden
-- [ ] Unverwundbarkeits-Cooldown für den Spieler nach einem Treffer
+- [ ] `Weapon` aus `Player` herausziehen: Abklingzeit, Timer, Schaden, Reichweite, Projektilanzahl als Instanzattribute
+- [ ] `Player` hält eine Liste `self.weapons` und ruft bei jeder Waffe dieselbe Methode auf; die Waffe wird von außen übergeben
+- [ ] Zielauswahl: Gegner in Reichweite sortieren, die ersten `n` anvisieren (Mehrfachschuss)
+- [ ] Basisklasse `Enemy` mit Lebenspunkten, `take_damage(amount, source)` und `die()`; Tod nur über `die()`
+- [ ] Lebenspunkte für den Spieler
+- [ ] Bit-Angriff als Schleife aus Zuständen mit Timer: verfolgen → aufladen (sichtbar) → Welle mit Radius um sich → Abklingzeit → verfolgen, bis das Bit zerstört ist
+- [ ] Kurze Unverwundbarkeit nach einem Treffer
+- [ ] Kollision Spieler gegen Gegner: Gegner blockieren, ohne Schaden zu verursachen
 - [ ] Treffereffekt: Gegner blinken kurz auf, wenn sie Schaden nehmen
 - [ ] Game Over als Spielzustand statt Programmende
+- [ ] Regel ab hier: Konstanten nur in `__init__` lesen, Logik nur mit Instanzattributen
 
-## 3. HUD
+## 3. Map-Abschluss und HUD
 
-- [ ] Zeitanzeige
-- [ ] Kill-Zähler
-- [ ] Lebensanzeige
-- [ ] XP-Leiste
+- [ ] Fortschrittsleiste statt XP: Kampfraum ist bei einer festgelegten Zahl an Kills geschafft
+- [ ] Spielzustände: Kampf, Map geschafft, Game Over
+- [ ] HUD: Lebensanzeige, Fortschrittsleiste, Kill-Zähler, Zeit
+- [ ] Minimaler Run: 3 Kampfmaps hintereinander, Lebenspunkte bleiben über die Maps erhalten, danach Run-Ende
 
-## 4. Erfahrung und Level-up
+## 4. Event-System
 
-- [ ] Jeder getötete Gegner lässt ein XP-Item fallen
-- [ ] Sammelradius um den Spieler
-- [ ] Level-up mit Auswahl
+- [ ] Ereignisse als Objekte mit Typ und Daten (Gegner, Position, Quelle, Waffe, Zeit)
+- [ ] Event Bus mit Anmeldung für Ereignistypen
+- [ ] Warteschlange: ausgelöste Ereignisse werden im nächsten Frame verarbeitet
+- [ ] Kill-Zähler, Fortschrittsleiste und Treffereffekte auf Ereignisse umstellen
 
-## 5. Waffensystem
+## 5. Werte und Modifikatoren
 
-Basisklasse `Weapon`, darauf Mechaniktypen, davon Varianten per Vererbung.
+- [ ] Grundwert → Modifikatoren (fest und prozentual) → Endwert
+- [ ] Waffen- und Spielerwerte darauf umstellen
+- [ ] Quellen für Modifikatoren als einheitliche Schnittstelle (später Ausrüstung, Modulschaden, Meta-Progression)
 
-- [ ] Basisklasse `Weapon`
-- [ ] **Zielsuchend:** feuert auf den nächsten Gegner (Standardwaffe)
+## 6. Ausrüstung, Inventar und Lager
+
+- [ ] Charakterdefinition als Daten (erster Charakter, Startausrüstung)
+- [ ] Ausrüstungsslots am Charakter, erster Slot für ein Waffenmodul
+- [ ] Gegenstände mit Seltenheit und Zusatzeffekten (als Modifikatoren)
+- [ ] Drops von Gegnern, Inventar im Run (nicht anlegbar)
+- [ ] Run-Ende: Inventar ins Lager; Tod: Inventar verloren
+- [ ] Hub-Bildschirm außerhalb des Runs: Lager und Ausrüstung verwalten
+- [ ] Speicherstand für Lager und Ausrüstung
+
+## 7. Waffensystem
+
+Basisklasse `Weapon`, darauf Mechaniktypen, davon Varianten.
+
+- [ ] **Zielsuchend:** feuert auf die nächsten Gegner (Standardwaffe)
 - [ ] **Orbit:** Projektile kreisen in einem Muster um den Spieler
 - [ ] **Richtung:** feuert in die zuletzt gelaufene Richtung
 - [ ] **Aura:** Bereich um den Spieler, verursacht regelmäßig Schaden oder Effekte
-- [ ] **Kettenblitz:** springt von Gegner zu Gegner; Direktschaden und/oder Schaden über Zeit in derselben Waffe kombinierbar
+- [ ] **Kettenblitz:** springt von Gegner zu Gegner; Direktschaden und/oder Schaden über Zeit kombinierbar
 - [ ] **Zufallsziel:** trifft einen zufälligen Gegner auf dem Bildschirm
 - [ ] **Fallen:** hinterlassen beim Laufen oder Stehen Objekte mit Hitbox, die bei Kontakt wirken
+- [ ] **Laserstrahl:** erst dünne Ziellinie als Vorwarnung, dann feuert der Strahl schlagartig, wird kurz sehr breit und verschwindet. Hitbox als Kapsel (Strecke + Radius), Breite folgt der Animation
 - [ ] Statuseffekte (Schaden über Zeit usw.) als eigenes System, das alle Waffen nutzen können
+- [ ] Zielauswahl als austauschbare Regel (nächster, meiste Lebenspunkte, Fernkämpfer zuerst …)
 
-## 6. Minions
+## 8. Verkabelung und Trigger
 
-- [ ] **Begleiter:** bleibt in einem Radius um den Spieler, läuft hinterher, sobald er den Radius verlässt, bewegt sich ohne Gegner leicht eigenständig; greift Gegner in Sichtweite an (Nahkampf oder Fernkampf)
-- [ ] **Unterstützer:** bleibt direkt beim Spieler und greift dasselbe Ziel an wie der Spieler bzw. eine bestimmte Waffe
+- [ ] Platine mit Slots, Verknüpfungen zwischen Modulen
+- [ ] Trigger = Ereignistyp + Bedingung + Wirkung, angemeldet am Event Bus
+- [ ] Erste Trigger, z. B. „bei Kill“, „bei Treffer“, „bei erlittenem Schaden“
+- [ ] Schutz gegen Endlosschleifen über Abklingzeiten pro Trigger (Warteschlange aus Meilenstein 4)
 
-## 7. Gegnervielfalt
+## 9. Gegnervielfalt
 
-- [ ] Fernkämpfer: halten Abstand, folgen nur bei zu großer Distanz, greifen aus der Ferne an
-- [ ] Zielverhalten der Fernkämpfer: direkt zielen oder vorhalten
-- [ ] Weitere Gegnertypen
+- [ ] **Byte:** liegendes Rechteck, Fernkämpfer, schießt auf den Spieler. Zerbricht beim Tod; die intakten Bits (Standard 1–3, mit Modifikatoren bis zu 8) werden weggeschleudert, wackeln kurz und verhalten sich dann wie normale Bits. Umsetzung als Zustände mit Timer: weggeschleudert → wackeln → verfolgen
+- [ ] Gegnerprojektile mit dem Spieler als Ziel
+- [ ] Gegner mit Rollen und angekündigten Angriffen, steigende Schwierigkeit der Ankündigungen
+- [ ] Kontaktschaden als optionale Eigenschaft (z. B. brennende Gegner)
+- [ ] Weitere Fernkämpfer: halten Abstand, folgen nur bei zu großer Distanz, zielen direkt oder mit Vorhalt
+- [ ] **Virus:** springt auf andere Gegner über, eskaliert ohne Unterbrechung
+- [ ] Zusammenstellungen: Gegner, die blockieren und ablenken, Angriffe von zwei Seiten
+- [ ] Konter-Gegner gegen Nahkampf bzw. Fernkampf
+- [ ] Räumliches Raster (Broad Phase), falls die Gegnerzahlen es erfordern
 
-## 8. Spielverlauf und Wellen
+## 10. Knotenkarte
 
-- [ ] Spawnrate und Gegnerstärke steigen mit der Zeit
-- [ ] Feste Wellen zu bestimmten Zeitpunkten, mit Ankündigung
-- [ ] Wellen durch Ereignisse auslösbar: Item aufsammeln, bestimmten Bereich betreten
+- [ ] Knotenkarte mit Ebenen und Abzweigungen, Weg wählen
+- [ ] Energie: Freischalten kostet Energie, Grundenergie reicht für den direkten Weg, freigeschaltete Knoten frei begehbar
+- [ ] Nebel des Krieges
+- [ ] Knotentypen: Kampf, Rast (heilen), Energie
+- [ ] Boss als Hauptausgang mit eigener Beute, erster Boss
+- [ ] Run-Ende bei leerer Energie mit zufälliger Teilrettung
 
-## 9. Gegenstände und Build
+## 11. Währung, Tresor und Händler
 
-Nach dem Vorbild von Vampire Survivors: Der Build entsteht aus gefundenen Gegenständen, nicht aus zufälligen Stat-Boni.
+- [ ] Währung nur im Run
+- [ ] Tresor-Marke als zufälliger Drop, verfällt am Run-Ende
+- [ ] Tresorknoten: ein Gegenstand gegen Marke und Währung ins Lager
+- [ ] Händlerknoten, verkauft u. a. Marken
+- [ ] Gegenstand mit Startbetrag für den nächsten Run
+- [ ] Seltener Nebenausgang
+- [ ] Sonderereignisse: besondere Schatzkisten, fliehende Beutegegner
 
-- [ ] Gegenstände mit Stufen bis zu einer Maximalstufe
-- [ ] Fusion: Gegenstände auf Maximalstufe lassen sich zu neuen Waffen kombinieren
+## 12. Schild, Modulschaden und Reparatur
 
-## 10. Menüs und Meta-Progression
+- [ ] Schild: ein Treffer, Wiederaufladen nach Zeit ohne Treffer
+- [ ] Modulschaden als Chance bei echten Treffern, wirkt als Modifikator für den Rest des Runs
+- [ ] Rastknoten: heilen oder reparieren
 
-- [ ] Hauptmenü
-- [ ] Pausemenü
-- [ ] Meta-Progression: dauerhafte Stat-Verbesserungen zwischen den Runs, mit Speicherstand
+## 13. Fortbewegung
+
+- [ ] Antrieb als Ausrüstung (Strategy-Klassen): Beine, Räder, Ketten mit Panzersteuerung, Schweben mit Trägheit
+- [ ] Fester Slot für das Mobilitätsmodul: Dash, Teleport, Geschwindigkeitsschub, Ansturm, Enterhaken, Heranziehen
+- [ ] Kompatibilität zwischen Antrieb und Mobilitätsmodul
+
+## 14. Sicherer Slot und Fragmente
+
+- [ ] Sicherer Inventarplatz: beim Tod bleiben Fragmente nach Seltenheit
+- [ ] Herstellen der Basisversion aus Fragmenten
+
+## 15. Minions
+
+- [ ] **Begleiter:** bleibt in einem Radius um den Spieler, folgt ihm, greift Gegner in Sichtweite an (Nahkampf oder Fernkampf)
+- [ ] **Unterstützer:** bleibt beim Spieler und greift dasselbe Ziel an wie der Spieler bzw. eine bestimmte Waffe
+- [ ] Begleiter als Ausweichlösung gegen Konter-Gegner
+
+## 16. Weitere Raumtypen
+
+- [ ] Überlebensraum: Fortschritt über Zeit
+- [ ] Fallenraum: nur ausweichen, Treffer verlängern den Timer
+- [ ] Erkundbare Maps mit Levelgenerator, vorab platzierten Gegnern und Ausgang
+
+## 17. Menüs und Meta-Progression
+
+- [ ] Hauptmenü, Pausemenü
+- [ ] Meta-Progression außer Ausrüstung (noch offen)
 
 ## Grafik und Effekte
 
-- [ ] Event-System für Animationen und Effekte (Treffer, Tod, Level-up)
+- [ ] Animationen und Effekte (Treffer, Tod, Ankündigungen) über das Event-System
 - [ ] Grundsatzentscheidung zur Optik: reines 2D oder pseudo-isometrisch mit geometrischen Formen
-- [ ] Slime-Hüpfen: Gegner federn beim Laufen leicht, Breite und Höhe ändern sich periodisch gegeneinander (gedrückt/gestreckt), dezent statt übertrieben
+- [ ] Slime-Hüpfen: Gegner federn beim Laufen leicht, Breite und Höhe ändern sich periodisch gegeneinander, dezent
 
 ## Vorerst ausgeklammert
 
-- Levelauswahl und mehrere Level
-- Mehrere spielbare Charaktere mit eigenen Eigenschaften
+- Mehrere spielbare Charaktere (die Charakterdefinition als Daten ist ab Meilenstein 6 vorbereitet)
+- Crafting über die Basisversion aus Fragmenten hinaus
+- Kisten mit Minigame
+- Map-Modifikatoren
+- Große Bosse als eigene Kämpfe
 - Web-Version über pygbag und GitHub Pages
 - Mögliche Portierung nach C++ und OpenGL
