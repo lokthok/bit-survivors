@@ -87,3 +87,15 @@ Der Spieler wird als Sechseck gezeichnet. Die Form ist gleichmäßig, hat gerade
 ## Optik: glatter Spieler in einer pixeligen Welt
 
 Der Spieler wird geglättet gezeichnet, Gegner und Welt bleiben pixelig. Das ist Teil des Themas: Der Spieler ist ein modernes Programm, das in ein altes, verfallenes Netz eindringt (ähnlich dem alten Netz hinter der Black Wall in Cyberpunk). Der Kontrast macht den Spieler zudem jederzeit gut erkennbar.
+
+## Lebensanzeige im Sechseck des Spielers
+
+Die Lebenspunkte werden im Sechseck des Spielers angezeigt statt in einer Leiste, die mitschwebt. Weil der Spieler in jede Richtung schauen und fahren kann, gibt es um ihn herum keine Stelle, an der eine schwebende Leiste nicht irgendwann im Weg wäre. Die Anzeige besteht aus fünf Segmenten: vier Segmenten an den grauen Kanten und einem Kreis in der Mitte, der als letztes verloren geht. Die Segmente halten zum Rand des Spielers, zueinander und zum Kreis denselben Abstand und sind innen rund um den Kreis ausgeschnitten. Sie richten sich nach dem Anteil `health / max_health` und nicht nach festen Lebenspunkten, damit die Anzeige auch dann stimmt, wenn Modifikatoren den Höchstwert verändern. Ein Segment geht erst verloren, wenn seine Lebenspunkte vollständig weg sind (Aufrunden). Leere Segmente haben eine dunklere Fläche als der Körper und einen Rand, der dunkler ist als der des Spielers; sie wirken dadurch wie leere Fächer. Die Segmente geben dem Sechseck außerdem Struktur und lassen sich später für Schild und Zustände nutzen.
+
+## Spieler aus gefüllten Flächen statt dicker Linien
+
+pygame zeichnet dicke Linien als einzelne Rechtecke, die an Ecken nicht sauber aufeinandertreffen. Ränder entstehen deshalb aus zwei gefüllten Flächen: die Form voll in der Randfarbe, darüber dieselbe Form um die Linienbreite eingerückt in der Flächenfarbe. Sprites wurden verworfen: Der Spieler dreht sich stufenlos, ein gedrehtes Bild wird neu abgetastet und verliert die Schärfe, die das Supersampling bringt, und jede Kombination aus vollen und leeren Segmenten bräuchte eigene Ebenen. Die Größe des Spielers hängt an `PLAYER_RADIUS` und den davon abgeleiteten Konstanten; Radius 20 war für die Segmente zu klein, 40 zu groß, 30 ist der aktuelle Wert.
+
+## Eingelassener Bügel statt schwebender Richtungsanzeige
+
+Ein orangefarbener Bügel auf dem Rand und eine schwebende Anzeige davor waren zu aufdringlich; helle, blaue und bronzefarbene Bügel passten nicht. Stattdessen ist der Bügel als dunkle Aussparung in den Rand eingelassen, darin sitzt eine schmale orangefarbene Leiste. Orange kommt damit nur noch an einer Stelle vor und zeigt die Blickrichtung. Die Enden von Bügel und Leiste zeigen verlängert auf die Mitte des Sechsecks.

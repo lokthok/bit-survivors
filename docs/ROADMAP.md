@@ -21,7 +21,9 @@ Leitlinie: Erst eine spielbare Schleife (Map → Fortschritt → Ende), dann die
 - [x] `Player` hält eine Liste `self.weapons` und ruft bei jeder Waffe dieselbe Methode auf; die Waffe wird von außen übergeben
 - [x] Zielauswahl: Gegner in Reichweite sortieren, die ersten `n` anvisieren (Mehrfachschuss)
 - [x] Basisklasse `Enemy` mit Lebenspunkten, `take_damage(amount, source)` und `die()`; Tod nur über `die()`. Form als Komposition: `self.shape` aus `game/core/shapes.py`, `RectangleShape` entfällt
-- [ ] Lebenspunkte für den Spieler
+- [x] Lebenspunkte für den Spieler
+- [x] Lebensanzeige im Sechseck des Spielers: vier Segmente an den grauen Kanten, innen rund um einen Kreis in der Mitte ausgeschnitten, alle Abstände 3 Pixel. Gefüllte Segmente nach dem Anteil `health / max_health`, der Kreis geht als letztes verloren. Testtasten H (Schaden) und J (Heilen) bei `DEBUG`
+- [x] Spieler nur aus gefüllten Flächen gezeichnet, Größe über `PLAYER_RADIUS = 30` und abhängige Konstanten, eingelassener Bügel mit orangefarbener Leiste statt schwebender Richtungsanzeige
 - [x] Spieler als Sechseck mit markierter Spitze vorne, Hitbox als Inkreis
 - [ ] Bit-Angriff als Schleife aus Zuständen mit Timer: verfolgen → aufladen (sichtbar) → Welle mit Radius um sich → Abklingzeit → verfolgen, bis das Bit zerstört ist
 - [ ] Basisklasse `Projectile` einführen, sobald mit `Wave` die zweite Variante neben `Bullet` entsteht; die Welle feuert das Bit über eine normale `Weapon` mit dem Spieler als Ziel
@@ -35,7 +37,7 @@ Leitlinie: Erst eine spielbare Schleife (Map → Fortschritt → Ende), dann die
 
 - [ ] Fortschrittsleiste statt XP: Kampfraum ist bei einer festgelegten Zahl an Kills geschafft
 - [ ] Spielzustände: Kampf, Map geschafft, Game Over
-- [ ] HUD: Lebensanzeige, Fortschrittsleiste, Kill-Zähler, Zeit
+- [ ] HUD: Fortschrittsleiste, Kill-Zähler, Zeit (die Lebensanzeige sitzt im Spieler, siehe Meilenstein 2)
 - [ ] Minimaler Run: 3 Kampfmaps hintereinander, Lebenspunkte bleiben über die Maps erhalten, danach Run-Ende
 
 ## 4. Event-System

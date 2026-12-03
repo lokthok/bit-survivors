@@ -29,6 +29,11 @@ def game_loop(updatable, drawable, screen, clock, camera, map, enemies, player, 
             if event.type == pygame.QUIT:
                 pygame.quit()
                 return
+            if s.DEBUG and event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_h:
+                    player.take_damage(1, None)
+                if event.key == pygame.K_j:
+                    player.heal(1)
 
         updatable.update(dt)
         separate(enemies)

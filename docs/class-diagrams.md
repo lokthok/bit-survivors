@@ -28,10 +28,20 @@ classDiagram
         facing
         bounds
         weapons
+        health
+        max_health
+        line_width
         update(dt)
         draw(screen, offset)
         draw_shape(surface, center, scale)
+        draw_health(surface, center, scale)
         draw_debug(screen, offset)
+        take_damage(amount, source)
+        heal(amount)
+        get_corners(center, scale, inradius)
+        get_front_points(center, scale, outer, thickness, length)
+        get_segment_points(center, scale, i, inset)
+        get_health_colors(is_filled)
         get_facing(keys)
         move(dt)
     }

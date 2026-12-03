@@ -1,7 +1,7 @@
-import math
 import pygame
-from game.core.circleshape import CircleShape
 from game import settings as s
+from game.core.circleshape import CircleShape
+import math
 
 
 class Player(CircleShape):
@@ -16,12 +16,19 @@ class Player(CircleShape):
     def __init__(self, x, y, bounds):
         super().__init__(x, y, s.PLAYER_RADIUS)
         self.corner_distance = self.radius / math.cos(math.radians(30))
-        self.pointer_gap = s.PLAYER_POINTER_GAP
+        self.line_width = s.PLAYER_LINE_WIDTH
+        self.bumper_width = s.PLAYER_BUMPER_WIDTH
+        self.bumper_shorten = s.PLAYER_BUMPER_SHORTEN
         self.supersampling = s.PLAYER_SUPERSAMPLING
-        self.layer_size = math.ceil(2 * (self.corner_distance + self.pointer_gap + 2 * s.LINE_WIDTH))
+        self.layer_size = math.ceil(2 * (self.corner_distance + 2 * self.line_width))
         self.facing = pygame.Vector2(0, -1)
         self.bounds = bounds
         self.weapons = []
+        self.health = s.PLAYER_HEALTH
+        self.max_health = s.PLAYER_HEALTH
+        self.player_health_core_radius = s.PLAYER_HEALTH_CORE_RADIUS
+        self.player_health_gap = s.PLAYER_HEALTH_GAP
+        self.player_health_segments = 5
 
 
     def update(self, dt: float) -> None:
@@ -45,29 +52,110 @@ class Player(CircleShape):
 
         layer = pygame.Surface((big_size, big_size), pygame.SRCALPHA)
         self.draw_shape(layer, center, self.supersampling)
+        self.draw_health(layer, center, self.supersampling)
         small = pygame.transform.smoothscale(layer, (self.layer_size, self.layer_size))
         screen.blit(small, small.get_rect(center=rounded))
 
 
     def draw_shape(self, surface, center, scale):
         # Body
-        corners = [center + self.facing.rotate(60 * i) * self.corner_distance * scale for i in range(6)]
-        tip = corners[0]
-        width = s.LINE_WIDTH * scale
-        pygame.draw.polygon(surface, s.PLAYER_COLOR, corners)
-        pygame.draw.polygon(surface, s.PLAYER_BORDER_COLOR, corners, width)
-        pygame.draw.lines(surface, s.PLAYER_TIP_COLOR, False, [corners[5], tip, corners[1]], width)
+        pygame.draw.polygon(surface, s.PLAYER_BORDER_COLOR, self.get_corners(center, scale, self.radius))
+        pygame.draw.polygon(surface, s.PLAYER_COLOR, self.get_corners(center, scale, self.radius - self.line_width))
+
+        # Bumper
+        outer = self.radius - self.line_width / 2 + self.bumper_width / 2
+        points = self.get_front_points(center, scale, outer, self.bumper_width, self.corner_distance - self.bumper_shorten)
+        pygame.draw.polygon(surface, s.PLAYER_BUMPER_COLOR, points)
 
         # Direction indicator
-        pointer_tip = tip + self.facing * self.pointer_gap * scale
-        left_end = pointer_tip + (corners[5] - tip) / 2
-        right_end = pointer_tip + (corners[1] - tip) / 2
-        pygame.draw.lines(surface, s.PLAYER_TIP_COLOR, False, [left_end, pointer_tip, right_end], width)
+        length = self.corner_distance - self.bumper_shorten - 2 * self.line_width
+        points = self.get_front_points(center, scale, self.radius, self.line_width, length)
+        pygame.draw.polygon(surface, s.PLAYER_TIP_COLOR, points)
+
+
+    def draw_health(self, surface, center, scale):
+        filled = math.ceil(max(self.health, 0) / self.max_health * self.player_health_segments)
+
+        # Segments
+        for i in range(1, 5):
+            fill_color, border_color = self.get_health_colors(i < filled)
+            pygame.draw.polygon(surface, border_color, self.get_segment_points(center, scale, i, 0))
+            pygame.draw.polygon(surface, fill_color, self.get_segment_points(center, scale, i, self.line_width))
+
+        # Core
+        fill_color, border_color = self.get_health_colors(filled > 0)
+        pygame.draw.circle(surface, border_color, center, self.player_health_core_radius * scale)
+        pygame.draw.circle(surface, fill_color, center, (self.player_health_core_radius - self.line_width) * scale)
+
+
+    def get_health_colors(self, is_filled):
+        if is_filled:
+            return s.PLAYER_HEALTH_COLOR, s.PLAYER_HEALTH_BORDER_COLOR
+        return s.PLAYER_HEALTH_EMPTY_COLOR, s.PLAYER_HEALTH_EMPTY_BORDER_COLOR
+
+
+    def get_corners(self, center, scale, inradius):
+        distance = inradius / math.cos(math.radians(30))
+        return [center + self.facing.rotate(60 * i) * distance * scale for i in range(6)]
+
+
+    def get_front_points(self, center, scale, outer, thickness, length):
+        inner = outer - thickness
+        end = length - outer * math.tan(math.radians(30))
+
+        ends_outer = []
+        ends_inner = []
+        for side in (1, -1):
+            normal = self.facing.rotate(30 * side)
+            tangent = normal.rotate(90 * side)
+            end_outer = normal * outer + tangent * end
+            end_inner = end_outer * inner / outer
+            ends_outer.append(center + end_outer * scale)
+            ends_inner.append(center + end_inner * scale)
+
+        tip_outer = center + self.facing * outer / math.cos(math.radians(30)) * scale
+        tip_inner = center + self.facing * inner / math.cos(math.radians(30)) * scale
+        return [ends_outer[0], tip_outer, ends_outer[1], ends_inner[1], tip_inner, ends_inner[0]]
+
+
+    def get_segment_points(self, center, scale, i, inset):
+        normal = self.facing.rotate(60 * i + 30)
+        tangent = normal.rotate(90)
+
+        # Distances from the center
+        outer = self.radius - self.line_width - self.player_health_gap - inset
+        inner = self.player_health_core_radius + self.player_health_gap + inset
+        offset = self.player_health_gap / 2 + inset
+
+        # Outer edge
+        side = (outer * math.sin(math.radians(30)) - offset) / math.cos(math.radians(30))
+        points = [
+            center + (normal * outer + tangent * side) * scale,
+            center + (normal * outer - tangent * side) * scale,
+        ]
+
+        # Inner arc around the core
+        arc = 30 - math.degrees(math.atan2(offset, math.sqrt(inner ** 2 - offset ** 2)))
+        steps = 8
+        for step in range(steps + 1):
+            angle = -arc + 2 * arc * step / steps
+            points.append(center + normal.rotate(angle) * inner * scale)
+        return points
 
 
     def draw_debug(self, screen, offset):
         for weapon in self.weapons:
             weapon.draw_debug(screen, offset)
+
+
+    def take_damage(self, amount, source):
+        self.health -= amount
+        if self.health <= 0:
+            print("Game over!")
+
+
+    def heal(self, amount):
+        self.health = min(self.health + amount, self.max_health)
 
 
     def get_facing(self, keys) -> pygame.Vector2:
