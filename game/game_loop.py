@@ -36,6 +36,12 @@ def game_loop(updatable, drawable, screen, clock, camera, map, bits, player, bul
         for obj in drawable:
             obj.draw(screen, camera_offset)
 
+        # Debug
+        if s.DEBUG:
+            for obj in drawable:
+                if hasattr(obj, "draw_debug"):
+                    obj.draw_debug(screen, camera_offset)
+
         # Hits: bullet and enemy disappear. Later via take_damage() in the enemy class.
         # Contact damage to the player follows with player health.
         for bit in bits:

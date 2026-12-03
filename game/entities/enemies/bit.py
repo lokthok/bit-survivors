@@ -1,7 +1,7 @@
 import pygame
+from game import settings as s
 from game.entities.enemies.enemy import Enemy
 from game.core.shapes import Rectangle
-from game import settings as s
 
 
 class Bit(Enemy):

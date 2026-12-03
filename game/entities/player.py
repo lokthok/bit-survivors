@@ -65,6 +65,11 @@ class Player(CircleShape):
         pygame.draw.lines(surface, s.PLAYER_TIP_COLOR, False, [left_end, pointer_tip, right_end], width)
 
 
+    def draw_debug(self, screen, offset):
+        for weapon in self.weapons:
+            weapon.draw_debug(screen, offset)
+
+
     def get_facing(self, keys) -> pygame.Vector2:
         facing = pygame.Vector2(
             keys[pygame.K_d] - keys[pygame.K_a],

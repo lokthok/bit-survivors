@@ -4,6 +4,11 @@ from pathlib import Path
 # Times in seconds, distances in pixels, speeds in pixels per second.
 
 
+# Debug
+DEBUG = True
+DEBUG_COLOR = (255, 0, 0)
+
+
 # Screen
 SCREEN_WIDTH = 1920
 SCREEN_HEIGHT = 1080
@@ -61,6 +66,7 @@ RIFLE_PROJECTILE_COUNT = 3
 # Bullet (rifle projectile)
 BULLET_RADIUS = 5
 BULLET_SPEED = 500
+BULLET_COLOR = "papayawhip"
 
 
 # Bit

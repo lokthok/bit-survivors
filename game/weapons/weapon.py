@@ -1,3 +1,5 @@
+import pygame
+from game import settings as s
 from game.weapons.bullet import Bullet
 
 
@@ -13,29 +15,43 @@ class Weapon:
 
         self.timer = 0
 
+    
     def update(self, dt: float) -> None:
-        # Cooldown
-        self.timer -= dt
-        if self.timer > 0:
-            return
+        self.update_cooldown(dt)
 
-        # Target selection
+        targets_in_order = self.select_targets()
+
+        self.fire(targets_in_order)
+
+
+    def update_cooldown(self, dt):
+        self.timer -= dt
+
+
+    def select_targets(self):
         in_range = [
             t for t in self.targets
             if self.owner.position.distance_squared_to(t.position) <= self.range ** 2
         ]
         if not in_range:
-            return
+            return []
 
         targets_in_order = sorted(
             in_range,
             key=lambda enemy: self.owner.position.distance_squared_to(enemy.position),
         )
+        return targets_in_order
 
-        # Volley
+    def fire(self, targets_in_order):
+        if self.timer > 0:
+            return
         for target in targets_in_order[:self.projectile_count]:
             if target.position == self.owner.position:
                 continue
-            Bullet(self.owner.position.x, self.owner.position.y, target)
+            Bullet(self.owner.position.x, self.owner.position.y, target, self.damage)
 
-        self.timer = self.cooldown
+            self.timer = self.cooldown
+
+
+    def draw_debug(self, screen, offset):
+        pygame.draw.circle(screen, s.DEBUG_COLOR, self.owner.position + offset, self.range, 1)
