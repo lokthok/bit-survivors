@@ -58,7 +58,7 @@ def run_game():
 
 
     updatable = pygame.sprite.Group()
-    drawable = pygame.sprite.Group()
+    drawable = pygame.sprite.LayeredUpdates()
     bits = pygame.sprite.Group()
     bullets = pygame.sprite.Group()
 

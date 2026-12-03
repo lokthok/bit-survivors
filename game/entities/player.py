@@ -5,6 +5,8 @@ from game import settings as s
 
 
 class Player(CircleShape):
+    _layer = 1
+
     def __init__(self, x, y, bounds):
         super().__init__(x, y, s.PLAYER_RADIUS)
         self.corner_distance = self.radius / math.cos(math.radians(30))
