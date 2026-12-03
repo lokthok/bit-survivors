@@ -98,6 +98,7 @@ Basisklasse `Weapon`, darauf Mechaniktypen, davon Varianten.
 - [ ] **Getarnte Gegner:** fügen sich in die Wandstruktur des Levelthemas ein und springen den Spieler an, wenn er nahe kommt
 - [ ] **Mimik:** Truhe, die sich beim Öffnen als Gegner entpuppt
 - [ ] Räumliches Raster (Broad Phase), falls die Gegnerzahlen es erfordern
+- [ ] FPS-Anzeige im Debug-Modus und Stresstest mit vielen Gegnern, sobald Performance ein Thema wird
 
 ## 10. Level und Räume
 
@@ -152,6 +153,8 @@ Basisklasse `Weapon`, darauf Mechaniktypen, davon Varianten.
 - [ ] Fallenraum: nur ausweichen, Treffer verlängern den Timer
 - [ ] Erkundbare Maps mit Levelgenerator, vorab platzierten Gegnern und Ausgang
 - [ ] Puzzleräume und Minigame-Räume
+- [ ] Schleichraum: Sicherheitssysteme mit Sichtkegeln umgehen, zerstören oder hacken
+- [ ] Zerfallsraum: der Raum zerlegt sich laufend, der Spieler muss flüchten
 
 ## 17. Menüs und Meta-Progression
 

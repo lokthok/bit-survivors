@@ -2,7 +2,9 @@
 
 ## Grundidee
 
-Survivors-Kampf (automatische Angriffe, der Spieler steuert nur die Bewegung) kombiniert mit der Progression eines Action-RPGs nach dem Vorbild von Path of Exile. Der Charakter wird über Ausrüstung dauerhaft aufgebaut. Ein Run prüft, ob der Build gut genug ist.
+Ein Extraction-Spiel in Runs mit der Progression eines Action-RPGs nach dem Vorbild von Path of Exile. Der Spieler dringt in Runs in Bereiche des alten Netzes ein, in denen er noch nicht war, um bessere Ausrüstung zu erbeuten. Ein Run führt durch mehrere Räume bis zum Ziel; wer unterwegs etwas Gutes findet, kann den Run vorzeitig verlassen. Der Charakter wird über Ausrüstung dauerhaft aufgebaut, ein Run prüft, ob der Build gut genug ist.
+
+Begonnen hat das Projekt als Survivors-like, davon bleibt der Kampf: automatische Angriffe, der Spieler steuert die Bewegung. Massen an Gegnern sind aber nicht mehr der Normalfall, sondern eine Raumvariante unter vielen. Der Reiz liegt in der Abwechslung der Räume: Statt einer einzigen Spielschleife (wie die reinen Kämpfe in Slay the Spire) kann jeder Raum eine eigene Aufgabe stellen, und Optik und Ablauf lassen sich pro Raumtyp frei gestalten.
 
 Abgrenzung zu Vampire Survivors: Der Build entsteht nicht zufällig während eines Runs, und Rerolls oder Bannen sind nicht nötig, um ihn zu erzwingen. Er wird zwischen den Runs gezielt zusammengestellt und durch Beute verbessert.
 
@@ -41,6 +43,11 @@ Die technische Umsetzung steht in [architecture.md](architecture.md), die Reihen
   - **Händler:** verkauft gegen Währung aus dem Run, z. B. Tresor-Marken und Schlüsselkarten.
   - **Nebenausgang:** sehr selten, Run ohne Verluste verlassen.
   - **Boss:** Hauptausgang.
+  - **Überleben:** Wellen über eine feste Zeit, im Stil eines Survivors-like.
+  - **Puzzle:** Rätsel statt Kampf.
+  - **Schleichen:** Sicherheitssysteme wie Kameras und Geschütze mit Sichtkegeln umgehen, zerstören oder hacken.
+  - **Zerfall:** Der Raum zerlegt sich laufend, der Spieler muss flüchten.
+  - **Minigame:** eigene kleine Spielregeln.
   - später: Ereignis, Miniboss, erkundbare Map.
 - Bonus für eine Map ohne erlittenen Schaden (z. B. mehr Währung).
 - Seltene Sonderereignisse wie besondere Schatzkisten oder fliehende Beutegegner (Vorbild: Loot Goblins in Diablo). Sie sind der typische Anlass, einen Fund über Tresor oder sicheren Slot retten zu wollen.
