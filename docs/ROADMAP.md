@@ -22,7 +22,7 @@ Leitlinie: Erst eine spielbare Schleife (Map → Fortschritt → Ende), dann die
 - [x] Zielauswahl: Gegner in Reichweite sortieren, die ersten `n` anvisieren (Mehrfachschuss)
 - [ ] Basisklasse `Enemy` mit Lebenspunkten, `take_damage(amount, source)` und `die()`; Tod nur über `die()`. Form als Komposition: `self.shape` aus `game/core/shapes.py`, `RectangleShape` entfällt
 - [ ] Lebenspunkte für den Spieler
-- [ ] Spieler als Sechseck mit markierter Spitze vorne, Hitbox als Inkreis
+- [x] Spieler als Sechseck mit markierter Spitze vorne, Hitbox als Inkreis
 - [ ] Bit-Angriff als Schleife aus Zuständen mit Timer: verfolgen → aufladen (sichtbar) → Welle mit Radius um sich → Abklingzeit → verfolgen, bis das Bit zerstört ist
 - [ ] Basisklasse `Projectile` einführen, sobald mit `Wave` die zweite Variante neben `Bullet` entsteht; die Welle feuert das Bit über eine normale `Weapon` mit dem Spieler als Ziel
 - [ ] Kurze Unverwundbarkeit nach einem Treffer

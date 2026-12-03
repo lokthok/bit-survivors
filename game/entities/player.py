@@ -1,3 +1,4 @@
+import math
 import pygame
 from game.core.circleshape import CircleShape
 from game import settings as s
@@ -6,7 +7,8 @@ from game import settings as s
 class Player(CircleShape):
     def __init__(self, x, y, bounds):
         super().__init__(x, y, s.PLAYER_RADIUS)
-        self.rotation = 0
+        self.corner_distance = self.radius / math.cos(math.radians(30))
+        self.pointer_gap = s.PLAYER_POINTER_GAP
         self.facing = pygame.Vector2(0, -1)
         self.bounds = bounds
         self.weapons = []
@@ -25,20 +27,23 @@ class Player(CircleShape):
 
 
     def draw(self, screen, offset):
-        a, b, c = self.triangle(offset)  # a = Spitze, b und c = hintere Ecken
-        pygame.draw.polygon(screen, s.PLAYER_COLOR, [a, b, c])
-        pygame.draw.lines(screen, s.PLAYER_BORDER_COLOR, False, [b, a, c], s.LINE_WIDTH)
-        pygame.draw.line(screen, s.PLAYER_BACK_COLOR, b, c, s.LINE_WIDTH)
+        # Körper
+        corners = self.hexagon(offset)
+        tip = corners[0]
+        pygame.draw.polygon(screen, s.PLAYER_COLOR, corners)
+        pygame.draw.polygon(screen, s.PLAYER_BORDER_COLOR, corners, s.LINE_WIDTH)
+        pygame.draw.lines(screen, s.PLAYER_TIP_COLOR, False, [corners[5], tip, corners[1]], s.LINE_WIDTH)
+
+        # Richtungsanzeige
+        pointer_tip = tip + self.facing * self.pointer_gap
+        left_end = pointer_tip + (corners[5] - tip) / 2
+        right_end = pointer_tip + (corners[1] - tip) / 2
+        pygame.draw.lines(screen, s.PLAYER_TIP_COLOR, False, [left_end, pointer_tip, right_end], s.LINE_WIDTH)
 
 
-    def triangle(self, offset) -> list[pygame.Vector2]:
-        screen_pos = self.screen_position(offset)
-        forward = self.facing
-        right = self.facing.rotate(self.rotation + 90) * self.radius / 1.2
-        a = screen_pos + forward * self.radius
-        b = screen_pos - forward * self.radius - right
-        c = screen_pos - forward * self.radius + right
-        return [a, b, c]
+    def hexagon(self, offset) -> list[pygame.Vector2]:
+        center = self.screen_position(offset)
+        return [center + self.facing.rotate(60 * i) * self.corner_distance for i in range(6)]
 
 
     def get_facing(self, keys) -> pygame.Vector2:

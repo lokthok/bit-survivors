@@ -44,9 +44,10 @@ GRID_FONT_SIZE = 14
 # Spieler
 PLAYER_RADIUS = 20
 PLAYER_SPEED = 200
-PLAYER_COLOR = (70, 130, 180)          # Füllung, steelblue
-PLAYER_BORDER_COLOR = (152, 245, 255)  # vordere Kanten, cadetblue1
-PLAYER_BACK_COLOR = (255, 255, 200)    # hintere Kante
+PLAYER_COLOR = (50, 52, 58)
+PLAYER_BORDER_COLOR = (170, 174, 182)
+PLAYER_TIP_COLOR = (255, 165, 0)
+PLAYER_POINTER_GAP = 6
 
 
 # Rifle (Standardwaffe)
