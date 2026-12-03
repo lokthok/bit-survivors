@@ -1,6 +1,6 @@
 def separate(enemies):
-    # Pushbox: Überlappende Gegner werden auseinandergeschoben, ohne Schaden.
-    # Jedes Paar wird einmal geprüft (jeder gegen jeden). Bei sehr vielen Gegnern später über ein räumliches Raster.
+    # Pushbox: overlapping enemies are pushed apart, without damage.
+    # Each pair is checked once (all against all). With very many enemies, later via a spatial grid.
     enemy_list = list(enemies)
     for i in range(len(enemy_list)):
         for j in range(i + 1, len(enemy_list)):
@@ -11,7 +11,7 @@ def separate(enemies):
             min_dist = a.push_radius + b.push_radius
             if dist == 0 or dist >= min_dist:
                 continue
-            # Jeder der beiden wird um die Hälfte der Überlappung weggeschoben, in entgegengesetzte Richtungen
+            # Each of the two is pushed away by half the overlap, in opposite directions
             push = diff.normalize() * (min_dist - dist) / 2
             a.position -= push
             b.position += push

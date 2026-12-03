@@ -16,3 +16,13 @@ class Enemy(pygame.sprite.Sprite):
 
     def collides_with(self, other):
         return self.shape.collides_with(self.position, other)
+
+
+    def take_damage(self, amount, source):
+        self.health -= amount
+        if self.health <= 0:
+            self.die()
+
+
+    def die(self):
+        self.kill()

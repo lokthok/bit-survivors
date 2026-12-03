@@ -1,11 +1,19 @@
 import pygame
-from game.core.rectangleshape import RectangleShape
+from game.entities.enemies.enemy import Enemy
+from game.core.shapes import Rectangle
 from game import settings as s
 
 
-class Bit(RectangleShape):
+class Bit(Enemy):
+    # Inherited from Enemy:
+    # - self.position                Vector2     center in world coordinates
+    # - self.shape                   Rectangle   hitbox without position (passed in on creation)
+    # - self.health                  float       remaining health
+    # - collides_with(other)         method      forwards to self.shape with self.position
+    # - take_damage(amount, source)  method      subtracts amount, calls die() at zero or below
+    # - die()                        method      removes the enemy from all groups
     def __init__(self, x: float, y: float, target) -> None:
-        super().__init__(x, y, s.BIT_SIZE, s.BIT_SIZE)
+        super().__init__(x, y, Rectangle(s.BIT_SIZE, s.BIT_SIZE), s.BIT_HEALTH)
         self.target = target
         self.push_radius = s.BIT_SIZE / 2
 
@@ -20,6 +28,6 @@ class Bit(RectangleShape):
 
 
     def draw(self, screen, offset):
-        screen_pos = self.get_rect().move(offset)
+        screen_pos = self.shape.get_rect(self.position).move(offset)
         pygame.draw.rect(screen, s.BIT_COLOR, screen_pos)
         pygame.draw.rect(screen, s.BIT_BORDER_COLOR, screen_pos, s.LINE_WIDTH)

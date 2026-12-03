@@ -36,8 +36,8 @@ def game_loop(updatable, drawable, screen, clock, camera, map, bits, player, bul
         for obj in drawable:
             obj.draw(screen, camera_offset)
 
-        # Treffer: Schuss und Gegner verschwinden. Später über take_damage() in der Gegnerklasse.
-        # Kontaktschaden am Spieler folgt mit den Lebenspunkten.
+        # Hits: bullet and enemy disappear. Later via take_damage() in the enemy class.
+        # Contact damage to the player follows with player health.
         for bit in bits:
             for bullet in bullets:
                 if bit.collides_with(bullet):

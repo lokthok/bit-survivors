@@ -4,6 +4,12 @@ from game import settings as s
 
 
 class Bullet(CircleShape):
+    # Inherited from CircleShape:
+    # - self.position            Vector2   center in world coordinates
+    # - self.velocity            Vector2   velocity
+    # - self.radius              float     hitbox radius (passed in on creation)
+    # - screen_position(offset)  method    position rounded to whole pixels plus camera offset
+    # - collides_with(other)     method    circle collision via distance between centers
     def __init__(self, x: float, y: float, target) -> None:
         super().__init__(x, y, s.BULLET_RADIUS)
         self.target = target

@@ -5,6 +5,12 @@ from game import settings as s
 
 
 class Player(CircleShape):
+    # Inherited from CircleShape:
+    # - self.position            Vector2   center in world coordinates
+    # - self.velocity            Vector2   velocity
+    # - self.radius              float     hitbox radius (passed in on creation)
+    # - screen_position(offset)  method    position rounded to whole pixels plus camera offset
+    # - collides_with(other)     method    circle collision via distance between centers
     _layer = 1
 
     def __init__(self, x, y, bounds):
@@ -31,7 +37,7 @@ class Player(CircleShape):
 
 
     def draw(self, screen, offset):
-        # Groß zeichnen, verkleinern, dabei glätten
+        # Draw large, scale down, smooth
         big_size = self.layer_size * self.supersampling
         exact = self.position + offset
         rounded = pygame.Vector2(round(exact.x), round(exact.y))
@@ -44,7 +50,7 @@ class Player(CircleShape):
 
 
     def draw_shape(self, surface, center, scale):
-        # Körper
+        # Body
         corners = [center + self.facing.rotate(60 * i) * self.corner_distance * scale for i in range(6)]
         tip = corners[0]
         width = s.LINE_WIDTH * scale
@@ -52,7 +58,7 @@ class Player(CircleShape):
         pygame.draw.polygon(surface, s.PLAYER_BORDER_COLOR, corners, width)
         pygame.draw.lines(surface, s.PLAYER_TIP_COLOR, False, [corners[5], tip, corners[1]], width)
 
-        # Richtungsanzeige
+        # Direction indicator
         pointer_tip = tip + self.facing * self.pointer_gap * scale
         left_end = pointer_tip + (corners[5] - tip) / 2
         right_end = pointer_tip + (corners[1] - tip) / 2

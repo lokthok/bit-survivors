@@ -154,6 +154,7 @@ Basisklasse `Weapon`, darauf Mechaniktypen, davon Varianten.
 - [ ] Animationen und Effekte (Treffer, Tod, Ankündigungen) über das Event-System
 - [ ] Grundsatzentscheidung zur Optik: reines 2D oder pseudo-isometrisch mit geometrischen Formen
 - [ ] Slime-Hüpfen: Gegner federn beim Laufen leicht, Breite und Höhe ändern sich periodisch gegeneinander, dezent
+- [ ] Lebensbalken über Gegnern: erscheint erst nach dem ersten Schaden, schlichter Balken ohne Zahlen, Höhe und Abstand zum Gegner wie die Randstärke. Gelb, unter 30 % rot als Anzeige für eine spätere Execute-Mechanik. Entfällt, falls es den Bildschirm zu unruhig macht
 
 ## Vorerst ausgeklammert
 

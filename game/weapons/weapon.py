@@ -14,12 +14,12 @@ class Weapon:
         self.timer = 0
 
     def update(self, dt: float) -> None:
-        # Abklingzeit
+        # Cooldown
         self.timer -= dt
         if self.timer > 0:
             return
 
-        # Zielauswahl
+        # Target selection
         in_range = [
             t for t in self.targets
             if self.owner.position.distance_squared_to(t.position) <= self.range ** 2
@@ -32,7 +32,7 @@ class Weapon:
             key=lambda enemy: self.owner.position.distance_squared_to(enemy.position),
         )
 
-        # Salve
+        # Volley
         for target in targets_in_order[:self.projectile_count]:
             if target.position == self.owner.position:
                 continue

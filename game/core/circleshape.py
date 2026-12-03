@@ -26,8 +26,8 @@ class CircleShape(pygame.sprite.Sprite):
 
 
     def screen_position(self, offset: pygame.Vector2) -> pygame.Vector2:
-        # Weltposition auf ganze Pixel runden, dann um den (ganzzahligen) Kamera-Offset verschieben.
-        # So landen alle Objekte jedes Bild auf demselben Pixelraster und zittern nicht.
+        # Round the world position to whole pixels, then shift it by the (integer) camera offset.
+        # This puts every object on the same pixel grid each frame, so nothing jitters.
         return pygame.Vector2(round(self.position.x), round(self.position.y)) + offset
 
 
