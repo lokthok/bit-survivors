@@ -31,10 +31,14 @@ class Player(CircleShape):
     def draw(self, screen, offset):
         # Groß zeichnen, verkleinern, dabei glätten
         big_size = self.layer_size * self.supersampling
+        exact = self.position + offset
+        rounded = pygame.Vector2(round(exact.x), round(exact.y))
+        center = pygame.Vector2(big_size / 2, big_size / 2) + (exact - rounded) * self.supersampling
+
         layer = pygame.Surface((big_size, big_size), pygame.SRCALPHA)
-        self.draw_shape(layer, pygame.Vector2(big_size / 2, big_size / 2), self.supersampling)
+        self.draw_shape(layer, center, self.supersampling)
         small = pygame.transform.smoothscale(layer, (self.layer_size, self.layer_size))
-        screen.blit(small, small.get_rect(center=self.screen_position(offset)))
+        screen.blit(small, small.get_rect(center=rounded))
 
 
     def draw_shape(self, surface, center, scale):
