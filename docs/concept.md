@@ -190,3 +190,4 @@ Grundgegner (Bit, Byte) und weitere Gegnerideen stehen in [enemies.md](enemies.m
 - Wie hoch ist die Chance auf Modulschaden, und hängt sie von der Höhe des Treffers ab?
 - Welche Antriebe passen zu welchen Mobilitätsmodulen?
 - Wird das Level als Knotenkarte oder als Räume mit Türen und Minimap dargestellt? Entscheidung in Meilenstein 10.
+- Steuerung: Bleibt der Kampf vollständig automatisch, während Dinge ohne Schaden (Hacken, Dash, andere Mobilität) aktiv ausgelöst werden? Oder gibt es auch gezielte Kampfskills? Ziel ist eine Steuerung ohne Maus, die auch mit Controller funktioniert. Kandidat für das Anvisieren: automatische Auswahl des nächsten passenden Ziels in einem Kegel in Blickrichtung, mit Taste zum Durchschalten. Klärt sich erst, wenn Hacken und aktive Fähigkeiten spielbar sind.
