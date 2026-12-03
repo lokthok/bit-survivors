@@ -1,10 +1,9 @@
-import pygame
-from game import settings as s
 from game.weapons.bullet import Bullet
 
 
 class Weapon:
-    def __init__(self, owner, cooldown, damage, range, projectile_count, targets):
+    def __init__(self, owner, cooldown: float, damage: float, range: float,
+                 projectile_count: int, targets) -> None:
         self.owner = owner
         self.cooldown = cooldown
         self.damage = damage
@@ -14,19 +13,29 @@ class Weapon:
 
         self.timer = 0
 
-
     def update(self, dt: float) -> None:
+        # Abklingzeit
         self.timer -= dt
-        # Feuert automatisch im eigenen Intervall auf den nächsten Gegner in Reichweite
         if self.timer > 0:
             return
-        in_range = [t for t in self.targets if self.owner.position.distance_to(t.position) <= self.range]
-        if len(in_range) == 0:
+
+        # Zielauswahl
+        in_range = [
+            t for t in self.targets
+            if self.owner.position.distance_squared_to(t.position) <= self.range ** 2
+        ]
+        if not in_range:
             return
-        # distance_squared_to reicht zum Vergleichen und spart die Wurzel
-        nearest = min(in_range, key=lambda enemy: self.owner.position.distance_squared_to(enemy.position))
-        direction = nearest.position - self.owner.position
-        if direction.length() == 0:
-            return
-        bullet = Bullet(self.owner.position.x, self.owner.position.y, nearest)
+
+        targets_in_order = sorted(
+            in_range,
+            key=lambda enemy: self.owner.position.distance_squared_to(enemy.position),
+        )
+
+        # Salve
+        for target in targets_in_order[:self.projectile_count]:
+            if target.position == self.owner.position:
+                continue
+            Bullet(self.owner.position.x, self.owner.position.y, target)
+
         self.timer = self.cooldown
