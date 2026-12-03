@@ -99,14 +99,17 @@ bildschirm = welt + offset
 
 ## Kollision
 
-- Spieler und Projektile sind immer Kreise, nur Gegner haben unterschiedliche Formen.
+- Projektile sind Kreise, Gegner haben unterschiedliche Formen.
+- Der Spieler wird als Sechseck gezeichnet, die Spitze zeigt die Blickrichtung. Seine Hitbox ist der Inkreis (Radius = 0,866 × Abstand Mitte–Ecke). Ein Kreis bleibt beim Drehen gleich, deshalb gilt die Regel „Formen drehen sich nicht“ weiter.
+- Die Hitbox des Spielers hängt nicht vom Aussehen ab. Skins und angebaute Teile des Antriebs (Ketten, Düsen, Beine) haben keine eigene Hitbox.
 - Gegner drehen sich nicht, Formen bleiben achsenparallel.
 - Geprüft wird nur „Kreis gegen Form“: Jede Formklasse hat eine Methode, die einen Kreis gegen sich prüft.
   - Kreis: Abstand der Mittelpunkte
   - Rechteck: Kreismittelpunkt auf das Rechteck begrenzen, Abstand zum Kreismittelpunkt < Radius (umgesetzt in `RectangleShape.collides_with()`)
   - Raute: per Betrag in den ersten Quadranten spiegeln, dann Innen-Test bzw. Abstand Punkt–Strecke
   - Zusammengesetzte Formen (z. B. Tetris-Teil): Liste von Rechtecken
-- Treffer 1:1 zur Grafik, kein Aufschlag auf Projektilradien.
+- Gegner: Treffer 1:1 zur Grafik, kein Aufschlag auf Projektilradien. Treffen soll großzügig wirken.
+- Spieler: Hitbox bewusst kleiner als die Grafik, die Ecken des Sechsecks haben keine Hitbox. Getroffen werden soll fair wirken.
 - Gegnerangriffe (z. B. die Welle des Bits) sind Kreise und nutzen denselben Test.
 - Gegner untereinander: Pushbox-Kreis (`push_radius`), überlappende Gegner werden je zur Hälfte auseinandergeschoben (`separate()`).
 - Später nötig: räumliches Raster (Broad Phase), sobald die Gegnerzahlen steigen. Tunneling bei sehr schnellen Projektilen beachten.
@@ -128,8 +131,15 @@ Grundlage für das [Spielkonzept](concept.md). Die Reihenfolge der Umsetzung ste
 - **Strategy-Muster** für austauschbares Verhalten:
   - Antrieb (Beine, Räder, Ketten, Schweben) als eigene Klassen mit gemeinsamer Methode. Er ist Teil der Ausrüstung.
   - Mobilitätsmodul ebenso als austauschbares Objekt.
-  - Form (Dreieck, Fünfeck, …) als Objekt, das die Eckpunkte liefert. `draw` bleibt im `Player`.
+  - Form (Sechseck) als Objekt, das die Eckpunkte liefert. `draw` bleibt im `Player`.
   - Eine Strategy-Klasse wird erst eingeführt, wenn es die zweite Variante gibt.
+
+### Formen
+
+- Formen sind eigene Klassen in `game/core/shapes.py` (`Rectangle`, später weitere). Sie kennen nur ihre Maße, keine Position. Die Position wird bei jedem Aufruf übergeben.
+- Jede Form hat `collides_with(position, other)` für den Test Kreis gegen Form.
+- `Enemy` erbt nur von `pygame.sprite.Sprite`, hält die Form in `self.shape` und reicht `collides_with()` an sie weiter. Neue Gegnerformen ändern dadurch `Enemy` nicht.
+- `RectangleShape` entfällt, sobald `Bit` auf `Enemy` umgestellt ist. `CircleShape` bleibt vorerst die Basisklasse für Spieler und Projektile.
 
 ### Waffen
 

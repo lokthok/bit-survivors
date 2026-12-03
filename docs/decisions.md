@@ -75,3 +75,11 @@ Ohne Machtzuwachs im Run haben Erfahrungspunkte keine Funktion. Die Leiste zeigt
 ## Keine Energie für die Bewegung im Level
 
 Geplant war eine Energie, die das Freischalten neuer Räume kostet und gerade für den direkten Weg zum Boss reicht. Das Erkunden hat aber schon einen Preis: Lebenspunkte regenerieren nicht, und jeder zusätzliche Kampfraum kann Lebenspunkte und Module kosten. Die Energie hätte außerdem ein eigenes Run-Ende bei leerer Energie gebraucht, samt Regeln gegen absichtliches Verhungern als Farmstrategie. Stattdessen ist der Hauptweg immer offen, und optionale Räume werden mit Schlüsselkarten geöffnet. Ob das Level als Knotenkarte oder als Räume mit Türen dargestellt wird, ist davon unabhängig und wird in Meilenstein 10 entschieden.
+
+## Formen als Komposition
+
+Gegner erben nicht von einer Formklasse, sondern halten ihre Form als Objekt (`self.shape`). Würde `Enemy` von `RectangleShape` erben, wäre jeder Gegner ein Rechteck; Kreise, Sechsecke oder Formen mit weggebrochenen Ecken ließen sich nur über Mehrfachvererbung abbilden, deren `__init__`-Verkettung fehleranfällig ist. Formen kennen keine Position und bekommen sie beim Aufruf übergeben.
+
+## Spieler: Sechseck mit Inkreis als Hitbox
+
+Der Spieler wird als Sechseck gezeichnet. Die Form ist gleichmäßig, hat gerade Kanten und eine Spitze, die die Blickrichtung zeigt, und passt zu jedem Antrieb. Die Hitbox ist der Inkreis: Er dreht sich nicht mit, ist kleiner als die Grafik und fühlt sich deshalb fair an. Die Hitbox ist unabhängig von Skin und Antrieb, damit die Optik keinen spielerischen Vorteil bringt. Gegner bekommen dagegen exakte Hitboxen.
