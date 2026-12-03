@@ -121,6 +121,9 @@ Optik angelehnt an das Hacking-Minispiel aus Nier: Automata. Gegner stellen abst
 - **Stationäre Gegner:** Geschütze, die an einer Stelle spawnen, nicht laufen können und aus der Ferne angreifen.
 - **Unregelmäßige Form:** Gegner als Brocken mit Dellen statt als saubere Kreise. Nur die Darstellung ändert sich, die Hitbox bleibt ein Kreis.
 - **Weit entfernte Gegner:** offen, ob Gegner verschwinden oder versetzt werden, wenn der Spieler sich weit von ihnen entfernt. Alle Gegner töten zu müssen, wäre die strengere Variante.
+- **Getarnte Gegner:** setzen sich unauffällig in die Wandstruktur des jeweiligen Levelthemas und springen den Spieler an, wenn er in die Nähe kommt.
+- **Mimik:** Truhe, die sich beim Öffnen als Gegner entpuppt.
+- **Sicherheitssysteme:** Kameras und Geschütze mit Sichtkegel. Kameras drehen sich hin und her und alarmieren Gegner in der Nähe, Geschütze schießen nach einem Warnton. Zerstören, umfahren oder hacken und übernehmen.
 - Grundregel: Standardgegner sind ohne Upgrades langsamer als der Spieler.
 
 ## Schaden und Treffer

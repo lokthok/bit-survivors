@@ -28,14 +28,14 @@ Leitlinie: Erst eine spielbare Schleife (Map → Fortschritt → Ende), dann die
 - [ ] Bit-Angriff als Schleife aus Zuständen mit Timer: verfolgen → aufladen (sichtbar) → Welle mit Radius um sich → Abklingzeit → verfolgen, bis das Bit zerstört ist
 - [ ] Basisklasse `Projectile` einführen, sobald mit `Wave` die zweite Variante neben `Bullet` entsteht; die Welle feuert das Bit über eine normale `Weapon` mit dem Spieler als Ziel
 - [ ] Kurze Unverwundbarkeit nach einem Treffer
-- [ ] Kollision Spieler gegen Gegner: Gegner blockieren, ohne Schaden zu verursachen
+- [ ] Kollision Spieler gegen Gegner: Gegner blockieren, ohne Schaden zu verursachen. Der Spieler kann Gegner wegschieben, aber nur mit etwa halber Geschwindigkeit; er schiebt stärker als die Gegner ihn
 - [ ] Treffereffekt: Gegner blinken kurz auf, wenn sie Schaden nehmen
 - [ ] Game Over als Spielzustand statt Programmende
 - [ ] Regel ab hier: Konstanten nur in `__init__` lesen, Logik nur mit Instanzattributen
 
 ## 3. Map-Abschluss und HUD
 
-- [ ] Fortschrittsleiste statt XP: Kampfraum ist bei einer festgelegten Zahl an Kills geschafft
+- [ ] Fortschrittsleiste statt XP: Kampfraum ist bei einer festgelegten Zahl an Kills geschafft. Für den Anfang spawnt eine feste Zahl an Gegnern (z. B. 20), die Map ist geschafft, wenn alle getötet sind
 - [ ] Spielzustände: Kampf, Map geschafft, Game Over
 - [ ] HUD: Fortschrittsleiste, Kill-Zähler, Zeit (die Lebensanzeige sitzt im Spieler, siehe Meilenstein 2)
 - [ ] Minimaler Run: 3 Kampfmaps hintereinander, Lebenspunkte bleiben über die Maps erhalten, danach Run-Ende
@@ -55,7 +55,7 @@ Leitlinie: Erst eine spielbare Schleife (Map → Fortschritt → Ende), dann die
 
 ## 6. Ausrüstung, Inventar und Lager
 
-- [ ] Charakterdefinition als Daten (erster Charakter, Startausrüstung)
+- [ ] Grundcharakter als Daten (Startausrüstung). Vorerst keine Charaktere mit eigenen Sondereigenschaften: Es gibt einen Charakter, der aus Einzelteilen aufgebaut wird
 - [ ] Ausrüstungsslots am Charakter, erster Slot für ein Waffenmodul
 - [ ] Gegenstände mit Seltenheit und Zusatzeffekten (als Modifikatoren)
 - [ ] Drops von Gegnern, Inventar im Run (nicht anlegbar)
@@ -95,6 +95,8 @@ Basisklasse `Weapon`, darauf Mechaniktypen, davon Varianten.
 - [ ] **Virus:** springt auf andere Gegner über, eskaliert ohne Unterbrechung
 - [ ] Zusammenstellungen: Gegner, die blockieren und ablenken, Angriffe von zwei Seiten
 - [ ] Konter-Gegner gegen Nahkampf bzw. Fernkampf
+- [ ] **Getarnte Gegner:** fügen sich in die Wandstruktur des Levelthemas ein und springen den Spieler an, wenn er nahe kommt
+- [ ] **Mimik:** Truhe, die sich beim Öffnen als Gegner entpuppt
 - [ ] Räumliches Raster (Broad Phase), falls die Gegnerzahlen es erfordern
 
 ## 10. Level und Räume
@@ -106,6 +108,10 @@ Basisklasse `Weapon`, darauf Mechaniktypen, davon Varianten.
 - [ ] Optionale Räume markiert, Zugang über Schlüsselkarten
 - [ ] Besuchte Räume bleiben begehbar. Damit das Zurücklaufen keine tote Zeit wird: über die Karte bzw. Minimap einen besuchten Raum anklicken und direkt dorthin teleportieren, oder der Charakter fährt automatisch und stark beschleunigt (z. B. 10-fach) dorthin
 - [ ] Boss als Hauptausgang mit eigener Beute, erster Boss
+- [ ] Levelthemen mit eigener Struktur für Ränder und Wände
+- [ ] **Kameras:** drehen sich hin und her und haben einen Sichtkegel. Sehen sie den Spieler, alarmieren sie Gegner in der Nähe
+- [ ] **Geschütze mit Sichtkegel:** fährt der Spieler in den Kegel, ertönt ein Warnton und das Geschütz schießt. Man kann es zerstören oder den Kegel umfahren, um gar nicht erst entdeckt zu werden
+- [ ] **Hacken:** Kameras und Geschütze übernehmen statt zerstören
 
 ## 11. Währung, Tresor und Händler
 
@@ -145,6 +151,7 @@ Basisklasse `Weapon`, darauf Mechaniktypen, davon Varianten.
 - [ ] Überlebensraum: Fortschritt über Zeit
 - [ ] Fallenraum: nur ausweichen, Treffer verlängern den Timer
 - [ ] Erkundbare Maps mit Levelgenerator, vorab platzierten Gegnern und Ausgang
+- [ ] Puzzleräume und Minigame-Räume
 
 ## 17. Menüs und Meta-Progression
 
@@ -160,7 +167,7 @@ Basisklasse `Weapon`, darauf Mechaniktypen, davon Varianten.
 
 ## Vorerst ausgeklammert
 
-- Mehrere spielbare Charaktere (die Charakterdefinition als Daten ist ab Meilenstein 6 vorbereitet)
+- Mehrere spielbare Charaktere mit eigenen Eigenschaften (vorerst ein Charakter, der aus Einzelteilen aufgebaut wird)
 - Crafting über die Basisversion aus Fragmenten hinaus
 - Kisten mit Minigame
 - Map-Modifikatoren
