@@ -8,6 +8,23 @@ Abgrenzung zu Vampire Survivors: Der Build entsteht nicht zufällig während ein
 
 Die technische Umsetzung steht in [architecture.md](architecture.md), die Reihenfolge des Ausbaus in der [Roadmap](ROADMAP.md).
 
+## Thema
+
+- Der Spieler ist ein Hacker, der mit einem virtuellen Abbild in alte Netze eindringt, in das, was vom früheren Internet übrig ist (Vorbilder: Shadowrun, die Blackwall aus Cyberpunk). Das passt zur Optik: ein glatter, moderner Spieler in einer bewusst pixeligen Welt.
+- Ein Run ist ein Einbruch in ein Zielsystem. Jeder Raum des Levels ist ein Subsystem davor, durch das man sich hackt. Der Hauptausgang ist das Zielsystem selbst, dort liegen das Missionsziel und die wichtigste Beute.
+- Die Abwehr eines Systems heißt ICE (Intrusion Countermeasures Electronics, Begriff aus William Gibsons *Neuromancer*, von Shadowrun übernommen). Bits, Bytes und alle weiteren Gegner sind ICE, das Zielsystem wird von schwarzem ICE geschützt.
+- Beute ist nichts Physisches, sondern Softwarefragmente und alte Hacks: Code, den keiner mehr ganz versteht, der aber funktioniert. Das begründet mehrere Mechaniken:
+  - **Seltenheit:** Je älter und unverstandener ein Fragment ist, desto stärker ist es.
+  - **Zusatzeffekte:** Nebenwirkungen von Code, den niemand mehr durchschaut.
+  - **Fragmente im sicheren Slot:** Aus Bruchstücken eines Hacks lässt sich seine Basisversion wiederherstellen.
+  - **Endlosschleifen bei der Verkabelung:** erlaubt, weil man die Hacks nicht ganz unter Kontrolle hat.
+
+### Zielsystem statt klassischem Boss
+
+- Der Boss am Hauptausgang ist kein besonderer Gegner, sondern ein Raum mit eigener Siegbedingung. Möglich sind ein klassischer Gegner mit Lebensbalken, eine Bullet Hell, die man überleben muss, eine reine Ausweich- oder Geschicklichkeitspassage oder ein wechselndes Rätsel unter Zeitdruck mit zusätzlichen Gimmicks.
+- Der letzte Kampf soll Abwechslung bringen und nicht immer nur darin bestehen, mit den Waffen draufzuhalten.
+- Technische Voraussetzung: Die Siegbedingung eines Raums ist austauschbar statt fest „X Kills“. Ein neuer Bosstyp kostet dann nur seine eigene Mechanik und nicht jedes Mal ein eigenes kleines Projekt. Baut auf den Raumtypen aus Meilenstein 16 auf (Überlebensraum, Fallenraum).
+
 ## Spielablauf
 
 ### Run und Level
