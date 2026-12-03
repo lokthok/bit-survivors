@@ -24,15 +24,6 @@ classDiagram
         collides_with(other)
     }
 
-    class RectangleShape {
-        <<to be removed>>
-        position
-        width
-        height
-        get_rect()
-        collides_with(other)
-    }
-
     class Player {
         facing
         bounds
@@ -40,6 +31,7 @@ classDiagram
         update(dt)
         draw(screen, offset)
         draw_shape(surface, center, scale)
+        draw_debug(screen, offset)
         get_facing(keys)
         move(dt)
     }
@@ -47,6 +39,7 @@ classDiagram
     class Bullet {
         target
         target_position
+        damage
         update(dt)
         draw(screen, offset)
     }
@@ -69,7 +62,11 @@ classDiagram
     }
 
     class Map {
+        containers
+        position
+        shape
         draw(screen, offset)
+        get_rect()
     }
 
     class Circle {
@@ -99,6 +96,10 @@ classDiagram
         targets
         timer
         update(dt)
+        update_cooldown(dt)
+        select_targets()
+        fire(targets_in_order)
+        draw_debug(screen, offset)
     }
 
     class Spawner {
@@ -126,15 +127,15 @@ classDiagram
     }
 
     Sprite <|-- CircleShape
-    Sprite <|-- RectangleShape
+    Sprite <|-- Map
     Sprite <|-- Enemy
     Sprite <|-- Spawner
     CircleShape <|-- Player
     CircleShape <|-- Bullet
-    RectangleShape <|-- Map
     Enemy <|-- Bit
 
     Enemy *-- Rectangle : shape
+    Map *-- Rectangle : shape
     Player o-- Weapon : weapons
     Weapon ..> Bullet : creates
     Weapon --> Enemy : targets

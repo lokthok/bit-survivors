@@ -2,6 +2,7 @@ import pygame
 from game.core.camera import Camera
 from game.maps.map import Map
 from game.entities.player import Player
+from game.entities.enemies.enemy import Enemy
 from game.entities.enemies.bit import Bit
 from game import settings as s
 from game.systems.spawner import Spawner
@@ -16,8 +17,11 @@ def delta_time(clock):
     return clock.tick() / 1000
 
 
-def game_loop(updatable, drawable, screen, clock, camera, map, bits, player, bullets, grid):
+def game_loop(updatable, drawable, screen, clock, camera, map, enemies, player, bullets, grid):
     dt = 0.0
+    debug_font = pygame.font.Font(s.GRID_FONT, s.DEBUG_FONT_SIZE)
+    debug_label = debug_font.render("DEBUG", True, s.DEBUG_COLOR)
+    debug_position = debug_label.get_rect(midtop=(s.SCREEN_WIDTH / 2, s.DEBUG_LABEL_MARGIN))
 
     while True:
 
@@ -27,7 +31,7 @@ def game_loop(updatable, drawable, screen, clock, camera, map, bits, player, bul
                 return
 
         updatable.update(dt)
-        separate(bits)
+        separate(enemies)
         camera.follow(player)
         camera_offset = camera.offset()
 
@@ -41,13 +45,13 @@ def game_loop(updatable, drawable, screen, clock, camera, map, bits, player, bul
             for obj in drawable:
                 if hasattr(obj, "draw_debug"):
                     obj.draw_debug(screen, camera_offset)
+            screen.blit(debug_label, debug_position)
 
-        # Hits: bullet and enemy disappear. Later via take_damage() in the enemy class.
-        # Contact damage to the player follows with player health.
-        for bit in bits:
+        # Hits
+        for enemy in enemies:
             for bullet in bullets:
-                if bit.collides_with(bullet):
-                    bit.kill()
+                if enemy.collides_with(bullet):
+                    enemy.take_damage(bullet.damage, bullet)
                     bullet.kill()
                     break
 
@@ -65,23 +69,23 @@ def run_game():
 
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.LayeredUpdates()
-    bits = pygame.sprite.Group()
+    enemies = pygame.sprite.Group()
     bullets = pygame.sprite.Group()
 
     Map.containers = (drawable,)
     Player.containers = (updatable, drawable)
-    Bit.containers = (bits, updatable, drawable)
+    Enemy.containers = (enemies, updatable, drawable)
     Spawner.containers = (updatable,)
     Bullet.containers = (bullets, updatable, drawable)
 
     map = Map(s.SCREEN_WIDTH / 2, s.SCREEN_HEIGHT / 2, s.MAP_WIDTH, s.MAP_HEIGHT)
     camera = Camera(s.SCREEN_WIDTH / 2, s.SCREEN_HEIGHT / 2, map.get_rect())
     player = Player(s.SCREEN_WIDTH / 2, s.SCREEN_HEIGHT / 2, map.get_rect())
-    weapon = Weapon(player, s.RIFLE_COOLDOWN, s.RIFLE_DAMAGE, s.RIFLE_RANGE, s.RIFLE_PROJECTILE_COUNT, bits)
+    weapon = Weapon(player, s.RIFLE_COOLDOWN, s.RIFLE_DAMAGE, s.RIFLE_RANGE, s.RIFLE_PROJECTILE_COUNT, enemies)
     player.weapons.append(weapon)
     spawner = Spawner(Bit, player, s.SPAWN_INTERVAL)
 
     grid = Grid(map.get_rect())
     
 
-    game_loop(updatable, drawable, screen, clock, camera, map, bits, player, bullets, grid)
+    game_loop(updatable, drawable, screen, clock, camera, map, enemies, player, bullets, grid)

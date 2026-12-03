@@ -20,7 +20,7 @@ Leitlinie: Erst eine spielbare Schleife (Map → Fortschritt → Ende), dann die
 - [x] `Weapon` aus `Player` herausziehen: Abklingzeit, Timer, Schaden, Reichweite, Projektilanzahl als Instanzattribute
 - [x] `Player` hält eine Liste `self.weapons` und ruft bei jeder Waffe dieselbe Methode auf; die Waffe wird von außen übergeben
 - [x] Zielauswahl: Gegner in Reichweite sortieren, die ersten `n` anvisieren (Mehrfachschuss)
-- [ ] Basisklasse `Enemy` mit Lebenspunkten, `take_damage(amount, source)` und `die()`; Tod nur über `die()`. Form als Komposition: `self.shape` aus `game/core/shapes.py`, `RectangleShape` entfällt
+- [x] Basisklasse `Enemy` mit Lebenspunkten, `take_damage(amount, source)` und `die()`; Tod nur über `die()`. Form als Komposition: `self.shape` aus `game/core/shapes.py`, `RectangleShape` entfällt
 - [ ] Lebenspunkte für den Spieler
 - [x] Spieler als Sechseck mit markierter Spitze vorne, Hitbox als Inkreis
 - [ ] Bit-Angriff als Schleife aus Zuständen mit Timer: verfolgen → aufladen (sichtbar) → Welle mit Radius um sich → Abklingzeit → verfolgen, bis das Bit zerstört ist
