@@ -95,6 +95,8 @@ bildschirm = welt + offset
 
 - Weltpositionen bleiben Floats. Gezeichnet wird bei gerundeter Position plus ganzzahligem Offset (`CircleShape.screen_position()`, `RectangleShape.get_rect()`). So landen alle Objekte nach derselben Regel auf Pixeln und zittern nicht gegeneinander.
 - VSync über `pygame.SCALED` und `vsync=1`, Bildrate ohne festes Limit.
+- Der Spieler wird mit Supersampling gezeichnet: vierfach groß auf eine transparente Fläche, dann mit `smoothscale()` verkleinert. Der Nachkommaanteil der Position wird dabei mitgerechnet, damit er sich auch diagonal ohne Treppeneffekt bewegt. Alle anderen Objekte bleiben pixelgenau.
+- Zeichenreihenfolge über Ebenen: `drawable` ist eine `pygame.sprite.LayeredUpdates`. Eine Klasse legt ihre Ebene mit dem Klassenattribut `_layer` fest (Standard 0). Der Spieler liegt auf Ebene 1, damit Projektile unter ihm hervorkommen.
 - Farben als RGB-Konstanten in `settings.py`.
 
 ## Kollision

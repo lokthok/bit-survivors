@@ -83,3 +83,7 @@ Gegner erben nicht von einer Formklasse, sondern halten ihre Form als Objekt (`s
 ## Spieler: Sechseck mit Inkreis als Hitbox
 
 Der Spieler wird als Sechseck gezeichnet. Die Form ist gleichmäßig, hat gerade Kanten und eine Spitze, die die Blickrichtung zeigt, und passt zu jedem Antrieb. Die Hitbox ist der Inkreis: Er dreht sich nicht mit, ist kleiner als die Grafik und fühlt sich deshalb fair an. Die Hitbox ist unabhängig von Skin und Antrieb, damit die Optik keinen spielerischen Vorteil bringt. Gegner bekommen dagegen exakte Hitboxen.
+
+## Optik: glatter Spieler in einer pixeligen Welt
+
+Der Spieler wird geglättet gezeichnet, Gegner und Welt bleiben pixelig. Das ist Teil des Themas: Der Spieler ist ein modernes Programm, das in ein altes, verfallenes Netz eindringt (ähnlich dem alten Netz hinter der Black Wall in Cyberpunk). Der Kontrast macht den Spieler zudem jederzeit gut erkennbar.
