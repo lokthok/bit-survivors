@@ -9,6 +9,8 @@ class Player(CircleShape):
         super().__init__(x, y, s.PLAYER_RADIUS)
         self.corner_distance = self.radius / math.cos(math.radians(30))
         self.pointer_gap = s.PLAYER_POINTER_GAP
+        self.supersampling = s.PLAYER_SUPERSAMPLING
+        self.layer_size = math.ceil(2 * (self.corner_distance + self.pointer_gap + 2 * s.LINE_WIDTH))
         self.facing = pygame.Vector2(0, -1)
         self.bounds = bounds
         self.weapons = []
@@ -27,23 +29,28 @@ class Player(CircleShape):
 
 
     def draw(self, screen, offset):
+        # Groß zeichnen, verkleinern, dabei glätten
+        big_size = self.layer_size * self.supersampling
+        layer = pygame.Surface((big_size, big_size), pygame.SRCALPHA)
+        self.draw_shape(layer, pygame.Vector2(big_size / 2, big_size / 2), self.supersampling)
+        small = pygame.transform.smoothscale(layer, (self.layer_size, self.layer_size))
+        screen.blit(small, small.get_rect(center=self.screen_position(offset)))
+
+
+    def draw_shape(self, surface, center, scale):
         # Körper
-        corners = self.hexagon(offset)
+        corners = [center + self.facing.rotate(60 * i) * self.corner_distance * scale for i in range(6)]
         tip = corners[0]
-        pygame.draw.polygon(screen, s.PLAYER_COLOR, corners)
-        pygame.draw.polygon(screen, s.PLAYER_BORDER_COLOR, corners, s.LINE_WIDTH)
-        pygame.draw.lines(screen, s.PLAYER_TIP_COLOR, False, [corners[5], tip, corners[1]], s.LINE_WIDTH)
+        width = s.LINE_WIDTH * scale
+        pygame.draw.polygon(surface, s.PLAYER_COLOR, corners)
+        pygame.draw.polygon(surface, s.PLAYER_BORDER_COLOR, corners, width)
+        pygame.draw.lines(surface, s.PLAYER_TIP_COLOR, False, [corners[5], tip, corners[1]], width)
 
         # Richtungsanzeige
-        pointer_tip = tip + self.facing * self.pointer_gap
+        pointer_tip = tip + self.facing * self.pointer_gap * scale
         left_end = pointer_tip + (corners[5] - tip) / 2
         right_end = pointer_tip + (corners[1] - tip) / 2
-        pygame.draw.lines(screen, s.PLAYER_TIP_COLOR, False, [left_end, pointer_tip, right_end], s.LINE_WIDTH)
-
-
-    def hexagon(self, offset) -> list[pygame.Vector2]:
-        center = self.screen_position(offset)
-        return [center + self.facing.rotate(60 * i) * self.corner_distance for i in range(6)]
+        pygame.draw.lines(surface, s.PLAYER_TIP_COLOR, False, [left_end, pointer_tip, right_end], width)
 
 
     def get_facing(self, keys) -> pygame.Vector2:
