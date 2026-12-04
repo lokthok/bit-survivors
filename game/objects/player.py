@@ -1,21 +1,21 @@
 import pygame
 from game import settings as s
-from game.systems.circleshape import CircleShape
+from game.objects.game_object import GameObject
+from game.systems.shapes import Circle
 import math
 
 
-class Player(CircleShape):
-    # Inherited from CircleShape:
+class Player(GameObject):
+    # Inherited from GameObject:
     # - self.position            Vector2   center in world coordinates
-    # - self.velocity            Vector2   velocity
-    # - self.radius              float     hitbox radius (passed in on creation)
+    # - self.shape               Circle    hitbox without position
     # - screen_position(offset)  method    position rounded to whole pixels plus camera offset
-    # - collides_with(other)     method    circle collision via distance between centers
+    # - collides_with(other)     method    forwards to self.shape with self.position
     _layer = 1
 
     def __init__(self, x, y, bounds):
-        super().__init__(x, y, s.PLAYER_RADIUS)
-        self.corner_distance = self.radius / math.cos(math.radians(30))
+        super().__init__(x, y, Circle(s.PLAYER_RADIUS))
+        self.corner_distance = self.shape.radius / math.cos(math.radians(30))
         self.line_width = s.PLAYER_LINE_WIDTH
         self.bumper_width = s.PLAYER_BUMPER_WIDTH
         self.bumper_shorten = s.PLAYER_BUMPER_SHORTEN
@@ -62,17 +62,17 @@ class Player(CircleShape):
 
     def draw_shape(self, surface, center, scale):
         # Body
-        pygame.draw.polygon(surface, s.PLAYER_BORDER_COLOR, self.get_corners(center, scale, self.radius))
-        pygame.draw.polygon(surface, s.PLAYER_COLOR, self.get_corners(center, scale, self.radius - self.line_width))
+        pygame.draw.polygon(surface, s.PLAYER_BORDER_COLOR, self.get_corners(center, scale, self.shape.radius))
+        pygame.draw.polygon(surface, s.PLAYER_COLOR, self.get_corners(center, scale, self.shape.radius - self.line_width))
 
         # Bumper
-        outer = self.radius - self.line_width / 2 + self.bumper_width / 2
+        outer = self.shape.radius - self.line_width / 2 + self.bumper_width / 2
         points = self.get_front_points(center, scale, outer, self.bumper_width, self.corner_distance - self.bumper_shorten)
         pygame.draw.polygon(surface, s.PLAYER_BUMPER_COLOR, points)
 
         # Direction indicator
         length = self.corner_distance - self.bumper_shorten - 2 * self.line_width
-        points = self.get_front_points(center, scale, self.radius, self.line_width, length)
+        points = self.get_front_points(center, scale, self.shape.radius, self.line_width, length)
         pygame.draw.polygon(surface, s.PLAYER_TIP_COLOR, points)
 
 
@@ -126,7 +126,7 @@ class Player(CircleShape):
         tangent = normal.rotate(90)
 
         # Distances from the center
-        outer = self.radius - self.line_width - self.player_health_gap - inset
+        outer = self.shape.radius - self.line_width - self.player_health_gap - inset
         inner = self.player_health_core_radius + self.player_health_gap + inset
         offset = self.player_health_gap / 2 + inset
 
@@ -175,5 +175,5 @@ class Player(CircleShape):
     def move(self, dt: float) -> None:
         speed_vector = self.facing * s.PLAYER_SPEED * dt
         self.position += speed_vector
-        self.position.x = pygame.math.clamp(self.position.x, self.bounds.left + self.radius, self.bounds.right - self.radius)
-        self.position.y = pygame.math.clamp(self.position.y, self.bounds.top + self.radius, self.bounds.bottom - self.radius)
+        self.position.x = pygame.math.clamp(self.position.x, self.bounds.left + self.shape.radius, self.bounds.right - self.shape.radius)
+        self.position.y = pygame.math.clamp(self.position.y, self.bounds.top + self.shape.radius, self.bounds.bottom - self.shape.radius)

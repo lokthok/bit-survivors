@@ -1,18 +1,15 @@
 import pygame
 from game import settings as s
+from game.objects.game_object import GameObject
 from game.systems.shapes import Rectangle
 
 
-class Map(pygame.sprite.Sprite):
-    containers: tuple[pygame.sprite.Group, ...]
+class Map(GameObject):
+    # Inherited from GameObject:
+    # - self.position            Vector2     center in world coordinates
+    # - self.shape               Rectangle   playing field without position
     def __init__(self, x: float, y: float, width: float, height: float) -> None:
-        if hasattr(self, "containers"):
-            super().__init__(*self.containers)
-        else:
-            super().__init__()
-
-        self.position = pygame.Vector2(x, y)
-        self.shape = Rectangle(width, height)
+        super().__init__(x, y, Rectangle(width, height))
 
 
     def draw(self, screen, offset):

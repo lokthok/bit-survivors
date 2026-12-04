@@ -1,17 +1,17 @@
 import pygame
 from game import settings as s
-from game.systems.circleshape import CircleShape
+from game.objects.game_object import GameObject
+from game.systems.shapes import Circle
 
 
-class Bullet(CircleShape):
-    # Inherited from CircleShape:
+class Bullet(GameObject):
+    # Inherited from GameObject:
     # - self.position            Vector2   center in world coordinates
-    # - self.velocity            Vector2   velocity
-    # - self.radius              float     hitbox radius (passed in on creation)
+    # - self.shape               Circle    hitbox without position
     # - screen_position(offset)  method    position rounded to whole pixels plus camera offset
-    # - collides_with(other)     method    circle collision via distance between centers
+    # - collides_with(other)     method    forwards to self.shape with self.position
     def __init__(self, x: float, y: float, target, damage) -> None:
-        super().__init__(x, y, s.BULLET_RADIUS)
+        super().__init__(x, y, Circle(s.BULLET_RADIUS))
         self.target = target
         self.target_position = target.position.copy()
         self.damage = damage
@@ -30,4 +30,4 @@ class Bullet(CircleShape):
 
     def draw(self, screen, offset):
         screen_pos = self.screen_position(offset)
-        pygame.draw.circle(screen, s.BULLET_COLOR, screen_pos, self.radius)
+        pygame.draw.circle(screen, s.BULLET_COLOR, screen_pos, self.shape.radius)
