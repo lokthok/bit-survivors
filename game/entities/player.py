@@ -26,12 +26,15 @@ class Player(CircleShape):
         self.weapons = []
         self.health = s.PLAYER_HEALTH
         self.max_health = s.PLAYER_HEALTH
+        self.invulnerable_time = s.PLAYER_INVULNERABLE_TIME
+        self.invulnerable_timer = 0
         self.player_health_core_radius = s.PLAYER_HEALTH_CORE_RADIUS
         self.player_health_gap = s.PLAYER_HEALTH_GAP
         self.player_health_segments = 5
 
 
     def update(self, dt: float) -> None:
+        self.invulnerable_timer -= dt
         keys = pygame.key.get_pressed()
         facing = self.get_facing(keys)
         if facing != (0, 0):
@@ -149,7 +152,10 @@ class Player(CircleShape):
 
 
     def take_damage(self, amount, source):
+        if self.invulnerable_timer > 0:
+            return
         self.health -= amount
+        self.invulnerable_timer = self.invulnerable_time
         if self.health <= 0:
             print("Game over!")
 

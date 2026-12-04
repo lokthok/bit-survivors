@@ -2,6 +2,7 @@ import pygame
 from game import settings as s
 from game.entities.enemies.enemy import Enemy
 from game.core.shapes import Rectangle
+from game.core.shapes import Circle
 
 
 class Bit(Enemy):
@@ -24,6 +25,7 @@ class Bit(Enemy):
         self.attack_cooldown = s.BIT_ATTACK_COOLDOWN
         self.state = "chase"
         self.state_timer = 0
+        self.wave_damage = s.BIT_WAVE_DAMAGE
 
 
     def update(self, dt):
@@ -38,12 +40,16 @@ class Bit(Enemy):
         
         elif self.state == "charge":
             self.move_towards_target(dt)
+
             self.state_timer -= dt
             if self.state_timer <= 0:
                 self.state = "wave"
                 self.state_timer = self.wave_time
         
         elif self.state == "wave":
+            progress = 1 - (self.state_timer / self.wave_time)
+            radius = progress * self.wave_radius
+            
             self.state_timer -= dt
             if self.state_timer <= 0:
                 self.state = "cooldown"
@@ -70,7 +76,5 @@ class Bit(Enemy):
         pygame.draw.rect(screen, s.BIT_BORDER_COLOR, screen_pos, s.LINE_WIDTH)
 
         if self.state == "wave":
-            progress = 1 - (self.state_timer / self.wave_time)
-            radius = progress * self.wave_radius
             center = self.position + offset
             pygame.draw.circle(screen, s.BIT_WAVE_COLOR, center, radius, s.LINE_WIDTH)
