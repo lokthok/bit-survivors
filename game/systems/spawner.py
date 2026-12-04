@@ -1,17 +1,23 @@
 import pygame
 import random
-from game import settings as s
+from game.objects.enemy import Enemy
 
 
 class Spawner(pygame.sprite.Sprite):
-    containers: pygame.sprite.Group
-    
+    # Spawns an enemy of the given type every interval seconds,
+    # at spawn_distance from the target in a random direction, always inside the map.
+    containers: tuple[pygame.sprite.Group, ...]
 
-    def __init__(self, enemy_class, target, interval) -> None:
-        pygame.sprite.Sprite.__init__(self, self.containers)
-        self.enemy_class = enemy_class
+    MAX_ATTEMPTS = 20
+
+
+    def __init__(self, enemy_name, target, bounds, spawn_distance, spawn_interval) -> None:
+        super().__init__(*self.containers)
+        self.enemy_name = enemy_name
         self.target = target
-        self.interval = interval
+        self.bounds = bounds
+        self.spawn_distance = spawn_distance
+        self.interval = spawn_interval
         self.spawn_timer = 0.0
 
 
@@ -19,8 +25,19 @@ class Spawner(pygame.sprite.Sprite):
         self.spawn_timer += dt
         if self.spawn_timer < self.interval:
             return
-        self.spawn_timer = 0
-        angle = random.uniform(0, 360)
-        offset = pygame.Vector2(s.SPAWN_DISTANCE, 0).rotate(angle)
-        position = self.target.position + offset
-        self.enemy_class(position.x, position.y, self.target)
+        self.spawn_timer -= self.interval
+
+        position = self.find_position()
+        if position is None:
+            return
+        Enemy(position.x, position.y, self.enemy_name, self.target)
+
+
+    def find_position(self):
+        # Random direction; directions that end outside the map are discarded.
+        for _ in range(self.MAX_ATTEMPTS):
+            angle = random.uniform(0, 360)
+            position = self.target.position + pygame.Vector2(self.spawn_distance, 0).rotate(angle)
+            if self.bounds.collidepoint(position.x, position.y):
+                return position
+        return None
