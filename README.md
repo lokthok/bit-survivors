@@ -47,14 +47,17 @@ Damit das fair bleibt, greifen Gegner nicht über bloße Berührung an, sondern 
 
 ## Aktueller Stand
 
-Meilenstein 1 (Grundgerüst) ist abgeschlossen, an Meilenstein 2 (Kampf und Lebenspunkte) wird gearbeitet.
+Meilenstein 1 (Grundgerüst) ist abgeschlossen, an Meilenstein 2 (Kampf) wird gearbeitet.
 
 - Spielfeld größer als das Fenster, die Kamera folgt dem Spieler und bleibt am Rand stehen
 - Hintergrundraster aus Hex-Zeichen, das sich mit der Welt bewegt
 - Bits spawnen außerhalb des Bildschirms, laufen auf den Spieler zu und schieben sich gegenseitig weg
-- Die Standardwaffe ist eine eigene Klasse `Weapon` und feuert automatisch auf das nächste Bit in Reichweite, die Projektile verfolgen ihr Ziel
+- Die Standardwaffe feuert automatisch auf die nächsten Gegner in Reichweite, die Projektile verfolgen ihr Ziel und machen Schaden
+- Gegner haben Lebenspunkte und sterben bei null
+- Der Spieler hat Lebenspunkte mit Anzeige im Sechseck und kurzer Unverwundbarkeit nach einem Treffer
+- Das Bit lädt sich vor dem Spieler sichtbar auf und sendet eine Welle aus
 
-Als Nächstes kommen Zielauswahl für mehrere Projektile, eine Basisklasse für Gegner mit Lebenspunkten und der Angriff des Bits. Alle Meilensteine: [docs/ROADMAP.md](docs/ROADMAP.md).
+Als Nächstes wird das Kampfsystem auf Tags, eine gemeinsame Basis für Angriffs-Objekte und datengetriebene Gegner und Waffen umgestellt. Alle Schritte: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Steuerung
 

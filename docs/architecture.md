@@ -122,5 +122,3 @@ Erkennen, Regel und Wirkung sind getrennt:
 1. **Erkennen (zentral):** Eine Stelle prüft jeden Frame die Angriffs-Objekte gegen mögliche Ziele (Kreis gegen Form) und danach die Tag-Regel.
 2. **Regel (Angriffs-Objekt):** Das Angriffs-Objekt bekommt den Treffer gemeldet und entscheidet selbst, was folgt: verschwinden, weiterfliegen, sich das Ziel merken. Angriffe mit Lebensdauer (z. B. Welle) treffen jedes Ziel höchstens einmal und halten dafür eine Menge der getroffenen Ziele.
 3. **Wirkung (Ziel):** Das Ziel wendet den Schaden in `take_damage(amount, source)` an. Unverwundbarkeit, Schild und später Resistenzen liegen beim Ziel.
-
-Tod nur über `die()`, nie über `kill()` von außen.

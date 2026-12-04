@@ -1,20 +1,26 @@
 # Roadmap
 
-Arbeitsliste, kein Gesetz. Die Punkte sind ein Entwurf: Vor jedem Schritt wird geprüft, ob er so noch sinnvoll ist, und die Liste wird angepasst. Erledigte Punkte werden gelöscht, der Verlauf steht in den Commits.
+Arbeitsliste, kein Gesetz. Vor jedem Schritt wird geprüft, ob er so noch sinnvoll ist, und die Liste wird angepasst. Erledigte Punkte werden gelöscht, der Verlauf steht in den Commits.
+
+Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), bekommt sofort eine allgemeine Struktur, nicht erst beim zweiten Fall.
 
 ## Aktuell: Kampf
 
-- [ ] Tags: `tags`, `target_tags`, `immunities` an Spieler, Gegnern und Angriffs-Objekten; Prüfung, ob ein Angriff ein Ziel treffen darf (siehe [architecture.md](architecture.md))
-- [ ] Basisklasse für Angriffs-Objekte (`Projectile`): Besitzer, Schaden, Tags vom Besitzer, Form als Hitbox, Lebensdauer, Menge der getroffenen Ziele
-- [ ] Zentrale Trefferprüfung: erkennt Berührung, prüft die Tags, meldet den Treffer an das Angriffs-Objekt; Schaden über `take_damage(amount, source)` im Ziel
-- [ ] Basisklasse `Weapon` ohne fest eingebautes `Bullet`: Besitzer, Abklingzeit, Reichweite, Schaden; Ablauf Aufladen → Auslösen → Abklingzeit
-- [ ] Rifle und `Bullet` darauf umstellen
+- [ ] Tags: `tags`, `target_tags`, `immunities` an Spieler, Gegnern und Projektilen; Funktion, die prüft, ob ein Angriff ein Ziel treffen darf (siehe [architecture.md](architecture.md)); `take_damage(amount, source)` überall mit derselben Signatur
+- [ ] Basisklasse `Projectile`: Besitzer, Schaden, `target_tags` vom Besitzer, Form als Hitbox, Lebensdauer, Menge der getroffenen Ziele, Methode für gemeldete Treffer
+- [ ] Zentrale Trefferprüfung: alle Projektile gegen alle möglichen Ziele, Tag-Regel, Meldung an das Projektil, Schaden über `take_damage(amount, source)`; ersetzt die Trefferschleife in `game_loop.py`
+- [ ] `Bullet` erbt von `Projectile`
+- [ ] Data-Driven Waffen: eine Klasse `Weapon` ohne fest eingebautes `Bullet`, Waffentypen als Einträge in `WEAPON_DEFINITIONS`; Ablauf Aufladen → Auslösen → Abklingzeit
+- [ ] Rifle als Eintrag in `WEAPON_DEFINITIONS`
+- [ ] Welle als Eintrag in `WEAPON_DEFINITIONS`: Projektil, das am Besitzer hängt, wächst und jedes Ziel höchstens einmal trifft
+- [ ] Fernkampfwaffe für das Byte als Eintrag in `WEAPON_DEFINITIONS`
 - [ ] Data-Driven Gegner: eine Klasse `Enemy`, Gegnertypen als Einträge in `ENEMY_DEFINITIONS`, KI als eigene Klasse pro `ai_type`
-- [ ] Welle als erster Nahkampfangriff
-- [ ] Bit als Eintrag in `ENEMY_DEFINITIONS` mit Verfolger-KI und Welle als Waffe; die Zustandsschleife in `bit.py` entfällt
+- [ ] KI-Klassen: Verfolger (Bit), Abstandhalter (Byte)
+- [ ] Bit als Eintrag: Verfolger-KI, Welle; `bit.py` entfällt
+- [ ] Byte als Eintrag: Abstandhalter-KI, Fernkampfwaffe, zerfällt beim Tod in Bits
+- [ ] Spawner erzeugt Gegner über den Namen des Eintrags, mehrere Typen gemischt
 - [ ] Spieler gegen Gegner: Gegner blockieren ohne Schaden, der Spieler schiebt sie langsam weg
 - [ ] Treffereffekt: Gegner blinken kurz auf
-- [ ] Game Over als Spielzustand statt Programmende
 
 ## Später (grob, Reihenfolge offen)
 
