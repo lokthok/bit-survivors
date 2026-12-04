@@ -1,18 +1,19 @@
 import pygame
-from game import settings as s
+from game import config as c
 
 
 class Camera:
-    def __init__(self, x, y, bounds):
-        self.position = pygame.Vector2(x, y)
-        self.center = pygame.Vector2(s.SCREEN_WIDTH / 2, s.SCREEN_HEIGHT / 2)
+    def __init__(self, bounds):
+        self.position = pygame.Vector2(0, 0)
+        self.center = pygame.Vector2(c.SCREEN_WIDTH / 2, c.SCREEN_HEIGHT / 2)
         self.bounds = bounds
+        self.margin = c.CAMERA_MARGIN
 
 
     def follow(self, target):
         self.position = target.position.copy()
-        self.position.x = pygame.math.clamp(self.position.x, self.bounds.left + self.center.x - s.CAMERA_MARGIN, self.bounds.right - self.center.x + s.CAMERA_MARGIN)
-        self.position.y = pygame.math.clamp(self.position.y, self.bounds.top + self.center.y - s.CAMERA_MARGIN, self.bounds.bottom - self.center.y + s.CAMERA_MARGIN)
+        self.position.x = pygame.math.clamp(self.position.x, self.bounds.left + self.center.x - self.margin, self.bounds.right - self.center.x + self.margin)
+        self.position.y = pygame.math.clamp(self.position.y, self.bounds.top + self.center.y - self.margin, self.bounds.bottom - self.center.y + self.margin)
 
 
     def offset(self):
