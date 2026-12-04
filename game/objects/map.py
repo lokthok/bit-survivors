@@ -1,6 +1,6 @@
 import pygame
 from game import settings as s
-from game.core.shapes import Rectangle
+from game.systems.shapes import Rectangle
 
 
 class Map(pygame.sprite.Sprite):

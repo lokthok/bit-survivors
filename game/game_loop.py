@@ -1,16 +1,15 @@
 import pygame
-from game.core.camera import Camera
-from game.maps.map import Map
-from game.entities.player import Player
-from game.entities.enemies.enemy import Enemy
-from game.entities.enemies.bit import Bit
+from game.systems.camera import Camera
+from game.objects.map import Map
+from game.objects.player import Player
+from game.objects.enemy import Enemy
 from game import settings as s
 from game.systems.spawner import Spawner
 from game.systems.separation import separate
 import sys
-from game.weapons.bullet import Bullet
-from game.maps.grid import Grid
-from game.weapons.weapon import Weapon
+from game.objects.bullet import Bullet
+from game.systems.grid import Grid
+from game.objects.weapon import Weapon
 
 
 def delta_time(clock):

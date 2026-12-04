@@ -5,30 +5,29 @@
 ```
 main.py                 Einstiegspunkt, ruft run_game() auf
 game/
-  settings.py           Grundwerte: Fenster, Geschwindigkeiten, Radien, Farben, Zeiten
+  settings.py           allgemeine Grundwerte: Fenster, Spieler, Farben, Zeiten
   game_loop.py          Initialisierung, Sprite-Groups, Spielschleife
-  core/
-    circleshape.py      CircleShape: Position, Geschwindigkeit, Radius (Basis für Spieler und Bullet)
-    shapes.py           Formen ohne Position: Circle, Rectangle, Hexagon, je mit collides_with()
-    camera.py           Camera: folgt dem Spieler, liefert den Offset fürs Zeichnen
-  entities/
-    player.py
-    enemies/
-      enemy.py          Enemy: Position, Form, Lebenspunkte, take_damage(), die()
-      bit.py            Bit
-  maps/
-    map.py              Spielfeld mit festen Grenzen
-    grid.py             Hintergrundraster aus Zeichen
-  weapons/
+  data/                 nur Definitionen (Dictionaries), keine Logik
+    enemies.py          ENEMY_DEFINITIONS
+  objects/              alles, wovon es Instanzen im Spiel gibt
+    player.py           Player
+    enemy.py            Enemy: baut sich aus einem Eintrag in ENEMY_DEFINITIONS
     weapon.py           Weapon: Abklingzeit, Reichweite, Zielwahl
     bullet.py           Bullet: verfolgt sein Ziel
-  systems/
+    map.py              Spielfeld mit festen Grenzen
+  systems/              Werkzeuge und Logik über viele Objekte
+    shapes.py           Formen ohne Position: Circle, Rectangle, Hexagon, je mit collides_with()
+    circleshape.py      CircleShape: Basis für Player und Bullet
+    camera.py           Camera: folgt dem Spieler, liefert den Offset fürs Zeichnen
+    grid.py             Hintergrundraster aus Zeichen
     spawner.py          erzeugt Gegner außerhalb des Bildschirms
     separation.py       schiebt überlappende Gegner auseinander
 assets/                 Schriften, Grafiken, Sounds
 ```
 
-Alle Imports sind absolut und gehen vom Projektordner aus (`from game.core.shapes import Rectangle`). Gestartet wird mit `uv run main.py` aus dem Projektordner.
+Drei Ordner, ohne Unterordner: `data/` enthält nur Definitionen für Inhalte (Gegner, Waffen, später Maps). `objects/` enthält alles, wovon es Instanzen im Spiel gibt. `systems/` enthält alles andere. Neue Gegner und Waffen sind Einträge in `data/`, keine neuen Klassen. `settings.py` enthält nur allgemeine Grundwerte.
+
+Alle Imports sind absolut und gehen vom Projektordner aus (`from game.systems.shapes import Rectangle`). Gestartet wird mit `uv run main.py` aus dem Projektordner.
 
 ## Spielschleife
 
@@ -66,13 +65,13 @@ Jede Klasse hat ein Klassenattribut `containers`. Neue Exemplare tragen sich dar
 
 Komposition und Konfiguration statt tiefer Vererbung.
 
-- Es gibt eine Klasse `Enemy`. Gegnertypen sind Einträge in einem Dictionary `ENEMY_DEFINITIONS`; der Schlüssel ist der Name des Typs. `Enemy` liest den Eintrag und baut sich daraus zusammen.
+- Es gibt eine Klasse `Enemy`. Gegnertypen sind Einträge in einem Dictionary `ENEMY_DEFINITIONS` in `game/data/enemies.py`; der Schlüssel ist der Name des Typs. `Enemy` liest den Eintrag und baut sich daraus zusammen.
 - Code braucht nur, was Verhalten hat:
   - Form: Objekt aus `shapes.py`
   - KI (`ai_type`): eine Klasse pro Verhaltensart, z. B. Verfolger, Abstandhalter
   - Waffen: Objekte, im Eintrag beim Namen genannt
 - Alles andere sind Werte.
-- Waffen folgen demselben Muster (`WEAPON_DEFINITIONS`). Ein Angriff ist dadurch nicht an einen Träger gebunden: Spieler und Gegner tragen dieselben Waffen.
+- Waffen folgen demselben Muster (`WEAPON_DEFINITIONS` in `game/data/weapons.py`). Ein Angriff ist dadurch nicht an einen Träger gebunden: Spieler und Gegner tragen dieselben Waffen.
 
 Beispiel für den Aufbau eines Eintrags (Werte sind Platzhalter):
 

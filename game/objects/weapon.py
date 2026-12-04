@@ -1,6 +1,6 @@
 import pygame
 from game import settings as s
-from game.weapons.bullet import Bullet
+from game.objects.bullet import Bullet
 
 
 class Weapon:

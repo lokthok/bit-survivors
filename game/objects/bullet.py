@@ -1,6 +1,6 @@
 import pygame
 from game import settings as s
-from game.core.circleshape import CircleShape
+from game.systems.circleshape import CircleShape
 
 
 class Bullet(CircleShape):

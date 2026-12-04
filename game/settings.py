@@ -82,12 +82,7 @@ BULLET_SPEED = 500
 BULLET_COLOR = "papayawhip"
 
 
-# Bit
-BIT_SIZE = 30
-BIT_SPEED = 100
-BIT_COLOR = (110, 80, 110)             # fill, plum 50 % darker
-BIT_BORDER_COLOR = (221, 160, 221)     # border, plum
-BIT_HEALTH = 2
+# Bit wave
 BIT_WAVE_RADIUS = 50
 BIT_WAVE_COLOR = (50, 150, 200)
 BIT_ATTACK_BUFFER = 25

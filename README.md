@@ -83,21 +83,18 @@ uv run main.py
 
 `uv sync` legt die virtuelle Umgebung `.venv/` an und installiert die Abhängigkeiten in genau den Versionen aus `uv.lock`.
 
-Das Spiel immer vom Projektordner aus starten. Die Imports (`from game.core.circleshape import ...`) gehen vom Projektordner aus.
+Das Spiel immer vom Projektordner aus starten. Die Imports (`from game.systems.shapes import ...`) gehen vom Projektordner aus.
 
 ## Projektstruktur
 
 ```
 main.py                 Einstiegspunkt
 game/
-  settings.py           Grundwerte, nach Klassen gruppiert
+  settings.py           allgemeine Grundwerte
   game_loop.py          Spielschleife, Sprite-Groups
-  core/                 Basisklassen ohne Spielinhalt, Kamera
-  entities/             Spieler und Gegner
-    enemies/
-  maps/                 Spielfeld und Hintergrundraster
-  weapons/              Waffen (Weapon) und Projektile (Bullet)
-  systems/              Logik über viele Objekte, z. B. Spawner, Separation
+  data/                 Definitionen: Gegnertypen, später Waffen und Maps
+  objects/              Spieler, Gegner, Waffen, Projektile, Spielfeld
+  systems/              Formen, Kamera, Hintergrundraster, Spawner, Separation
 assets/                 Schriften, Grafiken und Sounds
 docs/                   Architektur, Roadmap
 ```
