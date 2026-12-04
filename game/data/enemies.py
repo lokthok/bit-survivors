@@ -3,7 +3,13 @@
 ENEMY_DEFINITIONS = {
     "bit": {
         "shape": "rectangle",
-        "size": 30,
+        "shapes": {
+            "circle": {"radius": 15},
+            "rectangle": {"width": 30, "height": 30},
+            "triangle": {"radius": 20},
+            "pentagon": {"radius": 18},
+            "hexagon": {"radius": 17},
+        },
         "max_health": 2,
         "speed": 100,
         "color": (110, 80, 110),
@@ -12,5 +18,6 @@ ENEMY_DEFINITIONS = {
         "target_tags": {"player"},
         "immunities": set(),
         "ai_type": "chaser",
+        "attack_buffer": 25,
     },
 }

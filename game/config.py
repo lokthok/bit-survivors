@@ -1,0 +1,34 @@
+from pathlib import Path
+
+# Base values. Only read in __init__, never modified.
+# Times in seconds, distances in pixels, speeds in pixels per second.
+
+
+# ============================================================
+# Config
+# ============================================================
+
+# Debug
+DEBUG = True
+DEBUG_COLOR = (255, 0, 0)
+DEBUG_FONT_SIZE = 20
+DEBUG_LABEL_MARGIN = 10
+
+
+# Screen
+SCREEN_WIDTH = 1920
+SCREEN_HEIGHT = 1080
+LINE_WIDTH = 2
+
+
+# Graphics
+PLAYER_SUPERSAMPLING = 4
+
+
+# Grid and camera
+CELL_SIZE = 32
+CAMERA_MARGIN = 50
+
+
+# Assets
+GRID_FONT = Path(__file__).resolve().parent.parent / "assets" / "fonts" / "JetBrainsMono-Regular.ttf"
