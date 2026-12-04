@@ -33,7 +33,7 @@ def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, 
                 if event.key == pygame.K_h:
                     player.take_damage(1, None)
                 if event.key == pygame.K_j:
-                    player.heal(1)
+                    player.heal(10)
 
         # Logic
         updatable.update(dt)
