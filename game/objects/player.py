@@ -1,6 +1,6 @@
 import pygame
 from game import config as c
-from game.data.player import PLAYER_DEFINITION
+from game.data.players import PLAYER_DEFINITION
 from game.objects.game_object import GameObject
 from game.objects.weapon import Weapon
 from game.systems.shapes import SHAPES

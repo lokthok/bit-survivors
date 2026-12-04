@@ -10,7 +10,7 @@ game/
   data/                 nur Definitionen (Dictionaries), keine Logik
     enemies.py          ENEMY_DEFINITIONS
     weapons.py          WEAPON_DEFINITIONS
-    player.py           PLAYER_DEFINITION
+    players.py          PLAYER_DEFINITION
     maps.py             MAP_DEFINITIONS
   objects/              alles, wovon es Instanzen im Spiel gibt
     game_object.py      GameObject: Basisklasse mit Anmeldung in den Groups, Position, Form, Kollision
