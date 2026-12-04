@@ -30,9 +30,7 @@ def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, 
                 pygame.quit()
                 return
             if c.DEBUG and event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_h:
-                    player.take_damage(1, None)
-                if event.key == pygame.K_j:
+                if event.key == pygame.K_q:
                     player.heal(10)
 
         # Logic
