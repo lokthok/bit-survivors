@@ -8,7 +8,6 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 
 - [ ] Fernkampfwaffe für das Byte als Eintrag in `WEAPON_DEFINITIONS`
 - [ ] Byte als Eintrag: Abstandhalter-KI (neue Klasse in `ai.py`), Fernkampfwaffe, zerfällt beim Tod in Bits
-- [ ] Spieler gegen Gegner: Gegner blockieren ohne Schaden, der Spieler schiebt sie mit halber Geschwindigkeit weg (über `get_push`)
 - [ ] Treffereffekt: Gegner blinken kurz auf
 
 ## Später (grob, Reihenfolge offen)

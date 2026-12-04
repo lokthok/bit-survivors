@@ -23,6 +23,7 @@ class Player(GameObject):
         self.bounds = bounds
         self.facing = pygame.Vector2(0, -1)
         self.speed = definition["speed"]
+        self.last_move = pygame.Vector2(0, 0)    # actual movement in the last frame
 
         # Combat
         self.max_health = definition["max_health"]
@@ -59,6 +60,7 @@ class Player(GameObject):
 
     def update(self, dt: float) -> None:
         self.invulnerable_timer -= dt
+        self.last_move = pygame.Vector2(0, 0)
         keys = pygame.key.get_pressed()
         facing = self.get_facing(keys)
         if facing != (0, 0):
@@ -178,7 +180,7 @@ class Player(GameObject):
     def take_damage(self, amount, source):
         if self.invulnerable_timer > 0:
             return
-        self.health -= amount
+        self.health = max(self.health - amount, 0)
         self.invulnerable_timer = self.invulnerable_time
         if self.health <= 0:
             print("Game over!")
@@ -197,7 +199,12 @@ class Player(GameObject):
 
 
     def move(self, dt: float) -> None:
-        speed_vector = self.facing * self.speed * dt
-        self.position += speed_vector
+        start = self.position.copy()
+        self.position += self.facing * self.speed * dt
+        self.clamp_to_bounds()
+        self.last_move = self.position - start
+
+
+    def clamp_to_bounds(self):
         self.position.x = pygame.math.clamp(self.position.x, self.bounds.left + self.shape.radius, self.bounds.right - self.shape.radius)
         self.position.y = pygame.math.clamp(self.position.y, self.bounds.top + self.shape.radius, self.bounds.bottom - self.shape.radius)

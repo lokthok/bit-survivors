@@ -95,7 +95,7 @@ game/
   game_loop.py          Spielschleife, Sprite-Groups
   data/                 Definitionen: Gegnertypen, später Waffen und Maps
   objects/              Spieler, Gegner, Waffen, Projektile, Spielfeld
-  systems/              Formen, Kamera, Hintergrundraster, Spawner, Separation
+  systems/              Formen, Kollision, Treffer, KI, Kamera, Hintergrundraster, Spawner
 assets/                 Schriften, Grafiken und Sounds
 docs/                   Architektur, Roadmap
 ```

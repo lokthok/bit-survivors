@@ -9,7 +9,7 @@ from game.objects.projectile import Projectile
 from game.systems.camera import Camera
 from game.systems.grid import Grid
 from game.systems.spawner import Spawner
-from game.systems.separation import separate
+from game.systems.collision import separate, block_player
 from game.systems.combat import check_hits
 
 
@@ -38,6 +38,7 @@ def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, 
         # Logic
         updatable.update(dt)
         separate(enemies)
+        block_player(player, enemies)
         check_hits(projectiles, GameObject.all_objects)
 
         # Camera

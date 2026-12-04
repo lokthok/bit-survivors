@@ -24,7 +24,7 @@ game/
     camera.py           Camera: folgt dem Spieler, liefert den Offset fürs Zeichnen
     grid.py             Hintergrundraster aus Zeichen
     spawner.py          erzeugt Gegner außerhalb des Bildschirms
-    separation.py       schiebt überlappende Objekte auseinander
+    collision.py        Körper schieben: separate() (Gegner untereinander), block_player() (Spieler gegen Gegner)
     combat.py           can_hit(): Trefferregel, check_hits(): zentrale Trefferprüfung
     ai.py               KI-Klassen (Bewegung, liest Waffenzustand), AI_TYPES ordnet ai_type der Klasse zu
 assets/                 Schriften, Grafiken, Sounds
@@ -41,10 +41,11 @@ Pro Frame:
 1. Events verarbeiten
 2. `updatable.update(dt)`: Bewegung und Logik aller Objekte; KI und Waffen werden vom Besitzer aufgerufen
 3. `separate(enemies)`: überlappende Gegner auseinanderschieben
-4. `check_hits(projectiles, GameObject.all_objects)`: zentrale Trefferprüfung
-5. Kamera folgt dem Spieler, Offset berechnen
-6. Zeichnen
-7. Bild anzeigen, `dt` aus `clock.tick()`
+4. `block_player(player, enemies)`: Gegner können den Spieler nicht verschieben; läuft er in sie hinein, schiebt er sie mit halber Geschwindigkeit
+5. `check_hits(projectiles, GameObject.all_objects)`: zentrale Trefferprüfung
+6. Kamera folgt dem Spieler, Offset berechnen
+7. Zeichnen
+8. Bild anzeigen, `dt` aus `clock.tick()`
 
 `dt` ist die vergangene Zeit in Sekunden. Alle Bewegungen und Timer rechnen mit `dt`.
 

@@ -12,3 +12,21 @@ def separate(objects):
             # Each of the two is pushed away by half the overlap, in opposite directions
             a.position -= push / 2
             b.position += push / 2
+
+
+def block_player(player, enemies):
+    # Enemies cannot push the player. The player pushes enemies at half speed:
+    # if he moved into an enemy this frame, half of his movement is taken back.
+    # Then every overlapping enemy is pushed fully out of the player.
+    pushing = any(
+        (push := player.get_push(enemy)) is not None and push.dot(player.last_move) > 0
+        for enemy in enemies
+    )
+    if pushing:
+        player.position -= player.last_move / 2
+        player.clamp_to_bounds()
+
+    for enemy in enemies:
+        push = player.get_push(enemy)
+        if push is not None:
+            enemy.position += push
