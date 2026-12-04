@@ -44,7 +44,6 @@ Dazu kommt Modulschaden: Bei jedem Treffer besteht die Chance, dass eines deiner
 
 Damit das fair bleibt, greifen Gegner nicht über bloße Berührung an, sondern mit angekündigten Angriffen, die man lesen und denen man ausweichen kann. Das **Bit** läuft auf dich zu, lädt sich sichtbar auf und sendet eine Welle um sich aus. Das **Byte** schießt aus der Distanz und zerfällt beim Tod in Bits. Gegner haben Rollen und wirken in Gruppen: Einige blockieren und lenken ab, andere kontern bestimmte Spielweisen, etwa reine Nahkampf-Builds.
 
-Das vollständige Konzept steht in [docs/concept.md](docs/concept.md).
 
 ## Aktueller Stand
 
@@ -97,15 +96,12 @@ game/
   weapons/              Waffen (Weapon) und Projektile (Bullet)
   systems/              Logik über viele Objekte, z. B. Spawner, Separation
 assets/                 Schriften, Grafiken und Sounds
-docs/                   Konzept, Architektur, Roadmap, Entscheidungen
+docs/                   Architektur, Roadmap
 ```
 
 ## Dokumentation
 
-- [Spielkonzept](docs/concept.md): Spielablauf, Run und Level, Extraction, Kampfdesign, Verkabelung
-- [Architektur](docs/architecture.md): Projektstruktur, Spielschleife, Sprite-Groups, Koordinatensysteme
-- [Waffen](docs/weapons.md) und [Gegner](docs/enemies.md)
-- [Entscheidungen](docs/decisions.md): getroffene Grundsatzentscheidungen mit Begründung
+- [Architektur](docs/architecture.md): Projektstruktur, Spielschleife, Kampfsystem
 - [Roadmap](docs/ROADMAP.md): Meilensteine nach Abhängigkeiten
 
 ## Hintergrund
