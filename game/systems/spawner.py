@@ -4,16 +4,16 @@ from game.objects.enemy import Enemy
 
 
 class Spawner(pygame.sprite.Sprite):
-    # Spawns an enemy of the given type every interval seconds,
+    # Spawns an enemy every interval seconds, its type picked at random from enemy_names,
     # at spawn_distance from the target in a random direction, always inside the map.
     containers: tuple[pygame.sprite.Group, ...]
 
     MAX_ATTEMPTS = 20
 
 
-    def __init__(self, enemy_name, target, bounds, spawn_distance, spawn_interval) -> None:
+    def __init__(self, enemy_names, target, bounds, spawn_distance, spawn_interval) -> None:
         super().__init__(*self.containers)
-        self.enemy_name = enemy_name
+        self.enemy_names = list(enemy_names)
         self.target = target
         self.bounds = bounds
         self.spawn_distance = spawn_distance
@@ -30,7 +30,7 @@ class Spawner(pygame.sprite.Sprite):
         position = self.find_position()
         if position is None:
             return
-        Enemy(position.x, position.y, self.enemy_name, self.target)
+        Enemy(position.x, position.y, random.choice(self.enemy_names), self.target)
 
 
     def find_position(self):

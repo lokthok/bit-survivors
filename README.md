@@ -47,17 +47,18 @@ Damit das fair bleibt, greifen Gegner nicht über bloße Berührung an, sondern 
 
 ## Aktueller Stand
 
-Meilenstein 1 (Grundgerüst) ist abgeschlossen, an Meilenstein 2 (Kampf) wird gearbeitet.
+Meilenstein 1 (Grundgerüst) ist abgeschlossen, an Meilenstein 2 (Kampf) wird gearbeitet. Das Kampfsystem ist datengetrieben: Gegner, Waffen, Spieler und Maps sind Einträge in `game/data/`.
 
 - Spielfeld größer als das Fenster, die Kamera folgt dem Spieler und bleibt am Rand stehen
-- Hintergrundraster aus Hex-Zeichen, das sich mit der Welt bewegt
-- Bits spawnen außerhalb des Bildschirms, laufen auf den Spieler zu und schieben sich gegenseitig weg
-- Die Standardwaffe feuert automatisch auf die nächsten Gegner in Reichweite, die Projektile verfolgen ihr Ziel und machen Schaden
-- Gegner haben Lebenspunkte und sterben bei null
-- Der Spieler hat Lebenspunkte mit Anzeige im Sechseck und kurzer Unverwundbarkeit nach einem Treffer
-- Das Bit lädt sich vor dem Spieler sichtbar auf und sendet eine Welle aus
+- Hintergrundraster aus Hex-Zeichen, Werte pro Map
+- Bits spawnen außerhalb des Bildschirms innerhalb der Map, verfolgen den Spieler und schieben sich gegenseitig weg
+- Kollision jeder Form gegen jede Form: Kreis, Rechteck, Dreieck, Fünfeck, Sechseck
+- Trefferregel über Tags (Fraktion, Ebene, Immunität), zentrale Trefferprüfung
+- Die Rifle des Spielers feuert automatisch auf die nächsten Gegner in Reichweite
+- Das Bit bleibt beim Aufladen stehen und sendet eine Welle aus, die den Spieler verletzt
+- Lebenspunkte des Spielers mit Anzeige im Sechseck und kurzer Unverwundbarkeit nach einem Treffer
 
-Als Nächstes wird das Kampfsystem auf Tags, eine gemeinsame Basis für Angriffs-Objekte und datengetriebene Gegner und Waffen umgestellt. Alle Schritte: [docs/ROADMAP.md](docs/ROADMAP.md).
+Alle nächsten Schritte: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Steuerung
 

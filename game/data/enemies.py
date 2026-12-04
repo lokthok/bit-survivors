@@ -14,10 +14,11 @@ ENEMY_DEFINITIONS = {
         "speed": 100,
         "color": (110, 80, 110),
         "border_color": (221, 160, 221),
-        "tags": {"enemy", "grounded", "melee"},
+        "flying": False,
+        "tags": {"enemy"},
         "target_tags": {"player"},
         "immunities": set(),
         "ai_type": "chaser",
-        "attack_buffer": 25,
+        "weapons": ["wave"],
     },
 }

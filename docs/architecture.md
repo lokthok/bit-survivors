@@ -9,19 +9,24 @@ game/
   game_loop.py          Initialisierung, Sprite-Groups, Spielschleife
   data/                 nur Definitionen (Dictionaries), keine Logik
     enemies.py          ENEMY_DEFINITIONS
+    weapons.py          WEAPON_DEFINITIONS
+    player.py           PLAYER_DEFINITION
+    maps.py             MAP_DEFINITIONS
   objects/              alles, wovon es Instanzen im Spiel gibt
     game_object.py      GameObject: Basisklasse mit Anmeldung in den Groups, Position, Form, Kollision
     player.py           Player
     enemy.py            Enemy: baut sich aus einem Eintrag in ENEMY_DEFINITIONS
-    weapon.py           Weapon: Abklingzeit, Reichweite, Zielwahl
-    bullet.py           Bullet: verfolgt sein Ziel
+    weapon.py           Weapon: baut sich aus WEAPON_DEFINITIONS, Takt, Reichweite, Zielwahl, erzeugt Projektile
+    projectile.py       Projectile (Basis), Bullet, Wave; PROJECTILES ordnet projectile_type der Klasse zu
     map.py              Spielfeld mit festen Grenzen
   systems/              Werkzeuge und Logik über viele Objekte
     shapes.py           Formen ohne Position, collide() für jede Form gegen jede Form
     camera.py           Camera: folgt dem Spieler, liefert den Offset fürs Zeichnen
     grid.py             Hintergrundraster aus Zeichen
     spawner.py          erzeugt Gegner außerhalb des Bildschirms
-    separation.py       schiebt überlappende Gegner auseinander
+    separation.py       schiebt überlappende Objekte auseinander
+    combat.py           can_hit(): Trefferregel, check_hits(): zentrale Trefferprüfung
+    ai.py               KI-Klassen (Bewegung, liest Waffenzustand), AI_TYPES ordnet ai_type der Klasse zu
 assets/                 Schriften, Grafiken, Sounds
 ```
 
@@ -34,11 +39,11 @@ Alle Imports sind absolut und gehen vom Projektordner aus (`from game.systems.sh
 Pro Frame:
 
 1. Events verarbeiten
-2. `updatable.update(dt)`: Bewegung und Logik aller Objekte, Waffen werden vom Besitzer aufgerufen
-3. `separate()` für Gegner
-4. Kamera folgt dem Spieler, Offset berechnen
-5. Zeichnen
-6. Trefferprüfung
+2. `updatable.update(dt)`: Bewegung und Logik aller Objekte; KI und Waffen werden vom Besitzer aufgerufen
+3. `separate(enemies)`: überlappende Gegner auseinanderschieben
+4. `check_hits(projectiles, GameObject.all_objects)`: zentrale Trefferprüfung
+5. Kamera folgt dem Spieler, Offset berechnen
+6. Zeichnen
 7. Bild anzeigen, `dt` aus `clock.tick()`
 
 `dt` ist die vergangene Zeit in Sekunden. Alle Bewegungen und Timer rechnen mit `dt`.
@@ -50,7 +55,8 @@ Jede Klasse hat ein Klassenattribut `containers`. Neue Exemplare tragen sich dar
 - `updatable`: alles mit `update(dt)`
 - `drawable`: alles mit `draw(screen, offset)`, als `LayeredUpdates` (Ebene über `_layer`)
 - `enemies`: Gegner
-- `bullets`: Projektile
+- `projectiles`: Kugeln, Wellen und alle anderen Projektile
+- `GameObject.all_objects`: jedes `GameObject`, unabhängig von `containers`; daraus wählen Waffen und Trefferprüfung ihre Ziele
 
 ## Koordinaten und Darstellung
 
@@ -80,6 +86,9 @@ Komposition und Konfiguration statt tiefer Vererbung.
   - Waffen: Objekte, im Eintrag beim Namen genannt
 - Alles andere sind Werte.
 - Waffen folgen demselben Muster (`WEAPON_DEFINITIONS` in `game/data/weapons.py`). Ein Angriff ist dadurch nicht an einen Träger gebunden: Spieler und Gegner tragen dieselben Waffen.
+- Es gibt eine Klasse `Weapon`. Sie übernimmt Takt (Aufladen → Auslösen → Abklingzeit), Reichweite und Zielwahl und löst selbst aus, sobald ein gültiges Ziel in Reichweite ist. Die KI eines Gegners entscheidet die Bewegung und darf den Zustand seiner Waffen lesen und später steuern (z. B. stehen bleiben, solange eine Waffe mit `stand_while_charging` auflädt).
+- Was die Waffe erzeugt, nennt `"projectile_type"`. Code pro Art gibt es nur bei den Projektilen (`Bullet` fliegt zum Ziel, `Wave` wächst um den Träger). Ihre Werte stehen als `projectile_*` im Eintrag der Waffe.
+- Mögliche Ziele sind alle Objekte in `GameObject.all_objects`, gefiltert mit `can_hit()`.
 
 Beispiel für den Aufbau eines Eintrags (Werte sind Platzhalter):
 
@@ -89,8 +98,9 @@ ENEMY_DEFINITIONS = {
         "max_health": ...,
         "speed": ...,
         "shape": "rectangle",
-        "size": ...,
-        "tags": {"enemy", "grounded", "melee"},
+        "shapes": {"circle": {"radius": ...}, "rectangle": {"width": ..., "height": ...}, ...},
+        "flying": False,
+        "tags": {"enemy"},
         "target_tags": {"player"},
         "ai_type": "chaser",
         "weapons": ["wave"],
@@ -100,32 +110,39 @@ ENEMY_DEFINITIONS = {
 
 ### Tags
 
-Jedes Objekt, das treffen oder getroffen werden kann (Spieler, Gegner, Projektil, Bodeneffekt), hat drei Mengen von Strings:
+Jedes Objekt, das getroffen werden kann (Spieler, Gegner, Bodeneffekt), hat:
 
-- `tags`: was das Objekt ist, z. B. `{"enemy", "grounded"}`
-- `target_tags`: was es treffen darf, z. B. `{"player"}`
-- `immunities`: wogegen es immun ist, z. B. `{"knockback"}`
+- `tags`: was das Objekt ist, z. B. `{"enemy"}`
+- `flying`: Ebene, `True` (fliegend) oder `False` (am Boden), nie beides. Standard ist `False`.
+- `immunities`: wogegen es immun ist, z. B. `{"melee"}`
 
-Ein Angriffs-Objekt übernimmt `target_tags` von seinem Besitzer.
+Wer angreift, hat zusätzlich:
 
-Ein Angriff darf ein Ziel treffen, wenn:
+- `target_tags` (Träger): welche Fraktionen er treffen will, z. B. `{"player"}`. Waffen und Projektile übernehmen sie vom Träger.
+- `reach` (Waffe): welche Ebenen die Waffe erreicht, z. B. `{"grounded", "flying"}` oder für Bodeneffekte `{"grounded"}`. Projektile übernehmen sie von der Waffe.
+- `tags` (Waffe): die Angriffsart, z. B. `{"ranged"}`. Projektile übernehmen sie von der Waffe.
 
-1. Angreifer und Ziel nicht dasselbe Objekt sind,
-2. die Schnittmenge aus `target_tags` des Angreifers und `tags` des Ziels nicht leer ist,
-3. das Ziel gegen keine Angriffsart des Angreifers immun ist.
+`can_hit(attacker, target)` in `systems/combat.py` erlaubt einen Treffer, wenn alle Bedingungen erfüllt sind:
+
+1. Das Ziel ist weder der Angreifer noch sein Träger.
+2. Fraktion: `target_tags` des Angreifers und `tags` des Ziels haben ein gemeinsames Element.
+3. Ebene: `reach` des Angreifers enthält die Ebene des Ziels (`"flying"` oder `"grounded"`).
+4. Immunität: `tags` des Angreifers und `immunities` des Ziels haben kein gemeinsames Element.
+
+Fraktion und Ebene werden getrennt geprüft, weil der Träger entscheidet, wen er angreifen will, die Waffe aber, was sie erreicht. Waffen, Nah- wie Fernkampf, und Explosionen erreichen beide Ebenen. `flying` bedeutet nur, dass ein Objekt von Bodeneffekten nicht betroffen ist und nichts am Boden auslöst (Minen, Trittschalter, Giftpfützen); diese haben `reach` `{"grounded"}`.
 
 Grundvokabular:
 
 - Fraktionen: `player`, `enemy`, `hazard`, `destructible`
-- Ebenen: `grounded`, `flying`
-- Kampfart: `melee`, `ranged`
+- Ebenen (für `reach`, nicht in `tags`): `grounded`, `flying`
+- Angriffsart: `melee`, `ranged`
 
-Zustände ändern Tags zur Laufzeit. Beispiel Verwirrung: Der Gegner bekommt `"enemy"` zusätzlich in seine `target_tags`.
+Zustände ändern Tags zur Laufzeit. Beispiel Verwirrung: Der Gegner bekommt `"enemy"` zusätzlich in seine `target_tags`. Beispiel Unsichtbarkeit: Das Ziel bekommt ein Tag wie `"invisible"`, das bestimmte Waffen ausschließt.
 
 ### Trefferablauf
 
 Erkennen, Regel und Wirkung sind getrennt:
 
-1. **Erkennen (zentral):** Eine Stelle prüft jeden Frame die Angriffs-Objekte gegen mögliche Ziele (Form gegen Form) und danach die Tag-Regel.
-2. **Regel (Angriffs-Objekt):** Das Angriffs-Objekt bekommt den Treffer gemeldet und entscheidet selbst, was folgt: verschwinden, weiterfliegen, sich das Ziel merken. Angriffe mit Lebensdauer (z. B. Welle) treffen jedes Ziel höchstens einmal und halten dafür eine Menge der getroffenen Ziele.
+1. **Erkennen (zentral):** `check_hits()` prüft jeden Frame alle Projektile gegen alle Objekte: Tag-Regel (`can_hit`), dann Kollision (Form gegen Form).
+2. **Reaktion (Angriffs-Objekt):** `on_hit(target)`: Das Angriffs-Objekt bekommt den Treffer gemeldet und entscheidet selbst, was folgt: verschwinden, weiterfliegen, sich das Ziel merken. Angriffe mit Lebensdauer (z. B. Welle) treffen jedes Ziel höchstens einmal und halten dafür eine Menge der getroffenen Ziele.
 3. **Wirkung (Ziel):** Das Ziel wendet den Schaden in `take_damage(amount, source)` an. Unverwundbarkeit, Schild und später Resistenzen liegen beim Ziel.

@@ -1,17 +1,20 @@
 # Player values.
 
 PLAYER_DEFINITION = {
+    # Hitbox is always the incircle of the drawn hexagon. Only a circle: the player rotates,
+    # the hexagon corners do not count for hits and collisions.
     "shape": "circle",
     "shapes": {
         "circle": {"radius": 30},
-        "rectangle": {"width": 60, "height": 60},
-        "triangle": {"radius": 40},
-        "pentagon": {"radius": 37},
-        "hexagon": {"radius": 35},
     },
     "speed": 200,
     "max_health": 10,
     "invulnerable_time": 0.5,
+    "flying": False,
+    "tags": {"player"},
+    "target_tags": {"enemy"},
+    "immunities": set(),
+    "weapons": ["rifle"],
 
     # Body
     "color": (50, 52, 58),

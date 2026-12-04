@@ -1,7 +1,9 @@
 import pygame
-from game import settings as s
+from game import config as c
+from game.data.player import PLAYER_DEFINITION
 from game.objects.game_object import GameObject
-from game.systems.shapes import Circle
+from game.objects.weapon import Weapon
+from game.systems.shapes import SHAPES
 import math
 
 
@@ -14,23 +16,45 @@ class Player(GameObject):
     _layer = 1
 
     def __init__(self, x, y, bounds):
-        super().__init__(x, y, Circle(s.PLAYER_RADIUS))
-        self.corner_distance = self.shape.radius / math.cos(math.radians(30))
-        self.line_width = s.PLAYER_LINE_WIDTH
-        self.bumper_width = s.PLAYER_BUMPER_WIDTH
-        self.bumper_shorten = s.PLAYER_BUMPER_SHORTEN
-        self.supersampling = s.PLAYER_SUPERSAMPLING
-        self.layer_size = math.ceil(2 * (self.corner_distance + 2 * self.line_width))
-        self.facing = pygame.Vector2(0, -1)
+        definition = PLAYER_DEFINITION
+        shape_name = definition["shape"]
+        super().__init__(x, y, SHAPES[shape_name](**definition["shapes"][shape_name]))
+        self.definition = definition
         self.bounds = bounds
-        self.weapons = []
-        self.health = s.PLAYER_HEALTH
-        self.max_health = s.PLAYER_HEALTH
-        self.invulnerable_time = s.PLAYER_INVULNERABLE_TIME
+        self.facing = pygame.Vector2(0, -1)
+        self.speed = definition["speed"]
+
+        # Combat
+        self.max_health = definition["max_health"]
+        self.health = self.max_health
+        self.invulnerable_time = definition["invulnerable_time"]
         self.invulnerable_timer = 0
-        self.player_health_core_radius = s.PLAYER_HEALTH_CORE_RADIUS
-        self.player_health_gap = s.PLAYER_HEALTH_GAP
+        self.flying = definition["flying"]
+        self.tags = set(definition["tags"])
+        self.target_tags = set(definition["target_tags"])
+        self.immunities = set(definition["immunities"])
+        self.weapons = [Weapon(weapon_name, self) for weapon_name in definition["weapons"]]
+
+        # Body
+        self.color = definition["color"]
+        self.border_color = definition["border_color"]
+        self.tip_color = definition["tip_color"]
+        self.line_width = definition["line_width"]
+        self.bumper_width = definition["bumper_width"]
+        self.bumper_color = definition["bumper_color"]
+        self.bumper_shorten = definition["bumper_shorten"]
+        self.supersampling = c.PLAYER_SUPERSAMPLING
+        self.corner_distance = self.shape.radius / math.cos(math.radians(30))
+        self.layer_size = math.ceil(2 * (self.corner_distance + 2 * self.line_width))
+
+        # Health display, always 5 segments: 4 on the sides plus the core
+        self.player_health_core_radius = definition["health_core_radius"]
+        self.player_health_gap = definition["health_gap"]
         self.player_health_segments = 5
+        self.health_color = definition["health_color"]
+        self.health_border_color = definition["health_border_color"]
+        self.health_empty_color = definition["health_empty_color"]
+        self.health_empty_border_color = definition["health_empty_border_color"]
 
 
     def update(self, dt: float) -> None:
@@ -62,18 +86,18 @@ class Player(GameObject):
 
     def draw_shape(self, surface, center, scale):
         # Body
-        pygame.draw.polygon(surface, s.PLAYER_BORDER_COLOR, self.get_corners(center, scale, self.shape.radius))
-        pygame.draw.polygon(surface, s.PLAYER_COLOR, self.get_corners(center, scale, self.shape.radius - self.line_width))
+        pygame.draw.polygon(surface, self.border_color, self.get_corners(center, scale, self.shape.radius))
+        pygame.draw.polygon(surface, self.color, self.get_corners(center, scale, self.shape.radius - self.line_width))
 
         # Bumper
         outer = self.shape.radius - self.line_width / 2 + self.bumper_width / 2
         points = self.get_front_points(center, scale, outer, self.bumper_width, self.corner_distance - self.bumper_shorten)
-        pygame.draw.polygon(surface, s.PLAYER_BUMPER_COLOR, points)
+        pygame.draw.polygon(surface, self.bumper_color, points)
 
         # Direction indicator
         length = self.corner_distance - self.bumper_shorten - 2 * self.line_width
         points = self.get_front_points(center, scale, self.shape.radius, self.line_width, length)
-        pygame.draw.polygon(surface, s.PLAYER_TIP_COLOR, points)
+        pygame.draw.polygon(surface, self.tip_color, points)
 
 
     def draw_health(self, surface, center, scale):
@@ -93,8 +117,8 @@ class Player(GameObject):
 
     def get_health_colors(self, is_filled):
         if is_filled:
-            return s.PLAYER_HEALTH_COLOR, s.PLAYER_HEALTH_BORDER_COLOR
-        return s.PLAYER_HEALTH_EMPTY_COLOR, s.PLAYER_HEALTH_EMPTY_BORDER_COLOR
+            return self.health_color, self.health_border_color
+        return self.health_empty_color, self.health_empty_border_color
 
 
     def get_corners(self, center, scale, inradius):
@@ -173,7 +197,7 @@ class Player(GameObject):
 
 
     def move(self, dt: float) -> None:
-        speed_vector = self.facing * s.PLAYER_SPEED * dt
+        speed_vector = self.facing * self.speed * dt
         self.position += speed_vector
         self.position.x = pygame.math.clamp(self.position.x, self.bounds.left + self.shape.radius, self.bounds.right - self.shape.radius)
         self.position.y = pygame.math.clamp(self.position.y, self.bounds.top + self.shape.radius, self.bounds.bottom - self.shape.radius)

@@ -1,7 +1,14 @@
 # Weapon types. Key: weapon name.
+# The weapon handles timing, range and targets. It creates projectiles of projectile_type.
 
 WEAPON_DEFINITIONS = {
     "rifle": {
+        "projectile_type": "bullet",
+        "tags": {"ranged"},
+        "reach": {"grounded", "flying"},
+        "line_of_sight": True,
+        "charge_time": 0,
+        "stand_while_charging": False,
         "cooldown": 1.5,
         "damage": 1,
         "range": 300,
@@ -20,18 +27,27 @@ WEAPON_DEFINITIONS = {
         "projectile_color": "papayawhip",
     },
     "wave": {
-        "shape": "circle",
-        "shapes": {
+        "projectile_type": "wave",
+        "tags": {"melee"},
+        "reach": {"grounded", "flying"},
+        "line_of_sight": True,
+        "charge_time": 0.3,
+        "stand_while_charging": True,
+        "cooldown": 3,
+        "damage": 1,
+        "range": 75,
+        "projectile_count": 1,
+
+        # Projectile
+        "projectile_shape": "circle",
+        "projectile_shapes": {
             "circle": {"radius": 50},
             "rectangle": {"width": 100, "height": 100},
             "triangle": {"radius": 60},
             "pentagon": {"radius": 57},
             "hexagon": {"radius": 55},
         },
-        "color": (50, 150, 200),
-        "charge_time": 0.5,
-        "wave_time": 0.3,
-        "cooldown": 3,
-        "damage": 1,
+        "projectile_lifetime": 0.5,
+        "projectile_color": (50, 150, 200),
     },
 }

@@ -1,20 +1,24 @@
 import pygame
-from game.systems.shapes import collide
+from game.systems.shapes import collide, Circle
 
 
 class GameObject(pygame.sprite.Sprite):
     # Base class for everything that exists in the game world.
-    # New instances add themselves to the groups in the class attribute containers.
+    # New instances add themselves to the groups in the class attribute containers
+    # and always to all_objects, the group of every game object.
     containers: tuple[pygame.sprite.Group, ...]
+    all_objects = pygame.sprite.Group()
 
     def __init__(self, x, y, shape):
         if hasattr(self, "containers"):
             super().__init__(*self.containers)
         else:
             super().__init__()
+        self.add(GameObject.all_objects)
 
         self.position = pygame.Vector2(x, y)
         self.shape = shape
+        self.flying = False    # layer: flying or grounded, never both
 
 
     def update(self, dt):
@@ -23,6 +27,15 @@ class GameObject(pygame.sprite.Sprite):
 
     def draw(self, screen, offset):
         pass
+
+
+    def draw_shape(self, screen, offset, color, width=0):
+        # Draws the shape at the rounded position. width 0 fills it, otherwise only the outline.
+        center = self.screen_position(offset)
+        if isinstance(self.shape, Circle):
+            pygame.draw.circle(screen, color, center, self.shape.radius, width)
+        else:
+            pygame.draw.polygon(screen, color, self.shape.get_points(center), width)
 
 
     def screen_position(self, offset):

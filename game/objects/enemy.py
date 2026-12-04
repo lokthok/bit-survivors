@@ -1,8 +1,9 @@
-import pygame
 from game import config as c
 from game.data.enemies import ENEMY_DEFINITIONS
 from game.objects.game_object import GameObject
-from game.systems.shapes import SHAPES, Circle
+from game.objects.weapon import Weapon
+from game.systems.ai import AI_TYPES
+from game.systems.shapes import SHAPES
 
 
 class Enemy(GameObject):
@@ -26,21 +27,24 @@ class Enemy(GameObject):
         self.speed = definition["speed"]
         self.color = definition["color"]
         self.border_color = definition["border_color"]
+        self.flying = definition["flying"]
         self.tags = set(definition["tags"])
         self.target_tags = set(definition["target_tags"])
         self.immunities = set(definition["immunities"])
         self.line_width = c.LINE_WIDTH
+        self.ai = AI_TYPES[definition["ai_type"]](self)
+        self.weapons = [Weapon(weapon_name, self) for weapon_name in definition["weapons"]]
+
+
+    def update(self, dt):
+        self.ai.update(dt)
+        for weapon in self.weapons:
+            weapon.update(dt)
 
 
     def draw(self, screen, offset):
-        center = self.screen_position(offset)
-        if isinstance(self.shape, Circle):
-            pygame.draw.circle(screen, self.color, center, self.shape.radius)
-            pygame.draw.circle(screen, self.border_color, center, self.shape.radius, self.line_width)
-            return
-        points = self.shape.get_points(center)
-        pygame.draw.polygon(screen, self.color, points)
-        pygame.draw.polygon(screen, self.border_color, points, self.line_width)
+        self.draw_shape(screen, offset, self.color)
+        self.draw_shape(screen, offset, self.border_color, self.line_width)
 
 
     def take_damage(self, amount, source):

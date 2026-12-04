@@ -1,64 +1,60 @@
 import pygame
-from game.systems.camera import Camera
+from game import config as c
+from game.data.maps import MAP_DEFINITIONS
+from game.objects.game_object import GameObject
 from game.objects.map import Map
 from game.objects.player import Player
 from game.objects.enemy import Enemy
-from game import settings as s
+from game.objects.projectile import Projectile
+from game.systems.camera import Camera
+from game.systems.grid import Grid
 from game.systems.spawner import Spawner
 from game.systems.separation import separate
-import sys
-from game.objects.bullet import Bullet
-from game.systems.grid import Grid
-from game.objects.weapon import Weapon
+from game.systems.combat import check_hits
 
 
 def delta_time(clock):
     return clock.tick() / 1000
 
 
-def game_loop(updatable, drawable, screen, clock, camera, map, enemies, player, bullets, grid):
+def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, camera, grid):
     dt = 0.0
-    debug_font = pygame.font.Font(s.GRID_FONT, s.DEBUG_FONT_SIZE)
-    debug_label = debug_font.render("DEBUG", True, s.DEBUG_COLOR)
-    debug_position = debug_label.get_rect(midtop=(s.SCREEN_WIDTH / 2, s.DEBUG_LABEL_MARGIN))
+    debug_font = pygame.font.Font(c.GRID_FONT, c.DEBUG_FONT_SIZE)
+    debug_label = debug_font.render("DEBUG", True, c.DEBUG_COLOR)
+    debug_position = debug_label.get_rect(midtop=(c.SCREEN_WIDTH / 2, c.DEBUG_LABEL_MARGIN))
 
     while True:
-
+        # Events
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 return
-            if s.DEBUG and event.type == pygame.KEYDOWN:
+            if c.DEBUG and event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_h:
                     player.take_damage(1, None)
                 if event.key == pygame.K_j:
                     player.heal(1)
 
+        # Logic
         updatable.update(dt)
         separate(enemies)
+        check_hits(projectiles, GameObject.all_objects)
+
+        # Camera
         camera.follow(player)
         camera_offset = camera.offset()
 
+        # Drawing
         screen.fill("black")
         grid.draw(screen, camera_offset)
         for obj in drawable:
             obj.draw(screen, camera_offset)
 
-        # Debug
-        if s.DEBUG:
+        if c.DEBUG:
             for obj in drawable:
                 if hasattr(obj, "draw_debug"):
                     obj.draw_debug(screen, camera_offset)
             screen.blit(debug_label, debug_position)
-
-        # Hits
-        for enemy in enemies:
-            for bullet in bullets:
-                if enemy.collides_with(bullet):
-                    enemy.take_damage(bullet.damage, bullet)
-                    bullet.kill()
-                    break
-
 
         pygame.display.flip()
         dt = delta_time(clock)
@@ -67,29 +63,31 @@ def game_loop(updatable, drawable, screen, clock, camera, map, enemies, player, 
 def run_game():
     pygame.init()
 
-    screen = pygame.display.set_mode((s.SCREEN_WIDTH, s.SCREEN_HEIGHT), pygame.SCALED, vsync=1)
+    screen = pygame.display.set_mode((c.SCREEN_WIDTH, c.SCREEN_HEIGHT), pygame.SCALED, vsync=1)
     clock = pygame.time.Clock()
-
 
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.LayeredUpdates()
     enemies = pygame.sprite.Group()
-    bullets = pygame.sprite.Group()
+    projectiles = pygame.sprite.Group()
 
     Map.containers = (drawable,)
     Player.containers = (updatable, drawable)
     Enemy.containers = (enemies, updatable, drawable)
+    Projectile.containers = (projectiles, updatable, drawable)
     Spawner.containers = (updatable,)
-    Bullet.containers = (bullets, updatable, drawable)
 
-    map = Map(s.SCREEN_WIDTH / 2, s.SCREEN_HEIGHT / 2, s.MAP_WIDTH, s.MAP_HEIGHT)
-    camera = Camera(s.SCREEN_WIDTH / 2, s.SCREEN_HEIGHT / 2, map.get_rect())
-    player = Player(s.SCREEN_WIDTH / 2, s.SCREEN_HEIGHT / 2, map.get_rect())
-    weapon = Weapon(player, s.RIFLE_COOLDOWN, s.RIFLE_DAMAGE, s.RIFLE_RANGE, s.RIFLE_PROJECTILE_COUNT, enemies)
-    player.weapons.append(weapon)
-    spawner = Spawner(Bit, player, s.SPAWN_INTERVAL)
+    map_definition = MAP_DEFINITIONS["default"]
+    map = Map(c.SCREEN_WIDTH / 2, c.SCREEN_HEIGHT / 2, map_definition)
+    camera = Camera(map.get_rect())
+    player = Player(c.SCREEN_WIDTH / 2, c.SCREEN_HEIGHT / 2, map.get_rect())
+    Spawner(
+        map_definition["spawn_enemies"],
+        player,
+        map.get_rect(),
+        map_definition["spawn_distance"],
+        map_definition["spawn_interval"],
+    )
+    grid = Grid(map.get_rect(), map_definition)
 
-    grid = Grid(map.get_rect())
-    
-
-    game_loop(updatable, drawable, screen, clock, camera, map, enemies, player, bullets, grid)
+    game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, camera, grid)
