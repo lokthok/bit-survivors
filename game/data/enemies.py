@@ -20,7 +20,19 @@ ENEMY_DEFINITIONS = {
         "immunities": set(),
         "ai_type": "chaser",
         "weapons": ["wave"],
-        "on_death": [],
+        "on_death": [
+            {
+                "effect": "crumble",
+                "count": 8,
+                "size": (4, 7),
+                "speed": (80, 180),
+                "cluster_size": (1, 3),
+                "cluster_spread": 12,
+                "drag": 4,
+                "rise": 0,
+                "lifetime": 0.8,
+            },
+        ],
     },
     "byte": {
         "shape": "pentagon",
@@ -42,6 +54,17 @@ ENEMY_DEFINITIONS = {
         "ai_type": "ranger",
         "weapons": ["rifle_enemy"],
         "on_death": [
+            {
+                "effect": "crumble",
+                "count": 14,
+                "size": (5, 9),
+                "speed": (80, 200),
+                "cluster_size": (1, 3),
+                "cluster_spread": 12,
+                "drag": 4,
+                "rise": 0,
+                "lifetime": 0.8,
+            },
             {"effect": "spawn", "enemy": "bit", "count": (1, 3), "spread": 20},
         ],
     },

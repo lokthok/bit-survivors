@@ -9,7 +9,7 @@ from pathlib import Path
 # ============================================================
 
 # Debug
-DEBUG = True
+DEBUG = False
 DEBUG_COLOR = (255, 0, 0)
 DEBUG_FONT_SIZE = 20
 DEBUG_LABEL_MARGIN = 10

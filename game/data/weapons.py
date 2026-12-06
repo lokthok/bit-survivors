@@ -10,7 +10,7 @@ WEAPON_DEFINITIONS = {
         "charge_time": 0.5,
         "stand_while_charging": False,
         "cooldown": 1.5,
-        "damage": 1,
+        "damage": 5,
         "range": 500,
         "projectile_count": 5,
         "aim_line": False,
@@ -27,6 +27,7 @@ WEAPON_DEFINITIONS = {
         },
         "projectile_speed": 1000,
         "projectile_turn_rate": 60,
+        "projectile_homing_time": None,    # seconds of steering after the shot, None = until the end
         "projectile_lifetime": 3,
         "projectile_color": "papayawhip",
     },
@@ -54,7 +55,8 @@ WEAPON_DEFINITIONS = {
             "hexagon": {"radius": 6},
         },
         "projectile_speed": 400,
-        "projectile_turn_rate": 0,
+        "projectile_turn_rate": 180,
+        "projectile_homing_time": 1.0,    # seconds of steering after the shot, None = until the end
         "projectile_lifetime": 30,
         "projectile_color": "papayawhip",
     },

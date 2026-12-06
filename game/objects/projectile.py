@@ -34,12 +34,15 @@ class Projectile(GameObject):
 
 
 class Bullet(Projectile):
-    # Flies towards its target and follows it. Disappears on the first hit.
+    # Flies in its direction and turns towards its target by at most turn_rate degrees per second,
+    # as long as it is homing. Disappears on the first hit or after its lifetime.
     def __init__(self, weapon, target):
         super().__init__(weapon, target)
         self.speed = weapon.definition["projectile_speed"]
         self.turn_rate = weapon.definition["projectile_turn_rate"]
         self.lifetime = weapon.definition["projectile_lifetime"]
+        self.homing_time = weapon.definition["projectile_homing_time"]
+        self.homing = True    # steers towards the target; once False, it stays False
         self.age = 0
         direction = (target.position - self.position)
         if direction.length() == 0:
@@ -55,7 +58,9 @@ class Bullet(Projectile):
             return
         step = self.speed * dt
         self.position += self.direction * step
-        if self.target.alive():
+        if self.homing_time is not None and self.age >= self.homing_time:
+            self.homing = False
+        if self.homing and self.target.alive():
             to_target = self.target.position - self.position
             angle = self.direction.angle_to(to_target)
             if angle >= 180:

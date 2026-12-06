@@ -3,6 +3,7 @@
 # values is the effect's entry. EFFECTS maps the name in "effect" to its function.
 import random
 import pygame
+from game.objects.animation import Animation
 
 
 def spawn(owner, values):
@@ -17,6 +18,12 @@ def spawn(owner, values):
         Enemy(position.x, position.y, values["enemy"], owner.target)
 
 
+def crumble(owner, values):
+    # The owner falls apart into pieces in its own colors (core and border), see Animation.
+    Animation(owner.position, [owner.color, owner.border_color], values)
+
+
 EFFECTS = {
     "spawn": spawn,
+    "crumble": crumble,
 }

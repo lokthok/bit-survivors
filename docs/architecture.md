@@ -18,6 +18,7 @@ game/
     enemy.py            Enemy: baut sich aus einem Eintrag in ENEMY_DEFINITIONS
     weapon.py           Weapon: baut sich aus WEAPON_DEFINITIONS, Takt, Reichweite, Zielwahl, erzeugt Projektile
     projectile.py       Projectile (Basis), Bullet, Wave; PROJECTILES ordnet projectile_type der Klasse zu
+    animation.py        Animation: Partikel ohne Hitbox (z. B. Zerbröseln beim Tod), kein GameObject
     map.py              Spielfeld mit festen Grenzen
   systems/              Werkzeuge und Logik über viele Objekte
     shapes.py           Formen ohne Position, collide() für jede Form gegen jede Form
@@ -45,7 +46,7 @@ Pro Frame:
 4. `block_player(player, enemies)`: Gegner können den Spieler nicht verschieben; läuft er in sie hinein, schiebt er sie mit halber Geschwindigkeit
 5. `check_hits(projectiles, GameObject.all_objects)`: zentrale Trefferprüfung
 6. Kamera folgt dem Spieler, Offset berechnen
-7. Zeichnen: Raster, dann die Anzeigen aller Waffen (Zielanzeige), dann `drawable` nach Ebenen: Map und Projektile auf 0, Gegner und Spieler auf 1
+7. Zeichnen: Raster, dann die Anzeigen aller Waffen (Zielanzeige), dann `drawable` nach Ebenen: Map und Projektile auf 0, Gegner und Spieler auf 1, Animationen auf 2
 8. Bild anzeigen, `dt` aus `clock.tick()`
 
 `dt` ist die vergangene Zeit in Sekunden. Alle Bewegungen und Timer rechnen mit `dt`.
@@ -54,7 +55,7 @@ Pro Frame:
 
 Jede Klasse hat ein Klassenattribut `containers`. Neue Exemplare tragen sich darüber automatisch in ihre Groups ein. Unterklassen erben es. `kill()` entfernt ein Objekt aus allen Groups.
 
-- `updatable`: alles mit `update(dt)`
+- `updatable`: alles mit `update(dt)`, auch `Spawner` und `Animation`, die keine `GameObject`s sind
 - `drawable`: alles mit `draw(screen, offset)`, als `LayeredUpdates` (Ebene über `_layer`)
 - `enemies`: Gegner
 - `projectiles`: Kugeln, Wellen und alle anderen Projektile
@@ -97,9 +98,10 @@ Komposition und Konfiguration statt tiefer Vererbung.
 - Alles andere sind Werte.
 - Waffen folgen demselben Muster (`WEAPON_DEFINITIONS` in `game/data/weapons.py`). Ein Angriff ist dadurch nicht an einen Träger gebunden: Spieler und Gegner tragen dieselben Waffen.
 - Es gibt eine Klasse `Weapon`. Sie übernimmt Takt (Aufladen → Auslösen → Abklingzeit), Reichweite und Zielwahl und löst selbst aus, sobald ein gültiges Ziel in Reichweite ist. Die KI eines Gegners entscheidet die Bewegung und darf den Zustand seiner Waffen lesen und später steuern (z. B. stehen bleiben, solange eine Waffe mit `stand_while_charging` auflädt).
-- Was die Waffe erzeugt, nennt `"projectile_type"`. Code pro Art gibt es nur bei den Projektilen (`Bullet` fliegt in seiner Richtung und dreht sich pro Frame höchstens um `projectile_turn_rate` × `dt` Grad zum Ziel, `Wave` wächst um den Träger). Beide verschwinden nach `projectile_lifetime`. Ihre Werte stehen als `projectile_*` im Eintrag der Waffe.
+- Was die Waffe erzeugt, nennt `"projectile_type"`. Code pro Art gibt es nur bei den Projektilen (`Bullet` fliegt in seiner Richtung und dreht sich pro Frame höchstens um `projectile_turn_rate` × `dt` Grad zum Ziel, solange es lenkt (`homing`; endet nach `projectile_homing_time` Sekunden, `None` lenkt bis zum Ende), `Wave` wächst um den Träger). Beide verschwinden nach `projectile_lifetime`. Ihre Werte stehen als `projectile_*` im Eintrag der Waffe.
 - Mögliche Ziele sind alle Objekte in `GameObject.all_objects`, gefiltert mit `can_hit()`.
 - Effekte bei Ereignissen stehen als Liste im Eintrag, z. B. `on_death` beim Gegner. Jeder Effekt ist ein Dictionary mit dem Namen in `"effect"` und seinen Werten. `EFFECTS` in `systems/effects.py` ordnet den Namen einer Funktion `(owner, values)` zu; `Enemy.die()` führt alle Effekte aus, bevor der Gegner verschwindet. Neue Effekte sind neue Funktionen, `Enemy` ändert sich dafür nicht.
+- Vorhandene Effekte: `spawn` (Gegner erzeugen), `crumble` (Zerbröseln: eine `Animation` aus Brocken in Kern- und Randfarbe, die auseinanderfliegen, abbremsen, nach oben treiben und ausblenden). `Animation` ist allgemein gebaut; Einschlag, Zerfall von Projektilen und Mündungsblitz sollen später dieselbe Klasse mit anderen Werten nutzen.
 
 Beispiel für den Aufbau eines Eintrags (Werte sind Platzhalter):
 

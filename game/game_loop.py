@@ -6,6 +6,7 @@ from game.objects.map import Map
 from game.objects.player import Player
 from game.objects.enemy import Enemy
 from game.objects.projectile import Projectile
+from game.objects.animation import Animation
 from game.systems.camera import Camera
 from game.systems.grid import Grid
 from game.systems.spawner import Spawner
@@ -78,6 +79,7 @@ def run_game():
     Player.containers = (updatable, drawable)
     Enemy.containers = (enemies, updatable, drawable)
     Projectile.containers = (projectiles, updatable, drawable)
+    Animation.containers = (updatable, drawable)
     Spawner.containers = (updatable,)
 
     map_definition = MAP_DEFINITIONS["default"]
