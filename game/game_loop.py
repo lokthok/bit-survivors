@@ -46,6 +46,10 @@ def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, 
         # Drawing
         screen.fill("black")
         grid.draw(screen, camera_offset)
+        # Weapon displays (aim lines) first, so they lie below projectiles, enemies and player
+        for obj in drawable:
+            for weapon in getattr(obj, "weapons", []):
+                weapon.draw(screen, camera_offset)
         for obj in drawable:
             obj.draw(screen, camera_offset)
 

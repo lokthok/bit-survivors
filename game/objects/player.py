@@ -73,9 +73,6 @@ class Player(GameObject):
 
 
     def draw(self, screen, offset):
-        for weapon in self.weapons:
-            weapon.draw(screen, offset)
-
         # Draw large, scale down, smooth
         big_size = self.layer_size * self.supersampling
         exact = self.position + offset

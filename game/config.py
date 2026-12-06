@@ -23,6 +23,9 @@ LINE_WIDTH = 2
 
 # Graphics
 PLAYER_SUPERSAMPLING = 4
+ENEMY_RENDER_MODE = "smooth"    # "pixel": draw smaller, enlarge without smoothing. "smooth": like the player
+ENEMY_PIXEL_SIZE = 3           # pixel mode: size of one visible pixel, the same for every enemy
+ENEMY_SUPERSAMPLING = 4        # smooth mode
 
 
 # Grid and camera

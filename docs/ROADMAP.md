@@ -6,7 +6,6 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 
 ## Aktuell: Kampf
 
-- [ ] Kantenglättung für Gegner wie beim Spieler (groß zeichnen, mit `smoothscale` verkleinern), aber einmal pro Gegnertyp vorgerendert statt in jedem Frame; Zielanzeige ebenfalls geglättet
 - [ ] Effekte beim Tod: `on_death` im Eintrag des Gegners, eine Liste von Effekten, ausgeführt in `Enemy.die()`; erster Effekt: Gegner erzeugen (Byte → zufällig 1–3 Bits an seiner Position, leicht versetzt). Später weitere Effekte wie Minen, Explosion, Projektile in alle Richtungen
 - [ ] Treffereffekt: Gegner werden bei einem Treffer kurz weiß überzeichnet, 80 % Deckkraft
 - [ ] Todesanimation: Gegner zerbröseln in kleine Brocken ihrer Farbe, die kurz auseinanderfliegen, nach oben wegtreiben, durchsichtig werden und verschwinden; eigenes Objekt `Animation` ohne Hitbox, Werte pro Gegnertyp in `data/`
@@ -14,11 +13,13 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 - [ ] Einschlag: Beim Treffer fliegen an der Trefferstelle kurz Splitter entgegen der Flugrichtung der Kugel (`-direction`) weg; ebenfalls über `Animation`, Werte im Eintrag der Waffe
 - [ ] Mündungseffekt: kleiner Grafikeffekt am Schützen beim Abschuss, über `Animation`
 - [ ] Schweif: Kugeln ziehen beim Fliegen einen kurzen, ausblendenden Schweif hinter sich her
+- [ ] Projektile wie Gegner geglättet und einmal pro Typ vorgerendert; gerichtete Projektile (z. B. Raketen) zeigen in Flugrichtung, das gedrehte Bild kommt aus einem Zwischenspeicher in festen Winkelschritten statt jeden Frame neu
 - [ ] Rand für alle Formen: zwei gefüllte Formen übereinander, außen die Randfarbe, innen die Füllung, nach innen um die Randbreite verkleinert (nicht skaliert, sonst wird der Rand beim Rechteck ungleich); zuerst für Projektile (`projectile_border_color`, `projectile_border_width` im Eintrag der Waffe)
 - [ ] `lifetime` und `age` von `Bullet` und `Wave` nach `Projectile` verschieben, beide nutzen dieselbe Alterung
 
 ## Später (grob, Reihenfolge offen)
 
+- Beschädigter Look für Gegner: Risse, abgebrochene Ecken, bröckelige Kanten, Teil des vorgerenderten Bildes
 - Farbkonzept: Gegner und Level gedämpft, kräftige Farben für Spieler und Projektile; Gegnerprojektile in einer festen Farbe; Form und Farbe von Bit und Byte festlegen
 - Testraum (Shooting Range): eigene Map mit Gegnern auf festen Bahnen, z. B. hoch und runter, um Projektilverhalten wie die Drehrate sichtbar zu prüfen
 - Map-Abschluss über Fortschrittsleiste, HUD, minimaler Run aus mehreren Maps
