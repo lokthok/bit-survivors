@@ -6,7 +6,6 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 
 ## Aktuell: Kampf
 
-- [ ] Projektile, deren Lebensdauer abläuft, zerfallen sichtbar (über das Objekt `Animation`, wie das Zerbröseln der Gegner), damit das Verschwinden nicht wie ein Treffer oder Bug aussieht
 - [ ] Einschlag: Beim Treffer fliegen an der Trefferstelle kurz Splitter entgegen der Flugrichtung der Kugel (`-direction`) weg; ebenfalls über `Animation`, Werte im Eintrag der Waffe
 - [ ] Mündungseffekt: kleiner Grafikeffekt am Schützen beim Abschuss, über `Animation`
 - [ ] Schweif: Kugeln ziehen beim Fliegen einen kurzen, ausblendenden Schweif hinter sich her

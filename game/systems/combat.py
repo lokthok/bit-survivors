@@ -27,6 +27,8 @@ def check_hits(projectiles, objects):
     # Central hit check, once per frame: every projectile against every object.
     # The rule decides (can_hit), the projectile reacts (on_hit), the target takes the damage.
     for projectile in list(projectiles):
+        if projectile.harmless:
+            continue
         for target in list(objects):
             if not projectile.alive():
                 break

@@ -10,7 +10,7 @@ WEAPON_DEFINITIONS = {
         "charge_time": 0.5,
         "stand_while_charging": False,
         "cooldown": 1.5,
-        "damage": 5,
+        "damage": 1,
         "range": 500,
         "projectile_count": 5,
         "aim_line": False,
@@ -29,6 +29,8 @@ WEAPON_DEFINITIONS = {
         "projectile_turn_rate": 60,
         "projectile_homing_time": None,    # seconds of steering after the shot, None = until the end
         "projectile_lifetime": 3,
+        "projectile_expire_animation": "bullet_decay",    # preset in ANIMATION_DEFINITIONS, None for none
+        "projectile_dissolve_time": 0.15,    # seconds before the end in which it dissolves, 0 = all at once
         "projectile_color": "papayawhip",
     },
     "rifle_enemy": {
@@ -57,7 +59,9 @@ WEAPON_DEFINITIONS = {
         "projectile_speed": 400,
         "projectile_turn_rate": 180,
         "projectile_homing_time": 1.0,    # seconds of steering after the shot, None = until the end
-        "projectile_lifetime": 30,
+        "projectile_lifetime": 1,
+        "projectile_expire_animation": "bullet_decay",    # preset in ANIMATION_DEFINITIONS, None for none
+        "projectile_dissolve_time": 0.15,    # seconds before the end in which it dissolves, 0 = all at once
         "projectile_color": "papayawhip",
     },
     "wave": {

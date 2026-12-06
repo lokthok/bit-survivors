@@ -1,4 +1,6 @@
 import pygame
+from game.data.animations import ANIMATION_DEFINITIONS
+from game.objects.animation import Animation
 from game.objects.game_object import GameObject
 from game.systems.shapes import SHAPES
 
@@ -7,6 +9,8 @@ class Projectile(GameObject):
     # Attack object created by a weapon. Values come from the weapon's entry (projectile_*).
     # Inherited from GameObject:
     # - self.position, self.shape, draw_shape(), screen_position(), collides_with(), get_push()
+    MIN_SCALE = 0.01
+
     def __init__(self, weapon, target):
         definition = weapon.definition
         self.shape_class = SHAPES[definition["projectile_shape"]]
@@ -23,6 +27,7 @@ class Projectile(GameObject):
         self.reach = set(weapon.reach)
         self.color = definition["projectile_color"]
         self.hit_targets = set()
+        self.harmless = False    # True: only a visual from now on, the hit check skips it
 
 
     def on_hit(self, target):
@@ -33,6 +38,11 @@ class Projectile(GameObject):
         target.take_damage(self.damage, self)
 
 
+    def scale_shape(self, scale):
+        # Shape (and hitbox) at scale times the size from the entry.
+        self.shape = self.shape_class(**{key: value * scale for key, value in self.shape_values.items()})
+
+
 class Bullet(Projectile):
     # Flies in its direction and turns towards its target by at most turn_rate degrees per second,
     # as long as it is homing. Disappears on the first hit or after its lifetime.
@@ -41,6 +51,9 @@ class Bullet(Projectile):
         self.speed = weapon.definition["projectile_speed"]
         self.turn_rate = weapon.definition["projectile_turn_rate"]
         self.lifetime = weapon.definition["projectile_lifetime"]
+        self.expire_animation = weapon.definition["projectile_expire_animation"]
+        self.dissolve_time = weapon.definition["projectile_dissolve_time"]
+        self.pieces_emitted = 0
         self.homing_time = weapon.definition["projectile_homing_time"]
         self.homing = True    # steers towards the target; once False, it stays False
         self.age = 0
@@ -54,7 +67,7 @@ class Bullet(Projectile):
     def update(self, dt):
         self.age += dt
         if self.age >= self.lifetime:
-            self.kill()
+            self.expire()
             return
         step = self.speed * dt
         self.position += self.direction * step
@@ -71,6 +84,37 @@ class Bullet(Projectile):
             angle = min(angle, max_turn)
             angle = max(angle, -max_turn)
             self.direction.rotate_ip(angle)
+        self.dissolve()
+
+
+    def dissolve(self):
+        # During the last dissolve_time seconds the bullet is harmless, shrinks and sheds the pieces of
+        # expire_animation bit by bit. The pieces keep only part of its speed (inherit), so they stay behind.
+        if self.expire_animation is None or self.dissolve_time <= 0:
+            return
+        start = self.lifetime - self.dissolve_time
+        if self.age < start:
+            return
+        self.harmless = True
+        progress = min((self.age - start) / self.dissolve_time, 1)
+        self.emit_pieces(round(ANIMATION_DEFINITIONS[self.expire_animation]["count"] * progress))
+        self.scale_shape(max(1 - progress, self.MIN_SCALE))
+
+
+    def emit_pieces(self, total):
+        # Creates the pieces of expire_animation up to total, counted over the whole lifetime of the bullet.
+        if total <= self.pieces_emitted:
+            return
+        values = dict(ANIMATION_DEFINITIONS[self.expire_animation], count=total - self.pieces_emitted)
+        Animation(self.position, [self.color], values, self.direction * self.speed)
+        self.pieces_emitted = total
+
+
+    def expire(self):
+        # End of lifetime: sheds the remaining pieces (all of them if dissolve_time is 0), then leaves the game.
+        if self.expire_animation is not None:
+            self.emit_pieces(ANIMATION_DEFINITIONS[self.expire_animation]["count"])
+        self.kill()
 
 
     def draw(self, screen, offset):
@@ -84,7 +128,6 @@ class Bullet(Projectile):
 
 class Wave(Projectile):
     # Grows from the owner's position to full size during its lifetime, moves with the owner.
-    MIN_SCALE = 0.01
 
     def __init__(self, weapon, target):
         super().__init__(weapon, target)
@@ -100,10 +143,6 @@ class Wave(Projectile):
             return
         self.position = self.owner.position.copy()
         self.scale_shape(max(self.age / self.lifetime, self.MIN_SCALE))
-
-
-    def scale_shape(self, scale):
-        self.shape = self.shape_class(**{key: value * scale for key, value in self.shape_values.items()})
 
 
     def draw(self, screen, offset):
