@@ -7,7 +7,7 @@ PLAYER_DEFINITION = {
     "shapes": {
         "circle": {"radius": 30},
     },
-    "speed": 300,
+    "speed": 400,
     "max_health": 10,
     "invulnerable_time": 0.5,
     "flying": False,

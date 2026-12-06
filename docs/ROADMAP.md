@@ -6,7 +6,6 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 
 ## Aktuell: Kampf
 
-- [ ] Einschlag: Beim Treffer fliegen an der Trefferstelle kurz Splitter entgegen der Flugrichtung der Kugel (`-direction`) weg; ebenfalls über `Animation`, Werte im Eintrag der Waffe
 - [ ] Mündungseffekt: kleiner Grafikeffekt am Schützen beim Abschuss, über `Animation`
 - [ ] Schweif: Kugeln ziehen beim Fliegen einen kurzen, ausblendenden Schweif hinter sich her
 - [ ] Projektile wie Gegner geglättet und einmal pro Typ vorgerendert; gerichtete Projektile (z. B. Raketen) zeigen in Flugrichtung, das gedrehte Bild kommt aus einem Zwischenspeicher in festen Winkelschritten statt jeden Frame neu
@@ -15,8 +14,9 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 
 ## Später (grob, Reihenfolge offen)
 
+- Hitstop: das ganze Spiel hält für Sekundenbruchteile an, nur bei besonderen Momenten (erfolgreiches Parieren, Tod eines Bosses), nicht bei normalen Treffern
 - Weitere Lenkgrenzen für `Bullet`, als zusätzliche Bedingungen für `homing = False`, sobald ein Gegner sie braucht: Drehbudget in Grad (`projectile_turn_limit`), Aufhören, sobald das Ziel hinter der Kugel liegt (Winkel über 90°)
-- Vorhalten: Waffe zielt beim Abschuss dorthin, wo das Ziel sein wird; braucht ein `velocity`-Attribut bei allem, was sich bewegt; für Bosse und besondere Gegner
+- Vorhalten: Waffe zielt beim Abschuss dorthin, wo das Ziel sein wird; nutzt `GameObject.velocity`; für Bosse und besondere Gegner
 - Weitere Effekte für `on_death` und andere Ereignisse: Mine, Explosion, Projektile in alle Richtungen
 - Beschädigter Look für Gegner: Risse, abgebrochene Ecken, bröckelige Kanten, Teil des vorgerenderten Bildes
 - Farbkonzept: Gegner und Level gedämpft, kräftige Farben für Spieler und Projektile; Gegnerprojektile in einer festen Farbe; Form und Farbe von Bit und Byte festlegen

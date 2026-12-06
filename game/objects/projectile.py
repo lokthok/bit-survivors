@@ -52,6 +52,8 @@ class Bullet(Projectile):
         self.turn_rate = weapon.definition["projectile_turn_rate"]
         self.lifetime = weapon.definition["projectile_lifetime"]
         self.expire_animation = weapon.definition["projectile_expire_animation"]
+        self.hit_animation = weapon.definition["projectile_hit_animation"]
+        self.kill_animation = weapon.definition["projectile_kill_animation"]
         self.dissolve_time = weapon.definition["projectile_dissolve_time"]
         self.pieces_emitted = 0
         self.homing_time = weapon.definition["projectile_homing_time"]
@@ -122,7 +124,16 @@ class Bullet(Projectile):
 
 
     def on_hit(self, target):
+        # Impact at the point of impact, then the bullet is gone. If the hit killed the target,
+        # kill_animation (e.g. pieces flying on through), otherwise hit_animation, carried along with
+        # the target so it cannot run into its own splinters. None for none.
         super().on_hit(target)
+        if target.alive():
+            animation, carry = self.hit_animation, target.velocity
+        else:
+            animation, carry = self.kill_animation, (0, 0)
+        if animation is not None:
+            Animation(self.position, [self.color], ANIMATION_DEFINITIONS[animation], self.direction * self.speed, carry)
         self.kill()
 
 

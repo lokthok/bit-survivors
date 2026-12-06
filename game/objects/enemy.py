@@ -50,7 +50,9 @@ class Enemy(GameObject):
             self.hit_time += dt
             if self.hit_time >= c.HIT_FLASH_DURATION:
                 self.hit_time = None
+        start = self.position.copy()
         self.ai.update(dt)
+        self.velocity = (self.position - start) / dt if dt > 0 else pygame.Vector2(0, 0)
         for weapon in self.weapons:
             weapon.update(dt)
 

@@ -7,9 +7,9 @@ WEAPON_DEFINITIONS = {
         "tags": {"ranged"},
         "reach": {"grounded", "flying"},
         "line_of_sight": True,
-        "charge_time": 0.5,
+        "charge_time": 0.0,
         "stand_while_charging": False,
-        "cooldown": 1.5,
+        "cooldown": 1.0,
         "damage": 1,
         "range": 500,
         "projectile_count": 5,
@@ -31,6 +31,8 @@ WEAPON_DEFINITIONS = {
         "projectile_lifetime": 3,
         "projectile_expire_animation": "bullet_decay",    # preset in ANIMATION_DEFINITIONS, None for none
         "projectile_dissolve_time": 0.15,    # seconds before the end in which it dissolves, 0 = all at once
+        "projectile_hit_animation": "bullet_impact",    # preset in ANIMATION_DEFINITIONS, None for none
+        "projectile_kill_animation": "bullet_pierce",    # instead of the hit animation when the hit kills
         "projectile_color": "papayawhip",
     },
     "rifle_enemy": {
@@ -62,6 +64,8 @@ WEAPON_DEFINITIONS = {
         "projectile_lifetime": 1,
         "projectile_expire_animation": "bullet_decay",    # preset in ANIMATION_DEFINITIONS, None for none
         "projectile_dissolve_time": 0.15,    # seconds before the end in which it dissolves, 0 = all at once
+        "projectile_hit_animation": "bullet_impact",    # preset in ANIMATION_DEFINITIONS, None for none
+        "projectile_kill_animation": "bullet_pierce",    # instead of the hit animation when the hit kills
         "projectile_color": "papayawhip",
     },
     "wave": {

@@ -4,9 +4,47 @@
 # drag: braking per second (higher stops sooner), rise: upward acceleration in px/s², lifetime: seconds until gone,
 # inherit: share of the source's own velocity the pieces keep (0 = burst in place, 1 = keep flying along),
 # burst_angle: (min, max) direction of the clusters in degrees relative to the source's movement, randomly to
-# the left or right; (0, 360) all around, (60, 120) sideways, (150, 180) backwards.
+# the left or right; (0, 360) all around, (60, 120) sideways, (150, 180) backwards,
+# appear_delay: seconds the pieces already move but are invisible, then they pop up at full opacity,
+# hold: seconds they stand still after popping up (freeze frame), then they move on and fade out,
+# core_count: extra pieces in a tight bundle in direction core_angle (relative to the movement, 180 = straight back)
+# with at most core_spread degrees deviation; count is the number of the other pieces.
 
 ANIMATION_DEFINITIONS = {
+    "bullet_impact": {
+        "count": 3,
+        "size": (3, 4),
+        "speed": (1000, 10000),
+        "cluster_size": (1, 2),
+        "cluster_spread": 10,
+        "drag": 63,
+        "rise": 0,
+        "lifetime": 0.2,
+        "inherit": 0.5,
+        "burst_angle": (140, 180),
+        "appear_delay": 0,
+        "hold": 0.1,
+        "core_count": 2,
+        "core_angle": 180,
+        "core_spread": 5,
+    },
+    "bullet_pierce": {
+        "count": 3,
+        "size": (3, 4),
+        "speed": (1000, 10000),
+        "cluster_size": (1, 2),
+        "cluster_spread": 10,
+        "drag": 63,
+        "rise": 0,
+        "lifetime": 0.2,
+        "inherit": 0.8,
+        "burst_angle": (0, 30),
+        "appear_delay": 0,
+        "hold": 0.1,
+        "core_count": 2,
+        "core_angle": 0,
+        "core_spread": 5,
+    },
     "bullet_decay": {
         "count": 8,
         "size": (2, 3),
@@ -18,6 +56,11 @@ ANIMATION_DEFINITIONS = {
         "lifetime": 0.3,
         "inherit": 0.15,
         "burst_angle": (40, 140),
+        "appear_delay": 0,
+        "hold": 0,
+        "core_count": 0,
+        "core_angle": 0,
+        "core_spread": 0,
     },
     "crumble_small": {
         "count": 8,
@@ -30,6 +73,11 @@ ANIMATION_DEFINITIONS = {
         "lifetime": 0.8,
         "inherit": 0,
         "burst_angle": (0, 360),
+        "appear_delay": 0,
+        "hold": 0,
+        "core_count": 0,
+        "core_angle": 0,
+        "core_spread": 0,
     },
     "crumble_medium": {
         "count": 14,
@@ -42,5 +90,10 @@ ANIMATION_DEFINITIONS = {
         "lifetime": 0.8,
         "inherit": 0,
         "burst_angle": (0, 360),
+        "appear_delay": 0,
+        "hold": 0,
+        "core_count": 0,
+        "core_angle": 0,
+        "core_spread": 0,
     },
 }

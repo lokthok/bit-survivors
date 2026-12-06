@@ -67,6 +67,7 @@ class Player(GameObject):
             facing = facing.normalize()
             self.facing = facing
             self.move(dt)
+        self.velocity = self.last_move / dt if dt > 0 else pygame.Vector2(0, 0)
 
         for weapon in self.weapons:
             weapon.update(dt)
