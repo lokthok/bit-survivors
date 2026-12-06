@@ -55,7 +55,7 @@ WEAPON_DEFINITIONS = {
         },
         "projectile_speed": 400,
         "projectile_turn_rate": 0,
-        "projectile_lifetime": 3,
+        "projectile_lifetime": 30,
         "projectile_color": "papayawhip",
     },
     "wave": {

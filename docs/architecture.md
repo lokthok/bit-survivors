@@ -68,8 +68,11 @@ Jede Klasse hat ein Klassenattribut `containers`. Neue Exemplare tragen sich dar
 - Gegner werden einmal pro Typ vorgerendert und danach nur noch geblittet (`Enemy.images`). `ENEMY_RENDER_MODE` in `config.py` wählt `"smooth"` (wie der Spieler) oder `"pixel"` (kleiner zeichnen, ohne Glättung vergrößern, Pixelgröße `ENEMY_PIXEL_SIZE` für alle Gegner gleich).
 - Projektile und Raster werden pixelgenau gezeichnet.
 - Der Rand von Gegnern besteht aus zwei gefüllten Formen: die volle Form in der Randfarbe, darüber die um `ENEMY_LINE_WIDTH` geschrumpfte Form (`shrink()` in `shapes.py`) in der Füllfarbe. Der Rand liegt dadurch ganz innerhalb der Hitbox.
-- Trefferfeedback: Ein getroffener Gegner verliert für `HIT_FLASH_DURATION` seine Farben, Rand in `HIT_FLASH_BORDER_COLOR` (Weiß), Kern in `HIT_FLASH_CORE_COLOR` (Grau). Das Bild dafür wird wie das normale einmal pro Typ vorgerendert und ersetzt es während des Effekts. Ein neuer Treffer startet den Effekt neu.
-- Farbregel: Nichts, was getroffen werden kann (Gegner, Destructibles), hat reines Weiß als Farbe, und Rand und Kern unterscheiden sich sichtbar von den Farben des Trefferfeedbacks. Sonst sieht man das Aufblitzen nicht.
+- Trefferfeedback: Ein getroffener Gegner wechselt für `HIT_FLASH_DURATION` seine Farben. Das Bild dafür wird wie das normale einmal pro Typ vorgerendert und ersetzt es während des Effekts. Ein neuer Treffer startet den Effekt neu. `HIT_FLASH_MODE` wählt die Art:
+  - `"swap"` (Standard): Rand und Kern tauschen ihre Farben.
+  - `"invert"`: Jede Farbe `c` wird zu `255 - c`.
+  - `"fixed"`: Rand in `HIT_FLASH_BORDER_COLOR`, Kern in `HIT_FLASH_CORE_COLOR`, für alle Gegner gleich.
+- Farbregel: Bei allem, was getroffen werden kann (Gegner, Destructibles), ist der Rand deutlich heller als der Kern. Sonst ist der Farbtausch beim Treffer kaum zu sehen.
 - Der Spieler ist ein Sechseck, seine Hitbox ist der Inkreis. Er ist das einzige Objekt, das sich dreht.
 
 ## Formen und Kollision

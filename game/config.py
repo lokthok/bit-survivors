@@ -26,7 +26,7 @@ PLAYER_SUPERSAMPLING = 4
 ENEMY_RENDER_MODE = "smooth"    # "pixel": draw smaller, enlarge without smoothing. "smooth": like the player
 ENEMY_PIXEL_SIZE = 3           # pixel mode: size of one visible pixel, the same for every enemy
 ENEMY_SUPERSAMPLING = 4        # smooth mode
-ENEMY_LINE_WIDTH = 3           # border width, lies inside the shape
+ENEMY_LINE_WIDTH = 4           # border width, lies inside the shape
 
 # Hit flash: a hit enemy changes its colors for a moment.
 # "fixed": border and core in the colors below, the same for every enemy. "invert": every color c becomes 255 - c.
