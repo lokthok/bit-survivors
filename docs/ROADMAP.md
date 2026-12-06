@@ -6,16 +6,21 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 
 ## Aktuell: Kampf
 
-- [ ] `Bullet` mit Drehrate (`projectile_turn_rate` im Eintrag der Waffe, Grad pro Sekunde): eigener Richtungsvektor `direction`, zeigt beim Abschuss zum Ziel und dreht sich pro Frame höchstens um Drehrate × `dt` zum Ziel; 0 fliegt gerade, ein hoher Wert verfolgt. Verschwindet bei Kollision oder am Ende seiner Lebensdauer (`projectile_lifetime`), nicht mehr am Zielpunkt
-- [ ] Fernkampfwaffe für das Byte als eigener Eintrag in `WEAPON_DEFINITIONS`: Variante der Rifle mit Drehrate 0 und Aufladezeit, damit der Angriff angekündigt und ausweichbar ist; die Rifle des Spielers bleibt unverändert
+- [ ] Zielanzeige beim Aufladen: Während `charge_time` zieht die Waffe eine feine Linie vom Schützen zum Ziel, damit man sieht, aus welcher Richtung gleich geschossen wird; abschaltbar im Eintrag der Waffe
 - [ ] Byte als Eintrag in `ENEMY_DEFINITIONS`: Abstandhalter-KI (neue Klasse in `ai.py`), Fernkampfwaffe
 - [ ] Effekte beim Tod: `on_death` im Eintrag des Gegners, eine Liste von Effekten, ausgeführt in `Enemy.die()`; erster Effekt: Gegner erzeugen (Byte → zufällig 1–3 Bits an seiner Position, leicht versetzt). Später weitere Effekte wie Minen, Explosion, Projektile in alle Richtungen
 - [ ] Treffereffekt: Gegner werden bei einem Treffer kurz weiß überzeichnet, 80 % Deckkraft
 - [ ] Todesanimation: Gegner zerbröseln in kleine Brocken ihrer Farbe, die kurz auseinanderfliegen, nach oben wegtreiben, durchsichtig werden und verschwinden; eigenes Objekt `Animation` ohne Hitbox, Werte pro Gegnertyp in `data/`
-- [ ] Kugel der Rifle mit Füllung und Rand statt einfarbig (`projectile_border_color` im Eintrag der Waffe)
+- [ ] Projektile, deren Lebensdauer abläuft, zerfallen sichtbar (Animation über dasselbe Objekt `Animation`), damit das Verschwinden nicht wie ein Treffer oder Bug aussieht
+- [ ] Einschlag: Beim Treffer fliegen an der Trefferstelle kurz Splitter entgegen der Flugrichtung der Kugel (`-direction`) weg; ebenfalls über `Animation`, Werte im Eintrag der Waffe
+- [ ] Mündungseffekt: kleiner Grafikeffekt am Schützen beim Abschuss, über `Animation`
+- [ ] Schweif: Kugeln ziehen beim Fliegen einen kurzen, ausblendenden Schweif hinter sich her
+- [ ] Rand für alle Formen: zwei gefüllte Formen übereinander, außen die Randfarbe, innen die Füllung, nach innen um die Randbreite verkleinert (nicht skaliert, sonst wird der Rand beim Rechteck ungleich); zuerst für Projektile (`projectile_border_color`, `projectile_border_width` im Eintrag der Waffe)
+- [ ] `lifetime` und `age` von `Bullet` und `Wave` nach `Projectile` verschieben, beide nutzen dieselbe Alterung
 
 ## Später (grob, Reihenfolge offen)
 
+- Testraum (Shooting Range): eigene Map mit Gegnern auf festen Bahnen, z. B. hoch und runter, um Projektilverhalten wie die Drehrate sichtbar zu prüfen
 - Map-Abschluss über Fortschrittsleiste, HUD, minimaler Run aus mehreren Maps
 - Event-System
 - Werte und Modifikatoren

@@ -19,6 +19,6 @@ ENEMY_DEFINITIONS = {
         "target_tags": {"player"},
         "immunities": set(),
         "ai_type": "chaser",
-        "weapons": ["wave"],
+        "weapons": ["rifle_enemy"],
     },
 }

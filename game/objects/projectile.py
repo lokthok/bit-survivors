@@ -54,7 +54,18 @@ class Bullet(Projectile):
             self.kill()
             return
         step = self.speed * dt
-        self.position += direction.normalize() * step
+        self.position += self.direction * step
+        if self.target.alive():
+            to_target = self.target.position - self.position
+            angle = self.direction.angle_to(to_target)
+            if angle >= 180:
+                angle -= 360
+            if angle <= -180:
+                angle += 360
+            max_turn = self.turn_rate * dt
+            angle = min(angle, max_turn)
+            angle = max(angle, -max_turn)
+            self.direction.rotate_ip(angle)
 
 
     def draw(self, screen, offset):
