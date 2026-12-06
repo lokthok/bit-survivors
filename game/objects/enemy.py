@@ -6,7 +6,7 @@ from game.objects.game_object import GameObject
 from game.objects.weapon import Weapon
 from game.systems.ai import AI_TYPES
 from game.systems.effects import EFFECTS
-from game.systems.shapes import SHAPES, Circle
+from game.systems.shapes import SHAPES, Circle, shrink
 
 
 class Enemy(GameObject):
@@ -18,7 +18,7 @@ class Enemy(GameObject):
     # - get_push(other)          method    shortest vector that moves other out of self
     _layer = 1
     images = {}          # one prerendered image per enemy type, key: name
-    flash_images = {}    # one prerendered hit flash silhouette per enemy type and color, key: (name, color)
+    flash_images = {}    # one prerendered hit flash image per enemy type, key: name
 
     def __init__(self, x, y, name, target):
         definition = ENEMY_DEFINITIONS[name]
@@ -38,7 +38,7 @@ class Enemy(GameObject):
         self.tags = set(definition["tags"])
         self.target_tags = set(definition["target_tags"])
         self.immunities = set(definition["immunities"])
-        self.line_width = c.LINE_WIDTH
+        self.line_width = c.ENEMY_LINE_WIDTH
         self.ai = AI_TYPES[definition["ai_type"]](self)
         self.weapons = [Weapon(weapon_name, self) for weapon_name in definition["weapons"]]
         self.on_death = list(definition["on_death"])
@@ -48,7 +48,7 @@ class Enemy(GameObject):
     def update(self, dt):
         if self.hit_time is not None:
             self.hit_time += dt
-            if self.hit_time >= sum(duration for _, duration in c.HIT_FLASH):
+            if self.hit_time >= c.HIT_FLASH_DURATION:
                 self.hit_time = None
         self.ai.update(dt)
         for weapon in self.weapons:
@@ -56,48 +56,36 @@ class Enemy(GameObject):
 
 
     def draw(self, screen, offset):
-        image = self.get_image()
-        rect = image.get_rect(center=self.screen_position(offset))
-        screen.blit(image, rect)
-        flash_color = self.get_flash_color()
-        if flash_color is not None:
-            screen.blit(self.get_flash_image(flash_color), rect)
+        # While the hit flash runs, the flash image replaces the normal one.
+        image = self.get_image() if self.hit_time is None else self.get_flash_image()
+        screen.blit(image, image.get_rect(center=self.screen_position(offset)))
 
 
-    def get_flash_color(self):
-        # Color of the current hit flash phase, None if no flash runs.
-        if self.hit_time is None:
-            return None
-        elapsed = self.hit_time
-        for color, duration in c.HIT_FLASH:
-            if elapsed < duration:
-                return color
-            elapsed -= duration
-        return None
-
-
-    def get_flash_image(self, color):
-        # The enemy's image in one color, same soft edges, with HIT_FLASH_ALPHA opacity.
-        key = (self.name, color)
-        if key not in Enemy.flash_images:
-            image = self.get_image().copy()
-            image.fill((0, 0, 0, 255), special_flags=pygame.BLEND_RGBA_MULT)          # color to black, keep alpha
-            image.fill((*color, 0), special_flags=pygame.BLEND_RGBA_ADD)              # black to color
-            image.fill((255, 255, 255, c.HIT_FLASH_ALPHA), special_flags=pygame.BLEND_RGBA_MULT)    # scale alpha
-            Enemy.flash_images[key] = image
-        return Enemy.flash_images[key]
+    def get_flash_image(self):
+        # The enemy's shape in its hit flash colors (HIT_FLASH_MODE), rendered once per enemy type.
+        if self.name not in Enemy.flash_images:
+            if c.HIT_FLASH_MODE == "invert":
+                core = tuple(255 - channel for channel in self.color)
+                border = tuple(255 - channel for channel in self.border_color)
+            else:
+                core = c.HIT_FLASH_CORE_COLOR
+                border = c.HIT_FLASH_BORDER_COLOR
+            Enemy.flash_images[self.name] = self.render_image(core, border)
+        return Enemy.flash_images[self.name]
 
 
     def get_image(self):
         # Rendered once per enemy type, then reused by every enemy of that type.
         if self.name not in Enemy.images:
-            Enemy.images[self.name] = self.render_image()
+            Enemy.images[self.name] = self.render_image(self.color, self.border_color)
         return Enemy.images[self.name]
 
 
-    def render_image(self):
+    def render_image(self, fill_color, border_color):
         # pixel: draw smaller, enlarge without smoothing, every drawn pixel becomes a visible block.
         # smooth: draw larger, shrink with smoothing, like the player.
+        # Border as two filled shapes, like the player: the full shape in border_color, on top the shape
+        # shrunk by the border width in fill_color.
         pixel = c.ENEMY_RENDER_MODE == "pixel"
         factor = 1 / c.ENEMY_PIXEL_SIZE if pixel else c.ENEMY_SUPERSAMPLING
         shape_name = self.definition["shape"]
@@ -110,11 +98,12 @@ class Enemy(GameObject):
             size = math.ceil(size / factor) * factor    # whole multiple, so shrinking does not distort
         center = pygame.Vector2(size / 2, size / 2)
         layer = pygame.Surface((size, size), pygame.SRCALPHA)
-        for color, width in ((self.color, 0), (self.border_color, line_width)):
-            if isinstance(shape, Circle):
-                pygame.draw.circle(layer, color, center, shape.radius, width)
+        layers = [(shape, border_color), (shrink(shape, line_width), fill_color)]
+        for layer_shape, color in layers:
+            if isinstance(layer_shape, Circle):
+                pygame.draw.circle(layer, color, center, layer_shape.radius)
             else:
-                pygame.draw.polygon(layer, color, shape.get_points(center), width)
+                pygame.draw.polygon(layer, color, layer_shape.get_points(center))
 
         if pixel:
             return pygame.transform.scale(layer, (size * c.ENEMY_PIXEL_SIZE, size * c.ENEMY_PIXEL_SIZE))

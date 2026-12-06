@@ -26,10 +26,14 @@ PLAYER_SUPERSAMPLING = 4
 ENEMY_RENDER_MODE = "smooth"    # "pixel": draw smaller, enlarge without smoothing. "smooth": like the player
 ENEMY_PIXEL_SIZE = 3           # pixel mode: size of one visible pixel, the same for every enemy
 ENEMY_SUPERSAMPLING = 4        # smooth mode
+ENEMY_LINE_WIDTH = 3           # border width, lies inside the shape
 
-# Hit flash: enemies are briefly covered in these colors when hit. Phases in order: (color, seconds).
-HIT_FLASH = [((255, 0, 0), 0.03), ((255, 255, 255), 0.06)]
-HIT_FLASH_ALPHA = 204          # 0-255, 204 is 80 % opacity
+# Hit flash: a hit enemy changes its colors for a moment.
+# "fixed": border and core in the colors below, the same for every enemy. "invert": every color c becomes 255 - c.
+HIT_FLASH_MODE = "invert"
+HIT_FLASH_DURATION = 0.09
+HIT_FLASH_BORDER_COLOR = (255, 255, 255)
+HIT_FLASH_CORE_COLOR = (140, 140, 140)
 
 
 # Grid and camera

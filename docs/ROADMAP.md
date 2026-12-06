@@ -6,7 +6,6 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 
 ## Aktuell: Kampf
 
-- [ ] Treffereffekt: Gegner werden bei einem Treffer kurz weiß überzeichnet, 80 % Deckkraft
 - [ ] Todesanimation: Gegner zerbröseln in kleine Brocken ihrer Farbe, die kurz auseinanderfliegen, nach oben wegtreiben, durchsichtig werden und verschwinden; eigenes Objekt `Animation` ohne Hitbox, Werte pro Gegnertyp in `data/`
 - [ ] Projektile, deren Lebensdauer abläuft, zerfallen sichtbar (Animation über dasselbe Objekt `Animation`), damit das Verschwinden nicht wie ein Treffer oder Bug aussieht
 - [ ] Einschlag: Beim Treffer fliegen an der Trefferstelle kurz Splitter entgegen der Flugrichtung der Kugel (`-direction`) weg; ebenfalls über `Animation`, Werte im Eintrag der Waffe

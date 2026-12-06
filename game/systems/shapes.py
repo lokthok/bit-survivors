@@ -1,3 +1,4 @@
+import math
 import pygame
 
 
@@ -65,6 +66,7 @@ class RegularPolygon(ConvexPolygon):
     # start_angle: angle of the first corner, measured from straight up. 0 means a corner points up.
     def __init__(self, radius, corner_count, start_angle=0):
         self.radius = radius
+        self.corner_count = corner_count
         angle = 360 / corner_count
         super().__init__([pygame.Vector2(0, -radius).rotate(start_angle + angle * i) for i in range(corner_count)])
 
@@ -85,6 +87,17 @@ class Hexagon(RegularPolygon):
     # Corners point left and right, top and bottom are flat.
     def __init__(self, radius):
         super().__init__(radius, 6, 30)
+
+
+def shrink(shape, amount):
+    # Same shape, every edge moved inwards by amount. Used to draw borders as two filled shapes.
+    # Regular polygons: the corner radius shrinks by more than amount, because the edges lie
+    # closer to the center than the corners (the distance to the edges is radius * cos(180° / corners)).
+    if isinstance(shape, Circle):
+        return Circle(shape.radius - amount)
+    if isinstance(shape, Rectangle):
+        return Rectangle(shape.width - 2 * amount, shape.height - 2 * amount)
+    return type(shape)(shape.radius - amount / math.cos(math.pi / shape.corner_count))
 
 
 SHAPES = {
