@@ -7,12 +7,14 @@ WEAPON_DEFINITIONS = {
         "tags": {"ranged"},
         "reach": {"grounded", "flying"},
         "line_of_sight": True,
-        "charge_time": 0,
+        "charge_time": 0.5,
         "stand_while_charging": False,
         "cooldown": 1.5,
         "damage": 1,
         "range": 500,
         "projectile_count": 5,
+        "aim_line": False,
+        "aim_line_color": (0, 255, 0),
 
         # Projectile
         "projectile_shape": "circle",
@@ -23,7 +25,7 @@ WEAPON_DEFINITIONS = {
             "pentagon": {"radius": 6},
             "hexagon": {"radius": 6},
         },
-        "projectile_speed": 200,
+        "projectile_speed": 1000,
         "projectile_turn_rate": 0,
         "projectile_lifetime": 3,
         "projectile_color": "papayawhip",
@@ -39,6 +41,8 @@ WEAPON_DEFINITIONS = {
         "damage": 1,
         "range": 500,
         "projectile_count": 1,
+        "aim_line": True,
+        "aim_line_color": (0, 255, 0),
 
         # Projectile
         "projectile_shape": "circle",
@@ -50,7 +54,7 @@ WEAPON_DEFINITIONS = {
             "hexagon": {"radius": 6},
         },
         "projectile_speed": 400,
-        "projectile_turn_rate": 30,
+        "projectile_turn_rate": 0,
         "projectile_lifetime": 3,
         "projectile_color": "papayawhip",
     },
@@ -65,6 +69,8 @@ WEAPON_DEFINITIONS = {
         "damage": 1,
         "range": 75,
         "projectile_count": 1,
+        "aim_line": False,
+        "aim_line_color": (0, 255, 0),
 
         # Projectile
         "projectile_shape": "circle",

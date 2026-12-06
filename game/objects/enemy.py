@@ -43,6 +43,8 @@ class Enemy(GameObject):
 
 
     def draw(self, screen, offset):
+        for weapon in self.weapons:
+            weapon.draw(screen, offset)
         self.draw_shape(screen, offset, self.color)
         self.draw_shape(screen, offset, self.border_color, self.line_width)
 

@@ -26,6 +26,8 @@ class Weapon:
         self.cooldown = definition["cooldown"]
         self.projectile_count = definition["projectile_count"]
         self.debug_color = c.DEBUG_COLOR
+        self.aim_line = definition["aim_line"]
+        self.aim_line_color = definition["aim_line_color"]
 
         self.state = "ready"
         self.timer = 0
@@ -81,6 +83,11 @@ class Weapon:
                 self.projectile_class(self, target)
         self.chosen_targets = []
 
+
+    def draw(self, screen, offset):
+        if self.aim_line and self.state == "charging":
+            for target in self.chosen_targets:
+                pygame.draw.line(screen, self.aim_line_color, self.owner.position + offset, target.position + offset, 1)
 
     def draw_debug(self, screen, offset):
         pygame.draw.circle(screen, self.debug_color, self.owner.position + offset, self.range, 1)
