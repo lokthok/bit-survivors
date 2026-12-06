@@ -12,6 +12,7 @@ game/
     weapons.py          WEAPON_DEFINITIONS
     players.py          PLAYER_DEFINITION
     maps.py             MAP_DEFINITIONS
+    animations.py       ANIMATION_DEFINITIONS: Voreinstellungen für Animationen (z. B. crumble_small)
   objects/              alles, wovon es Instanzen im Spiel gibt
     game_object.py      GameObject: Basisklasse mit Anmeldung in den Groups, Position, Form, Kollision
     player.py           Player
@@ -101,7 +102,7 @@ Komposition und Konfiguration statt tiefer Vererbung.
 - Was die Waffe erzeugt, nennt `"projectile_type"`. Code pro Art gibt es nur bei den Projektilen (`Bullet` fliegt in seiner Richtung und dreht sich pro Frame höchstens um `projectile_turn_rate` × `dt` Grad zum Ziel, solange es lenkt (`homing`; endet nach `projectile_homing_time` Sekunden, `None` lenkt bis zum Ende), `Wave` wächst um den Träger). Beide verschwinden nach `projectile_lifetime`. Ihre Werte stehen als `projectile_*` im Eintrag der Waffe.
 - Mögliche Ziele sind alle Objekte in `GameObject.all_objects`, gefiltert mit `can_hit()`.
 - Effekte bei Ereignissen stehen als Liste im Eintrag, z. B. `on_death` beim Gegner. Jeder Effekt ist ein Dictionary mit dem Namen in `"effect"` und seinen Werten. `EFFECTS` in `systems/effects.py` ordnet den Namen einer Funktion `(owner, values)` zu; `Enemy.die()` führt alle Effekte aus, bevor der Gegner verschwindet. Neue Effekte sind neue Funktionen, `Enemy` ändert sich dafür nicht.
-- Vorhandene Effekte: `spawn` (Gegner erzeugen), `crumble` (Zerbröseln: eine `Animation` aus Brocken in Kern- und Randfarbe, die auseinanderfliegen, abbremsen, nach oben treiben und ausblenden). `Animation` ist allgemein gebaut; Einschlag, Zerfall von Projektilen und Mündungsblitz sollen später dieselbe Klasse mit anderen Werten nutzen.
+- Vorhandene Effekte: `spawn` (Gegner erzeugen), `crumble` (Zerbröseln: eine `Animation` aus Brocken in Kern- und Randfarbe, die in Grüppchen auseinanderfliegen, abbremsen, optional nach oben treiben und ausblenden). Der Effekt nennt nur eine Voreinstellung aus `ANIMATION_DEFINITIONS` (`"animation": "crumble_small"`); dort stehen alle Werte, damit derselbe Stil für viele Gegner gilt. `Animation` ist allgemein gebaut; Einschlag, Zerfall von Projektilen und Mündungsblitz sollen später dieselbe Klasse mit anderen Werten nutzen.
 
 Beispiel für den Aufbau eines Eintrags (Werte sind Platzhalter):
 
@@ -117,7 +118,7 @@ ENEMY_DEFINITIONS = {
         "target_tags": {"player"},
         "ai_type": "chaser",
         "weapons": ["wave"],
-        "on_death": [{"effect": "spawn", "enemy": "bit", "count": (1, 3), "spread": ...}],
+        "on_death": [{"effect": "crumble", "animation": "crumble_small"}],
     },
 }
 ```

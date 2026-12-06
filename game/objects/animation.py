@@ -15,8 +15,7 @@ class Animation(pygame.sprite.Sprite):
     # Visual effect without hitbox. Not a GameObject: never a target, not part of the hit check.
     # A burst of square particles from one position: they fly apart in small clusters, each cluster in its
     # own random direction, slow down (drag), drift upwards (rise) and fade out until lifetime is over.
-    # values: count, size (min, max), speed (min, max), cluster_size (min, max), cluster_spread (degrees),
-    # drag, rise, lifetime. colors: picked at random per particle.
+    # values: a preset from ANIMATION_DEFINITIONS (data/animations.py). colors: picked at random per particle.
     containers: tuple[pygame.sprite.Group, ...]
     _layer = 2    # above enemies and player
     CLUSTER_SPEED_VARIATION = 0.15    # particles of a cluster differ by up to 15 % from the cluster's speed
