@@ -17,7 +17,8 @@ class Enemy(GameObject):
     # - collides_with(other)     method    True if the shapes touch
     # - get_push(other)          method    shortest vector that moves other out of self
     _layer = 1
-    images = {}    # one prerendered image per enemy type, key: name
+    images = {}          # one prerendered image per enemy type, key: name
+    flash_images = {}    # one prerendered hit flash silhouette per enemy type and color, key: (name, color)
 
     def __init__(self, x, y, name, target):
         definition = ENEMY_DEFINITIONS[name]
@@ -41,9 +42,14 @@ class Enemy(GameObject):
         self.ai = AI_TYPES[definition["ai_type"]](self)
         self.weapons = [Weapon(weapon_name, self) for weapon_name in definition["weapons"]]
         self.on_death = list(definition["on_death"])
+        self.hit_time = None    # seconds since the last hit while the hit flash runs, otherwise None
 
 
     def update(self, dt):
+        if self.hit_time is not None:
+            self.hit_time += dt
+            if self.hit_time >= sum(duration for _, duration in c.HIT_FLASH):
+                self.hit_time = None
         self.ai.update(dt)
         for weapon in self.weapons:
             weapon.update(dt)
@@ -51,7 +57,35 @@ class Enemy(GameObject):
 
     def draw(self, screen, offset):
         image = self.get_image()
-        screen.blit(image, image.get_rect(center=self.screen_position(offset)))
+        rect = image.get_rect(center=self.screen_position(offset))
+        screen.blit(image, rect)
+        flash_color = self.get_flash_color()
+        if flash_color is not None:
+            screen.blit(self.get_flash_image(flash_color), rect)
+
+
+    def get_flash_color(self):
+        # Color of the current hit flash phase, None if no flash runs.
+        if self.hit_time is None:
+            return None
+        elapsed = self.hit_time
+        for color, duration in c.HIT_FLASH:
+            if elapsed < duration:
+                return color
+            elapsed -= duration
+        return None
+
+
+    def get_flash_image(self, color):
+        # The enemy's image in one color, same soft edges, with HIT_FLASH_ALPHA opacity.
+        key = (self.name, color)
+        if key not in Enemy.flash_images:
+            image = self.get_image().copy()
+            image.fill((0, 0, 0, 255), special_flags=pygame.BLEND_RGBA_MULT)          # color to black, keep alpha
+            image.fill((*color, 0), special_flags=pygame.BLEND_RGBA_ADD)              # black to color
+            image.fill((255, 255, 255, c.HIT_FLASH_ALPHA), special_flags=pygame.BLEND_RGBA_MULT)    # scale alpha
+            Enemy.flash_images[key] = image
+        return Enemy.flash_images[key]
 
 
     def get_image(self):
@@ -88,6 +122,7 @@ class Enemy(GameObject):
 
 
     def take_damage(self, amount, source):
+        self.hit_time = 0    # (re)start the hit flash
         self.health -= amount
         if self.health <= 0:
             self.die()
