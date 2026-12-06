@@ -67,6 +67,8 @@ class Enemy(GameObject):
             if c.HIT_FLASH_MODE == "invert":
                 core = tuple(255 - channel for channel in self.color)
                 border = tuple(255 - channel for channel in self.border_color)
+            elif c.HIT_FLASH_MODE == "swap":
+                core, border = self.border_color, self.color
             else:
                 core = c.HIT_FLASH_CORE_COLOR
                 border = c.HIT_FLASH_BORDER_COLOR

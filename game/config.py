@@ -30,7 +30,8 @@ ENEMY_LINE_WIDTH = 3           # border width, lies inside the shape
 
 # Hit flash: a hit enemy changes its colors for a moment.
 # "fixed": border and core in the colors below, the same for every enemy. "invert": every color c becomes 255 - c.
-HIT_FLASH_MODE = "invert"
+# "swap": border and core swap their colors.
+HIT_FLASH_MODE = "swap"
 HIT_FLASH_DURATION = 0.09
 HIT_FLASH_BORDER_COLOR = (255, 255, 255)
 HIT_FLASH_CORE_COLOR = (140, 140, 140)
