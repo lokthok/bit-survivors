@@ -5,6 +5,7 @@ from game.data.enemies import ENEMY_DEFINITIONS
 from game.objects.game_object import GameObject
 from game.objects.weapon import Weapon
 from game.systems.ai import AI_TYPES
+from game.systems.effects import EFFECTS
 from game.systems.shapes import SHAPES, Circle
 
 
@@ -39,6 +40,7 @@ class Enemy(GameObject):
         self.line_width = c.LINE_WIDTH
         self.ai = AI_TYPES[definition["ai_type"]](self)
         self.weapons = [Weapon(weapon_name, self) for weapon_name in definition["weapons"]]
+        self.on_death = list(definition["on_death"])
 
 
     def update(self, dt):
@@ -92,4 +94,7 @@ class Enemy(GameObject):
 
 
     def die(self):
+        # Runs the effects from on_death, then leaves the game.
+        for effect in self.on_death:
+            EFFECTS[effect["effect"]](self, effect)
         self.kill()

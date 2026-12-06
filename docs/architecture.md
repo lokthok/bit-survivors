@@ -27,6 +27,7 @@ game/
     collision.py        Körper schieben: separate() (Gegner untereinander), block_player() (Spieler gegen Gegner)
     combat.py           can_hit(): Trefferregel, check_hits(): zentrale Trefferprüfung
     ai.py               KI-Klassen (Bewegung, liest Waffenzustand), AI_TYPES ordnet ai_type der Klasse zu
+    effects.py          Effekte bei Ereignissen (z. B. on_death), EFFECTS ordnet den Namen der Funktion zu
 assets/                 Schriften, Grafiken, Sounds
 ```
 
@@ -44,7 +45,7 @@ Pro Frame:
 4. `block_player(player, enemies)`: Gegner können den Spieler nicht verschieben; läuft er in sie hinein, schiebt er sie mit halber Geschwindigkeit
 5. `check_hits(projectiles, GameObject.all_objects)`: zentrale Trefferprüfung
 6. Kamera folgt dem Spieler, Offset berechnen
-7. Zeichnen
+7. Zeichnen: Raster, dann die Anzeigen aller Waffen (Zielanzeige), dann `drawable` nach Ebenen: Map und Projektile auf 0, Gegner und Spieler auf 1
 8. Bild anzeigen, `dt` aus `clock.tick()`
 
 `dt` ist die vergangene Zeit in Sekunden. Alle Bewegungen und Timer rechnen mit `dt`.
@@ -63,7 +64,9 @@ Jede Klasse hat ein Klassenattribut `containers`. Neue Exemplare tragen sich dar
 
 - Spiellogik rechnet in Weltkoordinaten, nur `draw()` rechnet mit dem Kamera-Offset in Bildschirmkoordinaten.
 - Gezeichnet wird bei gerundeter Position plus ganzzahligem Offset, damit nichts gegeneinander zittert.
-- Der Spieler wird geglättet gezeichnet (Supersampling), alles andere pixelgenau.
+- Der Spieler wird jeden Frame geglättet neu gezeichnet (Supersampling), weil er sich dreht.
+- Gegner werden einmal pro Typ vorgerendert und danach nur noch geblittet (`Enemy.images`). `ENEMY_RENDER_MODE` in `config.py` wählt `"smooth"` (wie der Spieler) oder `"pixel"` (kleiner zeichnen, ohne Glättung vergrößern, Pixelgröße `ENEMY_PIXEL_SIZE` für alle Gegner gleich).
+- Projektile und Raster werden pixelgenau gezeichnet.
 - Der Spieler ist ein Sechseck, seine Hitbox ist der Inkreis. Er ist das einzige Objekt, das sich dreht.
 
 ## Formen und Kollision
@@ -88,8 +91,9 @@ Komposition und Konfiguration statt tiefer Vererbung.
 - Alles andere sind Werte.
 - Waffen folgen demselben Muster (`WEAPON_DEFINITIONS` in `game/data/weapons.py`). Ein Angriff ist dadurch nicht an einen Träger gebunden: Spieler und Gegner tragen dieselben Waffen.
 - Es gibt eine Klasse `Weapon`. Sie übernimmt Takt (Aufladen → Auslösen → Abklingzeit), Reichweite und Zielwahl und löst selbst aus, sobald ein gültiges Ziel in Reichweite ist. Die KI eines Gegners entscheidet die Bewegung und darf den Zustand seiner Waffen lesen und später steuern (z. B. stehen bleiben, solange eine Waffe mit `stand_while_charging` auflädt).
-- Was die Waffe erzeugt, nennt `"projectile_type"`. Code pro Art gibt es nur bei den Projektilen (`Bullet` fliegt zum Ziel, `Wave` wächst um den Träger). Ihre Werte stehen als `projectile_*` im Eintrag der Waffe.
+- Was die Waffe erzeugt, nennt `"projectile_type"`. Code pro Art gibt es nur bei den Projektilen (`Bullet` fliegt in seiner Richtung und dreht sich pro Frame höchstens um `projectile_turn_rate` × `dt` Grad zum Ziel, `Wave` wächst um den Träger). Beide verschwinden nach `projectile_lifetime`. Ihre Werte stehen als `projectile_*` im Eintrag der Waffe.
 - Mögliche Ziele sind alle Objekte in `GameObject.all_objects`, gefiltert mit `can_hit()`.
+- Effekte bei Ereignissen stehen als Liste im Eintrag, z. B. `on_death` beim Gegner. Jeder Effekt ist ein Dictionary mit dem Namen in `"effect"` und seinen Werten. `EFFECTS` in `systems/effects.py` ordnet den Namen einer Funktion `(owner, values)` zu; `Enemy.die()` führt alle Effekte aus, bevor der Gegner verschwindet. Neue Effekte sind neue Funktionen, `Enemy` ändert sich dafür nicht.
 
 Beispiel für den Aufbau eines Eintrags (Werte sind Platzhalter):
 
@@ -105,6 +109,7 @@ ENEMY_DEFINITIONS = {
         "target_tags": {"player"},
         "ai_type": "chaser",
         "weapons": ["wave"],
+        "on_death": [{"effect": "spawn", "enemy": "bit", "count": (1, 3), "spread": ...}],
     },
 }
 ```
@@ -144,6 +149,6 @@ Zustände ändern Tags zur Laufzeit. Beispiel Verwirrung: Der Gegner bekommt `"e
 
 Erkennen, Regel und Wirkung sind getrennt:
 
-1. **Erkennen (zentral):** `check_hits()` prüft jeden Frame alle Projektile gegen alle Objekte: Tag-Regel (`can_hit`), dann Kollision (Form gegen Form).
+1. **Erkennen (zentral):** `check_hits()` prüft jeden Frame alle Projektile gegen alle Objekte: Tag-Regel (`can_hit`), dann Kollision (Form gegen Form). Ziele, die im selben Frame schon gestorben sind, werden übersprungen, damit Effekte beim Tod nicht doppelt laufen.
 2. **Reaktion (Angriffs-Objekt):** `on_hit(target)`: Das Angriffs-Objekt bekommt den Treffer gemeldet und entscheidet selbst, was folgt: verschwinden, weiterfliegen, sich das Ziel merken. Angriffe mit Lebensdauer (z. B. Welle) treffen jedes Ziel höchstens einmal und halten dafür eine Menge der getroffenen Ziele.
 3. **Wirkung (Ziel):** Das Ziel wendet den Schaden in `take_damage(amount, source)` an. Unverwundbarkeit, Schild und später Resistenzen liegen beim Ziel.

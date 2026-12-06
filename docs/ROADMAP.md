@@ -6,7 +6,6 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 
 ## Aktuell: Kampf
 
-- [ ] Effekte beim Tod: `on_death` im Eintrag des Gegners, eine Liste von Effekten, ausgeführt in `Enemy.die()`; erster Effekt: Gegner erzeugen (Byte → zufällig 1–3 Bits an seiner Position, leicht versetzt). Später weitere Effekte wie Minen, Explosion, Projektile in alle Richtungen
 - [ ] Treffereffekt: Gegner werden bei einem Treffer kurz weiß überzeichnet, 80 % Deckkraft
 - [ ] Todesanimation: Gegner zerbröseln in kleine Brocken ihrer Farbe, die kurz auseinanderfliegen, nach oben wegtreiben, durchsichtig werden und verschwinden; eigenes Objekt `Animation` ohne Hitbox, Werte pro Gegnertyp in `data/`
 - [ ] Projektile, deren Lebensdauer abläuft, zerfallen sichtbar (Animation über dasselbe Objekt `Animation`), damit das Verschwinden nicht wie ein Treffer oder Bug aussieht
@@ -19,6 +18,7 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 
 ## Später (grob, Reihenfolge offen)
 
+- Weitere Effekte für `on_death` und andere Ereignisse: Mine, Explosion, Projektile in alle Richtungen
 - Beschädigter Look für Gegner: Risse, abgebrochene Ecken, bröckelige Kanten, Teil des vorgerenderten Bildes
 - Farbkonzept: Gegner und Level gedämpft, kräftige Farben für Spieler und Projektile; Gegnerprojektile in einer festen Farbe; Form und Farbe von Bit und Byte festlegen
 - Testraum (Shooting Range): eigene Map mit Gegnern auf festen Bahnen, z. B. hoch und runter, um Projektilverhalten wie die Drehrate sichtbar zu prüfen

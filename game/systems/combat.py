@@ -30,6 +30,8 @@ def check_hits(projectiles, objects):
         for target in list(objects):
             if not projectile.alive():
                 break
+            if not target.alive():    # killed earlier in this frame
+                continue
             if target in projectile.hit_targets:
                 continue
             if can_hit(projectile, target) and projectile.collides_with(target):

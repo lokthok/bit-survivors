@@ -20,6 +20,7 @@ ENEMY_DEFINITIONS = {
         "immunities": set(),
         "ai_type": "chaser",
         "weapons": ["wave"],
+        "on_death": [],
     },
     "byte": {
         "shape": "pentagon",
@@ -40,5 +41,8 @@ ENEMY_DEFINITIONS = {
         "immunities": set(),
         "ai_type": "ranger",
         "weapons": ["rifle_enemy"],
+        "on_death": [
+            {"effect": "spawn", "enemy": "bit", "count": (1, 3), "spread": 20},
+        ],
     },
 }
