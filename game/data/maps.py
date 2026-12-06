@@ -18,7 +18,7 @@ MAP_DEFINITIONS = {
         # Spawner
         "spawn_enemies": ["bit", "byte"],
         "spawn_distance": 1200,
-        "spawn_interval": 1.0,
+        "spawn_interval": 2.0,
     },
 }
 
