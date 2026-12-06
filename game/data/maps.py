@@ -16,7 +16,7 @@ MAP_DEFINITIONS = {
         "grid_font_size": 14,
 
         # Spawner
-        "spawn_enemies": ["bit"],
+        "spawn_enemies": ["bit", "byte"],
         "spawn_distance": 1200,
         "spawn_interval": 1.0,
     },

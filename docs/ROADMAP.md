@@ -6,7 +6,6 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 
 ## Aktuell: Kampf
 
-- [ ] Zielanzeige beim Aufladen: Während `charge_time` zieht die Waffe eine feine Linie vom Schützen zum Ziel, damit man sieht, aus welcher Richtung gleich geschossen wird; abschaltbar im Eintrag der Waffe
 - [ ] Byte als Eintrag in `ENEMY_DEFINITIONS`: Abstandhalter-KI (neue Klasse in `ai.py`), Fernkampfwaffe
 - [ ] Effekte beim Tod: `on_death` im Eintrag des Gegners, eine Liste von Effekten, ausgeführt in `Enemy.die()`; erster Effekt: Gegner erzeugen (Byte → zufällig 1–3 Bits an seiner Position, leicht versetzt). Später weitere Effekte wie Minen, Explosion, Projektile in alle Richtungen
 - [ ] Treffereffekt: Gegner werden bei einem Treffer kurz weiß überzeichnet, 80 % Deckkraft
