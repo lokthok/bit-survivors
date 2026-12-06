@@ -24,6 +24,8 @@ WEAPON_DEFINITIONS = {
             "hexagon": {"radius": 6},
         },
         "projectile_speed": 500,
+        "projectile_turn_rate": 270,
+        "projectile_lifetime": 3,
         "projectile_color": "papayawhip",
     },
     "wave": {

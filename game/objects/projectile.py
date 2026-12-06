@@ -1,3 +1,4 @@
+import pygame
 from game.objects.game_object import GameObject
 from game.systems.shapes import SHAPES
 
@@ -37,17 +38,22 @@ class Bullet(Projectile):
     def __init__(self, weapon, target):
         super().__init__(weapon, target)
         self.speed = weapon.definition["projectile_speed"]
-        self.target_position = target.position.copy()
+        self.turn_rate = weapon.definition["projectile_turn_rate"]
+        self.lifetime = weapon.definition["projectile_lifetime"]
+        self.age = 0
+        direction = (target.position - self.position)
+        if direction.length() == 0:
+            self.direction = pygame.Vector2(0,-1)
+        else:
+            self.direction = direction.normalize()
 
 
     def update(self, dt):
-        if self.target.alive():
-            self.target_position = self.target.position.copy()
-        direction = self.target_position - self.position
-        step = self.speed * dt
-        if direction.length() <= step:
+        self.age += dt
+        if self.age >= self.lifetime:
             self.kill()
             return
+        step = self.speed * dt
         self.position += direction.normalize() * step
 
 
