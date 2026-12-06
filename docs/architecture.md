@@ -5,7 +5,7 @@
 ```
 main.py                 Einstiegspunkt, ruft run_game() auf
 game/
-  settings.py           allgemeine Grundwerte: Fenster, Spieler, Farben, Zeiten
+  config.py             allgemeine Grundwerte: Debug, Fenster, Grafik, Raster, Kamera, Assets
   game_loop.py          Initialisierung, Sprite-Groups, Spielschleife
   data/                 nur Definitionen (Dictionaries), keine Logik
     enemies.py          ENEMY_DEFINITIONS
@@ -30,7 +30,7 @@ game/
 assets/                 Schriften, Grafiken, Sounds
 ```
 
-Drei Ordner, ohne Unterordner: `data/` enthält nur Definitionen für Inhalte (Gegner, Waffen, später Maps). `objects/` enthält alles, wovon es Instanzen im Spiel gibt. `systems/` enthält alles andere. Neue Gegner und Waffen sind Einträge in `data/`, keine neuen Klassen. `settings.py` enthält nur allgemeine Grundwerte.
+Drei Ordner, ohne Unterordner: `data/` enthält nur Definitionen für Inhalte (Gegner, Waffen, Spieler, Maps). `objects/` enthält alles, wovon es Instanzen im Spiel gibt. `systems/` enthält alles andere. Neue Gegner und Waffen sind Einträge in `data/`, keine neuen Klassen. `config.py` enthält nur allgemeine Grundwerte.
 
 Alle Imports sind absolut und gehen vom Projektordner aus (`from game.systems.shapes import Rectangle`). Gestartet wird mit `uv run main.py` aus dem Projektordner.
 

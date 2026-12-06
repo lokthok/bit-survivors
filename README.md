@@ -91,9 +91,9 @@ Das Spiel immer vom Projektordner aus starten. Die Imports (`from game.systems.s
 ```
 main.py                 Einstiegspunkt
 game/
-  settings.py           allgemeine Grundwerte
+  config.py             allgemeine Grundwerte
   game_loop.py          Spielschleife, Sprite-Groups
-  data/                 Definitionen: Gegnertypen, später Waffen und Maps
+  data/                 Definitionen: Gegner, Waffen, Spieler, Maps
   objects/              Spieler, Gegner, Waffen, Projektile, Spielfeld
   systems/              Formen, Kollision, Treffer, KI, Kamera, Hintergrundraster, Spawner
 assets/                 Schriften, Grafiken und Sounds
