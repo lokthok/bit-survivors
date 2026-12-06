@@ -6,7 +6,7 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 
 ## Aktuell: Kampf
 
-- [ ] Byte als Eintrag in `ENEMY_DEFINITIONS`: Abstandhalter-KI (neue Klasse in `ai.py`), Fernkampfwaffe
+- [ ] Kantenglättung für Gegner wie beim Spieler (groß zeichnen, mit `smoothscale` verkleinern), aber einmal pro Gegnertyp vorgerendert statt in jedem Frame; Zielanzeige ebenfalls geglättet
 - [ ] Effekte beim Tod: `on_death` im Eintrag des Gegners, eine Liste von Effekten, ausgeführt in `Enemy.die()`; erster Effekt: Gegner erzeugen (Byte → zufällig 1–3 Bits an seiner Position, leicht versetzt). Später weitere Effekte wie Minen, Explosion, Projektile in alle Richtungen
 - [ ] Treffereffekt: Gegner werden bei einem Treffer kurz weiß überzeichnet, 80 % Deckkraft
 - [ ] Todesanimation: Gegner zerbröseln in kleine Brocken ihrer Farbe, die kurz auseinanderfliegen, nach oben wegtreiben, durchsichtig werden und verschwinden; eigenes Objekt `Animation` ohne Hitbox, Werte pro Gegnertyp in `data/`
@@ -19,6 +19,7 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 
 ## Später (grob, Reihenfolge offen)
 
+- Farbkonzept: Gegner und Level gedämpft, kräftige Farben für Spieler und Projektile; Gegnerprojektile in einer festen Farbe; Form und Farbe von Bit und Byte festlegen
 - Testraum (Shooting Range): eigene Map mit Gegnern auf festen Bahnen, z. B. hoch und runter, um Projektilverhalten wie die Drehrate sichtbar zu prüfen
 - Map-Abschluss über Fortschrittsleiste, HUD, minimaler Run aus mehreren Maps
 - Event-System

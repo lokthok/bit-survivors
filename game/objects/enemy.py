@@ -13,6 +13,8 @@ class Enemy(GameObject):
     # - screen_position(offset)  method    position rounded to whole pixels plus camera offset
     # - collides_with(other)     method    True if the shapes touch
     # - get_push(other)          method    shortest vector that moves other out of self
+    _layer = 1
+    
     def __init__(self, x, y, name, target):
         definition = ENEMY_DEFINITIONS[name]
         shape_name = definition["shape"]
