@@ -7,6 +7,7 @@ from game.data.projectiles import PROJECTILE_STYLES
 from game.objects.game_object import GameObject
 from game.objects.projectile import PROJECTILES, get_projectile_image
 from game.systems.combat import can_hit
+from game.systems.shapes import SHAPES
 from game.objects.blast import Blast
 
 
@@ -35,6 +36,8 @@ class Weapon:
         self.muzzle_animation = definition["muzzle_animation"]
         self.muzzle_offset = definition["muzzle_offset"]
         self.charge_animation = definition["charge_animation"]
+        shape_name = definition["projectile_shape"]
+        self.projectile_radius = SHAPES[shape_name](**definition["projectile_shapes"][shape_name]).bounding_radius
 
         self.state = "ready"
         self.timer = 0

@@ -16,7 +16,8 @@ ANIMATION_DEFINITIONS = {
     # curve: how much the long sides bend inwards (1 = straight triangle, higher = thinner towards the tip);
     # color: effect_color of the weapon's projectile style, blur: softness of the edges (higher = softer), intensity: share of color at the start,
     # lifetime: seconds, grow_from: start length as share of the full length, wobble: max change of the width
-    # (0.15 = 15 %), wobble_speed: speed of the wavering in radians per second.
+    # (0.15 = 15 %), wobble_speed: speed of the wavering in radians per second,
+    # reference_radius: projectile radius these sizes are meant for; length, inset and width grow with larger projectiles.
     "muzzle_blast": {
         "length": 40,
         "inset": 15,
@@ -28,6 +29,7 @@ ANIMATION_DEFINITIONS = {
         "grow_from": 0.4,
         "wobble": 0.15,
         "wobble_speed": 60,
+        "reference_radius": 5,
     },
     # Gather (pieces flying into the muzzle while the projectile forms, timed by charge_time): count, size in pixels
     # (min, max), distance: start distance from the muzzle in pixels (min, max), fade_in: share of charge_time

@@ -17,6 +17,9 @@ class Blast(pygame.sprite.Sprite):
         super().__init__(*self.containers)
         self.weapon = weapon
         self.target = target
+        # Sizes grow with the projectile: values are meant for a projectile of reference_radius.
+        factor = weapon.projectile_radius / values["reference_radius"]
+        values = dict(values, **{key: round(values[key] * factor) for key in ("length", "inset", "width")})
         self.length = values["length"]
         self.inset = values["inset"]
         self.width = values["width"]

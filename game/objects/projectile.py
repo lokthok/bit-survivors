@@ -213,7 +213,7 @@ def render_projectile(shape_class, values, style):
     # 3. gloss spot: a small white circle up left, blurred
     factor = c.PROJECTILE_SUPERSAMPLING
     shape = shape_class(**{key: value * factor for key, value in values.items()})
-    shadow_width = c.PROJECTILE_SHADOW_WIDTH * factor
+    shadow_width = round(c.PROJECTILE_SHADOW_WIDTH * factor)
     size = math.ceil(2 * (shape.bounding_radius + 2 * shadow_width))
     size = math.ceil(size / factor) * factor    # whole multiple, so shrinking does not distort
     center = pygame.Vector2(size / 2, size / 2)
@@ -222,7 +222,7 @@ def render_projectile(shape_class, values, style):
     if style["shadow"] > 0:
         shadow = pygame.Surface((size, size), pygame.SRCALPHA)
         draw_filled(shadow, shrink(shape, -shadow_width), center, (0, 0, 0, round(255 * style["shadow"])))
-        image.blit(soften(shadow, shadow_width), (0, 0))
+        image.blit(soften(shadow, max(2, shadow_width // 2)), (0, 0))
 
     if isinstance(shape, Circle):
         inradius = shape.radius
@@ -233,7 +233,8 @@ def render_projectile(shape_class, values, style):
     steps = max(1, math.floor(inradius))
     for step in range(steps):
         t = step / steps    # 0 at the edge, almost 1 in the center
-        color = [round(edge + (middle - edge) * t) for edge, middle in zip(style["edge_color"], style["center_color"])]
+        share = min(t / (1 - style["core"]), 1)    # inside core (share of the radius) only center_color
+        color = [round(edge + (middle - edge) * share) for edge, middle in zip(style["edge_color"], style["center_color"])]
         draw_filled(image, shrink(shape, step), center, color)
 
     if style["highlight"] > 0:
