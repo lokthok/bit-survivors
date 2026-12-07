@@ -9,10 +9,8 @@ Grundsatz Effektbudget: Effekte haben eine Rangfolge. Oben steht, was spielrelev
 ## Aktuell: Kampf
 
 - [ ] Mündungseffekt, Rest
-  - [ ] Dezenter Ring an der Mündung, der sich beim Abfeuern kreisförmig ausdehnt und ausblendet
   - [ ] Druckwelle auf die Kugel statt auf das Ziel ausrichten (die lenkende Kugel weicht von der Linie Träger–Ziel ab)
-  - [ ] Art des Effekts in der Voreinstellung (`type`), ein Dictionary ordnet sie der Klasse zu, wie bei `PROJECTILES`; `ANIMATION_DEFINITIONS` enthält jetzt Partikel-, Blast- und Gather-Voreinstellungen
-- [ ] Schweif: Kugeln ziehen beim Fliegen einen kurzen, ausblendenden Schweif hinter sich her
+  - [ ] Art des Effekts in der Voreinstellung (`type`), ein Dictionary ordnet sie der Klasse zu, wie bei `PROJECTILES`; `ANIMATION_DEFINITIONS` enthält jetzt Partikel-, Blast-, Gather- und Trail-Voreinstellungen
 - [ ] Projektile wie Gegner geglättet und einmal pro Typ vorgerendert; gerichtete Projektile (z. B. Raketen) zeigen in Flugrichtung, das gedrehte Bild kommt aus einem Zwischenspeicher in festen Winkelschritten statt jeden Frame neu
 - [ ] Rand für alle Formen: zwei gefüllte Formen übereinander, außen die Randfarbe, innen die Füllung, nach innen um die Randbreite verkleinert (nicht skaliert, sonst wird der Rand beim Rechteck ungleich); zuerst für Projektile (`projectile_border_color`, `projectile_border_width` im Eintrag der Waffe)
 - [ ] `lifetime` und `age` von `Bullet` und `Wave` nach `Projectile` verschieben, beide nutzen dieselbe Alterung

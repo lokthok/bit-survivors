@@ -8,6 +8,7 @@ from game.objects.enemy import Enemy
 from game.objects.projectile import Projectile
 from game.objects.animation import Animation
 from game.objects.blast import Blast
+from game.objects.haze import Haze
 from game.systems.camera import Camera
 from game.systems.grid import Grid
 from game.systems.spawner import Spawner
@@ -86,6 +87,7 @@ def run_game():
     Projectile.containers = (projectiles, updatable, drawable)
     Animation.containers = (updatable, drawable)
     Blast.containers = (updatable, drawable)
+    Haze.containers = (updatable, drawable)
     Spawner.containers = (updatable,)
 
     map_definition = MAP_DEFINITIONS["default"]

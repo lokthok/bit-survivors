@@ -41,6 +41,21 @@ ANIMATION_DEFINITIONS = {
         "color": (200, 225, 255),
         "opacity": 0.5,
     },
+    # Trail (soft puffs a bullet leaves behind in its own color, added onto the screen): size of the square before
+    # blurring and blur (higher = softer) in pixels, intensity: share of color at the start, lifetime: seconds,
+    # grow: change of size until it is gone (1 = double, -0.5 = half, so the trail gets thinner towards its end),
+    # interval: seconds between two puffs,
+    # behind: distance behind the bullet's center in pixels, scatter: max sideways offset in pixels.
+    "bullet_trail": {
+        "size": 4,
+        "blur": 3,
+        "intensity": 0.15,
+        "lifetime": 0.125,
+        "grow": -0.5,
+        "interval": 0.01,
+        "behind": 6,
+        "scatter": 2,
+    },
     "bullet_impact": {
         "count": 3,
         "size": (3, 4),

@@ -9,10 +9,10 @@ WEAPON_DEFINITIONS = {
         "line_of_sight": True,
         "charge_time": 0.15,
         "stand_while_charging": False,
-        "cooldown": 0.85,
+        "cooldown": 0.1,
         "damage": 1,
         "range": 500,
-        "projectile_count": 5,
+        "projectile_count": 1,
         "aim_line": False,
         "aim_line_color": (0, 255, 0),
         "muzzle_animation": "muzzle_blast",    # preset in ANIMATION_DEFINITIONS, None for none
@@ -36,6 +36,7 @@ WEAPON_DEFINITIONS = {
         "projectile_dissolve_time": 0.15,    # seconds before the end in which it dissolves, 0 = all at once
         "projectile_hit_animation": "bullet_impact",    # preset in ANIMATION_DEFINITIONS, None for none
         "projectile_kill_animation": "bullet_pierce",    # instead of the hit animation when the hit kills
+        "projectile_trail_animation": "bullet_trail",    # preset in ANIMATION_DEFINITIONS, None for none
         "projectile_color": "papayawhip",
     },
     "rifle_enemy": {
@@ -72,6 +73,7 @@ WEAPON_DEFINITIONS = {
         "projectile_dissolve_time": 0.15,    # seconds before the end in which it dissolves, 0 = all at once
         "projectile_hit_animation": "bullet_impact",    # preset in ANIMATION_DEFINITIONS, None for none
         "projectile_kill_animation": "bullet_pierce",    # instead of the hit animation when the hit kills
+        "projectile_trail_animation": "bullet_trail",    # preset in ANIMATION_DEFINITIONS, None for none
         "projectile_color": "papayawhip",
     },
     "wave": {

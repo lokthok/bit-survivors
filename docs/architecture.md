@@ -21,6 +21,7 @@ game/
     projectile.py       Projectile (Basis), Bullet, Wave; PROJECTILES ordnet projectile_type der Klasse zu
     animation.py        Animation: Partikel ohne Hitbox (z. B. Zerbröseln beim Tod), kein GameObject
     blast.py            Blast: weiche Druckwelle an der Mündung beim Abfeuern, kein GameObject
+    haze.py             Haze: weicher Hauch, aus dem der Schweif der Kugeln besteht, kein GameObject
     map.py              Spielfeld mit festen Grenzen
   systems/              Werkzeuge und Logik über viele Objekte
     shapes.py           Formen ohne Position, collide() für jede Form gegen jede Form
@@ -48,7 +49,7 @@ Pro Frame:
 4. `block_player(player, enemies)`: Gegner können den Spieler nicht verschieben; läuft er in sie hinein, schiebt er sie mit halber Geschwindigkeit
 5. `check_hits(projectiles, GameObject.all_objects)`: zentrale Trefferprüfung
 6. Kamera folgt dem Spieler, Offset berechnen
-7. Zeichnen: Raster, dann die Anzeigen aller Waffen unter den Objekten (`Weapon.draw()`: Ziellinie), dann `drawable` nach Ebenen: Map, Druckwellen und Projektile auf 0 (in dieser Reihenfolge, weil innerhalb einer Ebene in Erzeugungsreihenfolge gezeichnet wird), Gegner und Spieler auf 1, Animationen auf 2, dann die Anzeigen aller Waffen über den Objekten (`Weapon.draw_front()`: entstehende Kugel)
+7. Zeichnen: Raster, dann die Anzeigen aller Waffen unter den Objekten (`Weapon.draw()`: Ziellinie), dann `drawable` nach Ebenen: Map, Druckwellen, Projektile und Schweif-Hauche auf 0 (in dieser Reihenfolge, weil innerhalb einer Ebene in Erzeugungsreihenfolge gezeichnet wird), Gegner und Spieler auf 1, Animationen auf 2, dann die Anzeigen aller Waffen über den Objekten (`Weapon.draw_front()`: entstehende Kugel)
 8. Bild anzeigen, `dt` aus `clock.tick()`
 
 `dt` ist die vergangene Zeit in Sekunden. Alle Bewegungen und Timer rechnen mit `dt`.
@@ -169,3 +170,4 @@ Erkennen, Regel und Wirkung sind getrennt:
 - `Weapon.muzzle(target)` liefert Mündungsposition und Schussrichtung: `muzzle_offset` Pixel vom Mittelpunkt des Trägers auf der Linie zum Ziel. Sie wird bei jedem Aufruf neu berechnet und wandert deshalb am Rand mit, wenn sich Träger oder Ziel bewegen. Projektile entstehen an der Mündung (Offset 0 = Mittelpunkt, z. B. bei der Welle).
 - Formphase (`charge_animation`, Voreinstellung z. B. `bullet_gather`): Während `charge_time` blenden um die Mündung einige Stücke ein und fliegen hinein, gleichzeitig wächst dort die Kugel von 0 auf volle Größe; bei Fortschritt 1 wird abgefeuert. Beides ist nur Zeichnung in `Weapon.draw_front()`, ohne Hitbox. Die Stücke speichern nur ihren Startversatz zur Mündung, Position = Mündung + Versatz × (1 − Fortschritt).
 - Druckwelle (`muzzle_animation`, Voreinstellung z. B. `muzzle_blast`): `fire()` erzeugt vor dem Projektil einen `Blast`. Er fragt jeden Frame `weapon.muzzle(target)` und bleibt dadurch am Träger und auf das Ziel ausgerichtet. Das weiche Bild (Kegel mit nach innen gewölbten Seiten, `curve`) wird einmal pro Voreinstellung vorgerendert (`Blast.images`, Unschärfe über `smoothscale` klein und wieder groß), pro Frame nur gestreckt (Wachsen), in der Breite leicht schwankend (Wabern), gedreht, abgedunkelt (Ausblenden) und mit `BLEND_ADD` aufgehellt statt deckend gezeichnet.
+- Schweif (`projectile_trail_animation`, Voreinstellung z. B. `bullet_trail`): Eine fliegende `Bullet` hinterlässt alle `interval` Sekunden einen `Haze` knapp hinter sich, leicht seitlich gestreut, in ihrer eigenen Farbe. Hauche, die innerhalb eines Frames fällig waren, werden dorthin gesetzt, wo die Kugel zu ihrem Zeitpunkt war; der Abstand bleibt so bei jeder Bildrate gleich. Jeder Hauch schrumpft (`grow` < 0) und blendet aus, der Schweif läuft dadurch dünn aus. Bild und Zeichnen wie bei `Blast`: einmal weichgezeichnet vorgerendert (`Haze.images`), mit `BLEND_ADD` aufgehellt. Beim Auflösen der Kugel endet der Schweif.

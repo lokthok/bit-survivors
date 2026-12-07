@@ -1,6 +1,8 @@
+import random
 import pygame
 from game.data.animations import ANIMATION_DEFINITIONS
 from game.objects.animation import Animation
+from game.objects.haze import Haze
 from game.objects.game_object import GameObject
 from game.systems.shapes import SHAPES
 
@@ -56,6 +58,8 @@ class Bullet(Projectile):
         self.hit_animation = weapon.definition["projectile_hit_animation"]
         self.kill_animation = weapon.definition["projectile_kill_animation"]
         self.dissolve_time = weapon.definition["projectile_dissolve_time"]
+        self.trail_animation = weapon.definition["projectile_trail_animation"]
+        self.trail_timer = 0
         self.pieces_emitted = 0
         self.homing_time = weapon.definition["projectile_homing_time"]
         self.homing = True    # steers towards the target; once False, it stays False
@@ -87,7 +91,23 @@ class Bullet(Projectile):
             angle = min(angle, max_turn)
             angle = max(angle, -max_turn)
             self.direction.rotate_ip(angle)
+        self.leave_trail(dt)
         self.dissolve()
+
+
+    def leave_trail(self, dt):
+        # While flying (not dissolving), leaves a puff of trail_animation behind itself every interval seconds,
+        # slightly scattered sideways. Puffs that were due during this frame are placed where the bullet was
+        # at that moment (back), so they stay evenly spaced at any frame rate.
+        if self.trail_animation is None or self.harmless:
+            return
+        values = ANIMATION_DEFINITIONS[self.trail_animation]
+        self.trail_timer -= dt
+        while self.trail_timer <= 0:
+            back = -self.trail_timer * self.speed
+            self.trail_timer += values["interval"]
+            side = self.direction.rotate(90) * random.uniform(-values["scatter"], values["scatter"])
+            Haze(self.position - self.direction * (values["behind"] + back) + side, values, self.color)
 
 
     def dissolve(self):
