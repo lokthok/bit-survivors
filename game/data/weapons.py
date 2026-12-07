@@ -23,6 +23,7 @@ WEAPON_DEFINITIONS = {
 
         # Projectile
         "projectile_shape": "circle",
+        "projectile_tail": 0,    # 0 = round; > 0 = cartridge bullet pointing in flight direction, body of that many radii behind the round tip (circle only); the tip circle is the hitbox
         "projectile_shapes": {
             "circle": {"radius": 10},
             "rectangle": {"width": 10, "height": 10},
@@ -60,6 +61,7 @@ WEAPON_DEFINITIONS = {
 
         # Projectile
         "projectile_shape": "circle",
+        "projectile_tail": 0,    # 0 = round; > 0 = cartridge bullet pointing in flight direction, body of that many radii behind the round tip (circle only); the tip circle is the hitbox
         "projectile_shapes": {
             "circle": {"radius": 14},
             "rectangle": {"width": 10, "height": 10},
@@ -67,7 +69,7 @@ WEAPON_DEFINITIONS = {
             "pentagon": {"radius": 6},
             "hexagon": {"radius": 6},
         },
-        "projectile_speed": 400,
+        "projectile_speed": 350,
         "projectile_turn_rate": 120,
         "projectile_homing_time": 5.0,    # seconds of steering after the shot, None = until the end
         "projectile_lifetime": 10.0,
@@ -97,6 +99,7 @@ WEAPON_DEFINITIONS = {
 
         # Projectile
         "projectile_shape": "circle",
+        "projectile_tail": 0,    # 0 = round; > 0 = cartridge bullet pointing in flight direction, body of that many radii behind the round tip (circle only); the tip circle is the hitbox
         "projectile_shapes": {
             "circle": {"radius": 50},
             "rectangle": {"width": 100, "height": 100},

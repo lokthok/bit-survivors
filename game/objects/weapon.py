@@ -2,7 +2,7 @@ import random
 import pygame
 from game import config as c
 from game.data.weapons import WEAPON_DEFINITIONS
-from game.data.animations import ANIMATION_DEFINITIONS
+from game.systems.presets import get_preset
 from game.data.projectiles import PROJECTILE_STYLES
 from game.objects.game_object import GameObject
 from game.objects.projectile import PROJECTILES, get_projectile_image
@@ -92,7 +92,12 @@ class Weapon:
     def muzzle(self, target):
         # Muzzle position and shot direction towards target: muzzle_offset pixels from the owner's center
         # on the line to the target. Recalculated on every call, so it follows owner and target.
-        direction = target.position - self.owner.position
+        return self.muzzle_towards(target.position)
+
+
+    def muzzle_towards(self, point):
+        # Like muzzle(), towards any point in the world (e.g. a flying bullet).
+        direction = point - self.owner.position
         if direction.length() == 0:
             direction = pygame.Vector2(0, -1)
         else:
@@ -107,7 +112,7 @@ class Weapon:
         self.gather_pieces = []
         if self.charge_animation is None:
             return
-        values = ANIMATION_DEFINITIONS[self.charge_animation]
+        values = get_preset(self.charge_animation, "gather")
         for _ in self.chosen_targets:
             pieces = []
             for _ in range(values["count"]):
@@ -123,9 +128,12 @@ class Weapon:
         for target in self.chosen_targets:
             if target.alive():
                 # Blast first: on the same layer, what is created first is drawn first, so the projectile lies above it
+                blast = None
                 if self.muzzle_animation != None:
-                    Blast(self, target, ANIMATION_DEFINITIONS[self.muzzle_animation])
-                self.projectile_class(self, target)
+                    blast = Blast(self, target, get_preset(self.muzzle_animation, "blast"))
+                projectile = self.projectile_class(self, target)
+                if blast is not None:
+                    blast.follow(projectile)
         self.chosen_targets = []
 
 
@@ -147,7 +155,7 @@ class Weapon:
     def draw_gather(self, screen, offset, target, pieces):
         # Pieces fade in around the muzzle and fly into it, arriving when charging is done.
         progress = 1 - self.timer / self.charge_time
-        values = ANIMATION_DEFINITIONS[self.charge_animation]
+        values = get_preset(self.charge_animation, "gather")
         fade_in = values["fade_in"]
         visible = 1 if fade_in <= 0 else min(progress / fade_in, 1)
         alpha = round(255 * values["opacity"] * visible)
@@ -163,8 +171,8 @@ class Weapon:
         # The projectile forming at the muzzle while charging: grows from nothing to full size.
         # Only a drawing, no hitbox. The muzzle follows owner and target every frame.
         progress = 1 - self.timer / self.charge_time
-        image = get_projectile_image(self.definition, max(progress, 0.01))
-        position, _ = self.muzzle(target)
+        position, direction = self.muzzle(target)
+        image = get_projectile_image(self.definition, max(progress, 0.01), direction)
         center = pygame.Vector2(round(position.x), round(position.y)) + offset
         screen.blit(image, image.get_rect(center=center))
 

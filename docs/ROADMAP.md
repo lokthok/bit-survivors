@@ -8,13 +8,8 @@ Grundsatz Effektbudget: Effekte haben eine Rangfolge. Oben steht, was spielrelev
 
 ## Aktuell: Kampf
 
-- [ ] Mündungseffekt, Rest
-  - [ ] Druckwelle auf die Kugel statt auf das Ziel ausrichten (die lenkende Kugel weicht von der Linie Träger–Ziel ab)
-  - [ ] Art des Effekts in der Voreinstellung (`type`), ein Dictionary ordnet sie der Klasse zu, wie bei `PROJECTILES`; `ANIMATION_DEFINITIONS` enthält jetzt Partikel-, Blast-, Gather- und Trail-Voreinstellungen
-- [ ] Gerichtete Projektile (z. B. Raketen) zeigen in Flugrichtung; das gedrehte Bild kommt aus einem Zwischenspeicher in festen Winkelschritten statt jeden Frame neu. Erst nötig, wenn es ein nicht rundes Projektil gibt
 - [ ] Prüfen, ob noch etwas mit Linien statt mit gestapelten Formen gezeichnet wird (Grundsatz „Gestalten mit Formen“ in `docs/architecture.md`); Gegner und Spieler nutzen ihn schon
 - [ ] `soften()` aus `projectile.py` als gemeinsames Werkzeug nach `systems/`, `Blast` und `Haze` benutzen es dann auch
-- [ ] Spieler dreht sich sichtbar weich statt in 8 harten Schritten: eigene Blickrichtung fürs Zeichnen, die mit fester Drehgeschwindigkeit der Bewegungsrichtung folgt; Steuerung und Bewegung bleiben unverändert
 - [ ] `lifetime` und `age` von `Bullet` und `Wave` nach `Projectile` verschieben, beide nutzen dieselbe Alterung
 
 ## Später (grob, Reihenfolge offen)

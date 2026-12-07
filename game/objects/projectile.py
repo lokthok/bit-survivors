@@ -2,7 +2,7 @@ import math
 import random
 import pygame
 from game import config as c
-from game.data.animations import ANIMATION_DEFINITIONS
+from game.systems.presets import get_preset
 from game.data.projectiles import PROJECTILE_STYLES
 from game.objects.animation import Animation
 from game.objects.haze import Haze
@@ -107,14 +107,14 @@ class Bullet(Projectile):
         # at that moment (back), so they stay evenly spaced at any frame rate.
         if self.trail_animation is None or self.harmless:
             return
-        values = ANIMATION_DEFINITIONS[self.trail_animation]
+        values = get_preset(self.trail_animation, "trail")
         radius = self.weapon.projectile_radius
         size = max(1, round(values["size"] * 2 * radius))    # Haze takes the size in pixels
         # Puffs are added onto each other: if they lie closer than their size, every point gets light from several.
         # Dimming each puff by spacing / size keeps the trail equally bright for any bullet size and speed.
         spacing = self.speed * values["interval"]
         puff = dict(values, size=size, intensity=values["intensity"] * min(1, spacing / size))
-        behind = values["behind"] * radius
+        behind = (values["behind"] + self.weapon.definition["projectile_tail"]) * radius    # behind the flat end
         self.trail_timer -= dt
         while self.trail_timer <= 0:
             back = -self.trail_timer * self.speed
@@ -133,7 +133,7 @@ class Bullet(Projectile):
             return
         self.harmless = True
         progress = min((self.age - start) / self.dissolve_time, 1)
-        self.emit_pieces(round(ANIMATION_DEFINITIONS[self.expire_animation]["count"] * progress))
+        self.emit_pieces(round(get_preset(self.expire_animation, "particles")["count"] * progress))
         self.scale_shape(max(1 - progress, self.MIN_SCALE))
 
 
@@ -141,7 +141,7 @@ class Bullet(Projectile):
         # Creates the pieces of expire_animation up to total, counted over the whole lifetime of the bullet.
         if total <= self.pieces_emitted:
             return
-        values = dict(ANIMATION_DEFINITIONS[self.expire_animation], count=total - self.pieces_emitted)
+        values = dict(get_preset(self.expire_animation, "particles"), count=total - self.pieces_emitted)
         Animation(self.position, [self.color], values, self.direction * self.speed)
         self.pieces_emitted = total
 
@@ -149,12 +149,12 @@ class Bullet(Projectile):
     def expire(self):
         # End of lifetime: sheds the remaining pieces (all of them if dissolve_time is 0), then leaves the game.
         if self.expire_animation is not None:
-            self.emit_pieces(ANIMATION_DEFINITIONS[self.expire_animation]["count"])
+            self.emit_pieces(get_preset(self.expire_animation, "particles")["count"])
         self.kill()
 
 
     def draw(self, screen, offset):
-        image = get_projectile_image(self.weapon.definition, self.scale)
+        image = get_projectile_image(self.weapon.definition, self.scale, self.direction)
         screen.blit(image, image.get_rect(center=self.screen_position(offset)))
 
 
@@ -168,7 +168,7 @@ class Bullet(Projectile):
         else:
             animation, carry = self.kill_animation, (0, 0)
         if animation is not None:
-            Animation(self.position, [self.color], ANIMATION_DEFINITIONS[animation], self.direction * self.speed, carry)
+            Animation(self.position, [self.color], get_preset(animation, "particles"), self.direction * self.speed, carry)
         self.kill()
 
 
@@ -195,40 +195,62 @@ class Wave(Projectile):
         self.draw_shape(screen, offset, self.color, 2)
 
 
-projectile_images = {}    # (shape name, shape values, style) -> image at full size
+projectile_images = {}    # (shape name, shape values, style, tail) -> (body, gloss) at full size, pointing right
+rotated_images = {}       # same key plus angle -> finished image (body turned to the angle, gloss on top)
 
 
-def get_projectile_image(definition, scale=1):
-    # Image of a weapon's projectile (projectile_shape, projectile_shapes, projectile_style), rendered once,
-    # then reused by every projectile of that kind. scale < 1 shrinks it (dissolving bullet, forming bullet).
+def get_projectile_image(definition, scale=1, direction=None):
+    # Image of a weapon's projectile (projectile_shape, projectile_shapes, projectile_style, projectile_tail),
+    # rendered once, then reused by every projectile of that kind. With a tail it points in direction; the turned
+    # images are cached in steps of PROJECTILE_ANGLE_STEP degrees. The gloss spot is added after turning, so the
+    # light always comes from up left. scale < 1 shrinks the image (dissolving bullet, forming bullet).
+    # The center of the image is always the center of the hitbox (for a tail: the circle in the tip).
     shape_name = definition["projectile_shape"]
     values = definition["projectile_shapes"][shape_name]
-    key = (shape_name, tuple(sorted(values.items())), definition["projectile_style"])
+    tail = definition["projectile_tail"]
+    key = (shape_name, tuple(sorted(values.items())), definition["projectile_style"], tail)
     if key not in projectile_images:
-        projectile_images[key] = render_projectile(SHAPES[shape_name], values, PROJECTILE_STYLES[definition["projectile_style"]])
-    image = projectile_images[key]
+        projectile_images[key] = render_projectile(SHAPES[shape_name], values, PROJECTILE_STYLES[definition["projectile_style"]], tail)
+    angle = 0
+    if tail > 0 and direction is not None and direction.length() > 0:
+        step = c.PROJECTILE_ANGLE_STEP
+        angle = round(pygame.Vector2(1, 0).angle_to(direction) / step) * step % 360
+    turned_key = key + (angle,)
+    if turned_key not in rotated_images:
+        body, gloss = projectile_images[key]
+        image = pygame.transform.rotozoom(body, -angle, 1) if angle else body.copy()
+        if gloss is not None:
+            image.blit(gloss, gloss.get_rect(center=image.get_rect().center))
+        rotated_images[turned_key] = image
+    image = rotated_images[turned_key]
     if scale >= 1:
         return image
-    side = max(1, round(image.get_width() * scale))
-    return pygame.transform.smoothscale(image, (side, side))
+    width, height = image.get_size()
+    return pygame.transform.smoothscale(image, (max(1, round(width * scale)), max(1, round(height * scale))))
 
 
-def render_projectile(shape_class, values, style):
+def render_projectile(shape_class, values, style, tail=0):
     # Built from stacked shapes, larger by PROJECTILE_SUPERSAMPLING, then shrunk with smoothing:
-    # 1. shadow: the shape grown by PROJECTILE_SHADOW_WIDTH in black, blurred, so it fades outwards
-    # 2. gradient: the shape shrunk step by step (shrink), each step a bit closer to center_color
-    # 3. gloss spot: a small white circle up left, blurred
+    # 1. shadow: the body grown by PROJECTILE_SHADOW_WIDTH in black, blurred, so it fades outwards
+    # 2. gradient: the body shrunk step by step (shrink), each step a bit closer to center_color
+    # 3. gloss spot: a small white circle up left, blurred, returned separately (added after turning)
+    # tail > 0 (only for circles): a cartridge bullet pointing right. The circle is the round tip and the hitbox,
+    # behind it a body of tail radii with a flat end. The canvas reaches as far forward as backward,
+    # so the tip's center stays in the middle of the image, also when the image is turned.
     factor = c.PROJECTILE_SUPERSAMPLING
     shape = shape_class(**{key: value * factor for key, value in values.items()})
+    if tail > 0 and not isinstance(shape, Circle):
+        raise ValueError("projectile_tail needs projectile_shape \"circle\"")
+    tail_length = tail * shape.bounding_radius
     shadow_width = round(c.PROJECTILE_SHADOW_WIDTH * factor)
-    size = math.ceil(2 * (shape.bounding_radius + 2 * shadow_width))
+    size = math.ceil(2 * (shape.bounding_radius + tail_length + 2 * shadow_width))
     size = math.ceil(size / factor) * factor    # whole multiple, so shrinking does not distort
     center = pygame.Vector2(size / 2, size / 2)
     image = pygame.Surface((size, size), pygame.SRCALPHA)
 
     if style["shadow"] > 0:
         shadow = pygame.Surface((size, size), pygame.SRCALPHA)
-        draw_filled(shadow, shrink(shape, -shadow_width), center, (0, 0, 0, round(255 * style["shadow"])))
+        draw_body(shadow, shape, center, -shadow_width, tail_length, (0, 0, 0, round(255 * style["shadow"])))
         image.blit(soften(shadow, max(2, shadow_width // 2)), (0, 0))
 
     if isinstance(shape, Circle):
@@ -242,16 +264,27 @@ def render_projectile(shape_class, values, style):
         t = step / steps    # 0 at the edge, almost 1 in the center
         share = min(t / (1 - style["core"]), 1)    # inside core (share of the radius) only center_color
         color = [round(edge + (middle - edge) * share) for edge, middle in zip(style["edge_color"], style["center_color"])]
-        draw_filled(image, shrink(shape, step), center, color)
+        draw_body(image, shape, center, step, tail_length, color)
 
+    gloss = None
     if style["highlight"] > 0:
         gloss = pygame.Surface((size, size), pygame.SRCALPHA)
         gloss.fill((255, 255, 255, 0))    # transparent white, not transparent black: blurring would darken the spot
         spot = center + pygame.Vector2(-0.35, -0.35) * inradius
         pygame.draw.circle(gloss, (255, 255, 255, round(255 * style["highlight"])), spot, inradius * 0.3)
-        image.blit(soften(gloss, max(2, round(inradius * 0.3))), (0, 0))
+        gloss = pygame.transform.smoothscale(soften(gloss, max(2, round(inradius * 0.3))), (size // factor, size // factor))
 
-    return pygame.transform.smoothscale(image, (size // factor, size // factor))
+    return pygame.transform.smoothscale(image, (size // factor, size // factor)), gloss
+
+
+def draw_body(surface, shape, center, inset, tail_length, color):
+    # The shape moved inwards by inset (outwards if negative); with a tail also the body behind the tip:
+    # a rectangle as wide as the shrunk circle, from the tip's center back to tail_length, its end moved in by inset.
+    inner = shrink(shape, inset)
+    draw_filled(surface, inner, center, color)
+    length = tail_length - inset
+    if tail_length > 0 and length > 0 and inner.radius > 0:
+        pygame.draw.rect(surface, color, pygame.Rect(center.x - length, center.y - inner.radius, length, 2 * inner.radius))
 
 
 def draw_filled(surface, shape, center, color):

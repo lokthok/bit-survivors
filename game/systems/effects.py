@@ -3,7 +3,7 @@
 # values is the effect's entry. EFFECTS maps the name in "effect" to its function.
 import random
 import pygame
-from game.data.animations import ANIMATION_DEFINITIONS
+from game.systems.presets import get_preset
 from game.objects.animation import Animation
 
 
@@ -22,7 +22,7 @@ def spawn(owner, values):
 def crumble(owner, values):
     # The owner falls apart into pieces in its own colors (core and border).
     # values["animation"]: name of a preset in ANIMATION_DEFINITIONS.
-    Animation(owner.position, [owner.color, owner.border_color], ANIMATION_DEFINITIONS[values["animation"]])
+    Animation(owner.position, [owner.color, owner.border_color], get_preset(values["animation"], "particles"))
 
 
 EFFECTS = {

@@ -21,7 +21,9 @@ class Player(GameObject):
         super().__init__(x, y, SHAPES[shape_name](**definition["shapes"][shape_name]))
         self.definition = definition
         self.bounds = bounds
-        self.facing = pygame.Vector2(0, -1)
+        self.facing = pygame.Vector2(0, -1)    # movement direction, changes at once (8 directions)
+        self.look = pygame.Vector2(0, -1)      # drawn direction, follows facing at turn_speed: smooth turning
+        self.turn_speed = definition["turn_speed"]
         self.speed = definition["speed"]
         self.last_move = pygame.Vector2(0, 0)    # actual movement in the last frame
 
@@ -67,6 +69,7 @@ class Player(GameObject):
             facing = facing.normalize()
             self.facing = facing
             self.move(dt)
+        self.turn_look(dt)
         self.velocity = self.last_move / dt if dt > 0 else pygame.Vector2(0, 0)
 
         for weapon in self.weapons:
@@ -126,7 +129,7 @@ class Player(GameObject):
 
     def get_corners(self, center, scale, inradius):
         distance = inradius / math.cos(math.radians(30))
-        return [center + self.facing.rotate(60 * i) * distance * scale for i in range(6)]
+        return [center + self.look.rotate(60 * i) * distance * scale for i in range(6)]
 
 
     def get_front_points(self, center, scale, outer, thickness, length):
@@ -136,20 +139,20 @@ class Player(GameObject):
         ends_outer = []
         ends_inner = []
         for side in (1, -1):
-            normal = self.facing.rotate(30 * side)
+            normal = self.look.rotate(30 * side)
             tangent = normal.rotate(90 * side)
             end_outer = normal * outer + tangent * end
             end_inner = end_outer * inner / outer
             ends_outer.append(center + end_outer * scale)
             ends_inner.append(center + end_inner * scale)
 
-        tip_outer = center + self.facing * outer / math.cos(math.radians(30)) * scale
-        tip_inner = center + self.facing * inner / math.cos(math.radians(30)) * scale
+        tip_outer = center + self.look * outer / math.cos(math.radians(30)) * scale
+        tip_inner = center + self.look * inner / math.cos(math.radians(30)) * scale
         return [ends_outer[0], tip_outer, ends_outer[1], ends_inner[1], tip_inner, ends_inner[0]]
 
 
     def get_segment_points(self, center, scale, i, inset):
-        normal = self.facing.rotate(60 * i + 30)
+        normal = self.look.rotate(60 * i + 30)
         tangent = normal.rotate(90)
 
         # Distances from the center
@@ -189,6 +192,18 @@ class Player(GameObject):
 
     def heal(self, amount):
         self.health = min(self.health + amount, self.max_health)
+
+
+    def turn_look(self, dt):
+        # Turns the drawn direction towards the movement direction by at most turn_speed * dt degrees,
+        # the shorter way round. Only the look changes; movement and hitbox do not depend on it.
+        angle = self.look.angle_to(self.facing)
+        if angle > 180:
+            angle -= 360
+        if angle < -180:
+            angle += 360
+        max_turn = self.turn_speed * dt
+        self.look.rotate_ip(max(-max_turn, min(angle, max_turn)))
 
 
     def get_facing(self, keys) -> pygame.Vector2:

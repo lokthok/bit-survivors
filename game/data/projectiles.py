@@ -30,4 +30,13 @@ PROJECTILE_STYLES = {
         "shadow": 0.35,
         "effect_color": (200, 245, 230),
     },
+    "enemy_brass": {    # reserved for a later enemy weapon with cartridges: warm like "enemy", metallic instead of glowing
+        "color": (215, 170, 80),
+        "center_color": (245, 215, 130),
+        "edge_color": (140, 95, 30),
+        "core": 0.3,
+        "highlight": 0.8,
+        "shadow": 0.35,
+        "effect_color": (255, 225, 160),
+    },
 }

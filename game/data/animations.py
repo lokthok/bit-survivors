@@ -10,6 +10,8 @@
 # core_count: extra pieces in a tight bundle in direction core_angle (relative to the movement, 180 = straight back)
 # with at most core_spread degrees deviation; count is the number of the other pieces.
 
+# Every preset names its type ("particles", "blast", "gather", "trail"): which effect can draw it,
+# see systems/presets.py. The values below the type belong to that effect.
 ANIMATION_DEFINITIONS = {
     # Blast (soft cone from the muzzle in shot direction, added onto the screen):
     # length: ahead of the muzzle, inset: base behind the muzzle (inside the owner), width: at the base, in pixels;
@@ -19,6 +21,7 @@ ANIMATION_DEFINITIONS = {
     # (0.15 = 15 %), wobble_speed: speed of the wavering in radians per second,
     # reference_radius: projectile radius these sizes are meant for; length, inset and width grow with larger projectiles.
     "muzzle_blast": {
+        "type": "blast",
         "length": 40,
         "inset": 15,
         "width": 14,
@@ -35,6 +38,7 @@ ANIMATION_DEFINITIONS = {
     # (min, max), distance: start distance from the muzzle in pixels (min, max), fade_in: share of charge_time
     # in which the pieces fade in, opacity: 0 invisible to 1 opaque; color: effect_color of the projectile style.
     "bullet_gather": {
+        "type": "gather",
         "count": 5,
         "size": (2, 3),
         "distance": (15, 30),
@@ -46,8 +50,10 @@ ANIMATION_DEFINITIONS = {
     # (higher = softer), intensity: brightness of the trail at its start (independent of overlapping puffs),
     # lifetime: seconds, grow: change of size until it is
     # gone (1 = double, -0.5 = half, so the trail gets thinner towards its end), interval: seconds between two puffs,
-    # behind: distance behind the bullet's center as share of its radius, scatter: max sideways offset in pixels.
+    # behind: distance behind the bullet's end as share of its radius (from the center, plus projectile_tail),
+    # scatter: max sideways offset in pixels.
     "bullet_trail": {
+        "type": "trail",
         "size": 0.67,
         "blur": 3,
         "intensity": 0.25,
@@ -58,6 +64,7 @@ ANIMATION_DEFINITIONS = {
         "scatter": 2,
     },
     "bullet_impact": {
+        "type": "particles",
         "count": 3,
         "size": (3, 4),
         "speed": (1000, 10000),
@@ -75,6 +82,7 @@ ANIMATION_DEFINITIONS = {
         "core_spread": 5,
     },
     "bullet_pierce": {
+        "type": "particles",
         "count": 3,
         "size": (3, 4),
         "speed": (1000, 10000),
@@ -92,6 +100,7 @@ ANIMATION_DEFINITIONS = {
         "core_spread": 5,
     },
     "bullet_decay": {
+        "type": "particles",
         "count": 8,
         "size": (2, 3),
         "speed": (10, 80),
@@ -109,6 +118,7 @@ ANIMATION_DEFINITIONS = {
         "core_spread": 0,
     },
     "crumble_small": {
+        "type": "particles",
         "count": 8,
         "size": (4, 7),
         "speed": (80, 180),
@@ -126,6 +136,7 @@ ANIMATION_DEFINITIONS = {
         "core_spread": 0,
     },
     "crumble_medium": {
+        "type": "particles",
         "count": 14,
         "size": (5, 9),
         "speed": (80, 200),

@@ -4,9 +4,10 @@ from game.data.projectiles import PROJECTILE_STYLES
 
 
 class Blast(pygame.sprite.Sprite):
-    # Visual effect without hitbox: a soft cone from the weapon's muzzle towards the target, like a pressure wave.
+    # Visual effect without hitbox: a soft cone from the weapon's muzzle towards its projectile, like a pressure wave.
     # Not a GameObject. Muzzle and direction come from the weapon every frame, so the cone stays at the owner
-    # and keeps pointing at the target until it is gone.
+    # and keeps pointing at the projectile (a homing bullet leaves the line to the target). Once the projectile
+    # is gone (hit), the cone keeps pointing at its last position.
     # The soft image is rendered once per preset (images), then every frame only stretched, rotated, dimmed
     # and added onto the screen (BLEND_ADD: only brightens what lies below, black stays invisible).
     containers: tuple[pygame.sprite.Group, ...]
@@ -16,7 +17,8 @@ class Blast(pygame.sprite.Sprite):
     def __init__(self, weapon, target, values):
         super().__init__(*self.containers)
         self.weapon = weapon
-        self.target = target
+        self.point = pygame.Vector2(target.position)    # where the cone points, until follow() names the projectile
+        self.projectile = None
         # Sizes grow with the projectile: values are meant for a projectile of reference_radius.
         factor = weapon.projectile_radius / values["reference_radius"]
         values = dict(values, **{key: round(values[key] * factor) for key in ("length", "inset", "width")})
@@ -60,6 +62,11 @@ class Blast(pygame.sprite.Sprite):
         return cls.images[key]
 
 
+    def follow(self, projectile):
+        # From now on the cone points at this projectile.
+        self.projectile = projectile
+
+
     def update(self, dt):
         self.age += dt
         if self.age >= self.lifetime:
@@ -74,7 +81,9 @@ class Blast(pygame.sprite.Sprite):
 
         width, height = self.image.get_size()
         image = pygame.transform.smoothscale(self.image, (max(1, round(width * grow)), max(1, round(height * thickness))))
-        position, direction = self.weapon.muzzle(self.target)
+        if self.projectile is not None and self.projectile.alive():
+            self.point = pygame.Vector2(self.projectile.position)
+        position, direction = self.weapon.muzzle_towards(self.point)
         image = pygame.transform.rotate(image, -pygame.Vector2(1, 0).angle_to(direction))
         image.fill((brightness, brightness, brightness), special_flags=pygame.BLEND_MULT)
 

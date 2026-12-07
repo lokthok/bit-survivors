@@ -29,6 +29,7 @@ ENEMY_SUPERSAMPLING = 4        # smooth mode
 ENEMY_LINE_WIDTH = 4           # border width, lies inside the shape
 PROJECTILE_SUPERSAMPLING = 4   # projectiles are rendered once per style and shape, larger, then shrunk with smoothing
 PROJECTILE_SHADOW_WIDTH = 1.5  # how far the soft shadow reaches beyond the shape, in pixels
+PROJECTILE_ANGLE_STEP = 5      # projectiles with a tail are turned in steps of this many degrees, each angle cached once
 
 # Hit flash: a hit enemy changes its colors for a moment.
 # "fixed": border and core in the colors below, the same for every enemy. "invert": every color c becomes 255 - c.

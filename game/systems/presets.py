@@ -1,0 +1,21 @@
+# Access to the animation presets in ANIMATION_DEFINITIONS (data/animations.py).
+# Every preset names its type: which effect can draw it. The presets of different types have different values
+# (particles: count, speed ...; blast: length, curve ...), so a preset only fits the effect of its own type.
+# get_preset() checks this, so a wrong name in an entry fails at once with a clear message
+# instead of a KeyError somewhere inside the effect.
+#
+# Types and the code that draws them:
+#   "particles"  Animation (objects/animation.py): crumbling, decay, impact
+#   "blast"      Blast (objects/blast.py): pressure wave at the muzzle
+#   "gather"     Weapon.draw_gather() (objects/weapon.py): pieces flying into the muzzle while charging
+#   "trail"      Haze (objects/haze.py), placed by Bullet.leave_trail(): soft puffs behind a bullet
+from game.data.animations import ANIMATION_DEFINITIONS
+
+ANIMATION_TYPES = ("particles", "blast", "gather", "trail")
+
+
+def get_preset(name, animation_type):
+    values = ANIMATION_DEFINITIONS[name]
+    if values["type"] != animation_type:
+        raise ValueError(f'Animation preset "{name}" is of type "{values["type"]}", but a "{animation_type}" preset is needed here')
+    return values

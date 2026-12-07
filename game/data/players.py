@@ -8,6 +8,7 @@ PLAYER_DEFINITION = {
         "circle": {"radius": 30},
     },
     "speed": 400,
+    "turn_speed": 600,    # degrees per second the drawn hexagon turns towards the movement direction
     "max_health": 10,
     "invulnerable_time": 0.5,
     "flying": False,
