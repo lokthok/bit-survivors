@@ -14,7 +14,7 @@ WEAPON_DEFINITIONS = {
         "cooldown": 0.1,
         "damage": 1,
         "range": 500,
-        "projectile_count": 1,
+        "projectile_count": 2,
         "aim_line": False,
         "aim_line_color": (0, 255, 0),
         "muzzle_animation": "muzzle_blast",    # preset in ANIMATION_DEFINITIONS, None for none
@@ -30,7 +30,7 @@ WEAPON_DEFINITIONS = {
             "pentagon": {"radius": 6},
             "hexagon": {"radius": 6},
         },
-        "projectile_speed": 100,
+        "projectile_speed": 800,
         "projectile_turn_rate": 60,
         "projectile_homing_time": None,    # seconds of steering after the shot, None = until the end
         "projectile_lifetime": 3,
@@ -61,7 +61,7 @@ WEAPON_DEFINITIONS = {
         # Projectile
         "projectile_shape": "circle",
         "projectile_shapes": {
-            "circle": {"radius": 15},
+            "circle": {"radius": 14},
             "rectangle": {"width": 10, "height": 10},
             "triangle": {"radius": 6},
             "pentagon": {"radius": 6},

@@ -108,12 +108,19 @@ class Bullet(Projectile):
         if self.trail_animation is None or self.harmless:
             return
         values = ANIMATION_DEFINITIONS[self.trail_animation]
+        radius = self.weapon.projectile_radius
+        size = max(1, round(values["size"] * 2 * radius))    # Haze takes the size in pixels
+        # Puffs are added onto each other: if they lie closer than their size, every point gets light from several.
+        # Dimming each puff by spacing / size keeps the trail equally bright for any bullet size and speed.
+        spacing = self.speed * values["interval"]
+        puff = dict(values, size=size, intensity=values["intensity"] * min(1, spacing / size))
+        behind = values["behind"] * radius
         self.trail_timer -= dt
         while self.trail_timer <= 0:
             back = -self.trail_timer * self.speed
             self.trail_timer += values["interval"]
             side = self.direction.rotate(90) * random.uniform(-values["scatter"], values["scatter"])
-            Haze(self.position - self.direction * (values["behind"] + back) + side, values, self.color)
+            Haze(self.position - self.direction * (behind + back) + side, puff, self.color)
 
 
     def dissolve(self):
@@ -239,6 +246,7 @@ def render_projectile(shape_class, values, style):
 
     if style["highlight"] > 0:
         gloss = pygame.Surface((size, size), pygame.SRCALPHA)
+        gloss.fill((255, 255, 255, 0))    # transparent white, not transparent black: blurring would darken the spot
         spot = center + pygame.Vector2(-0.35, -0.35) * inradius
         pygame.draw.circle(gloss, (255, 255, 255, round(255 * style["highlight"])), spot, inradius * 0.3)
         image.blit(soften(gloss, max(2, round(inradius * 0.3))), (0, 0))
