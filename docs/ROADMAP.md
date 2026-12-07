@@ -6,11 +6,12 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 
 Grundsatz Effektbudget: Effekte haben eine Rangfolge. Oben steht, was spielrelevant ist (angekündigte Angriffe, Treffer am Spieler), darunter Treffer an Gegnern, unten Kosmetik (Mündung, Schweif). Je weiter unten, desto dezenter; viele einzeln gute Effekte ergeben zusammen sonst nur Matsch.
 
-## Aktuell: Kampf
+## Aktuell: Testraum, Event-System, Sound
 
-- [ ] Prüfen, ob noch etwas mit Linien statt mit gestapelten Formen gezeichnet wird (Grundsatz „Gestalten mit Formen“ in `docs/architecture.md`); Gegner und Spieler nutzen ihn schon
-- [ ] `soften()` aus `projectile.py` als gemeinsames Werkzeug nach `systems/`, `Blast` und `Haze` benutzen es dann auch
-- [ ] `lifetime` und `age` von `Bullet` und `Wave` nach `Projectile` verschieben, beide nutzen dieselbe Alterung
+- [ ] Testraum (Shooting Range): eigene Map mit Gegnern auf festen Bahnen, z. B. hoch und runter, um Projektilverhalten wie die Drehrate sichtbar zu prüfen; Gegner, die nicht sterben oder nach dem Tod neu erscheinen; Spawner der Standard-Map dort pausiert bzw. eigene Map
+- [ ] Event-System; darauf aufbauend Sound: Ereignisse (Treffer, Tod, Abschuss, Einschlag) lösen Soundeffekte aus
+  - [ ] Soundeffekte prozedural selbst erzeugt: Wellenform (Rechteck, Sägezahn, Rauschen), Hüllkurve und Tonhöhenverlauf mit `numpy`, abgespielt über `pygame.mixer.Sound`; die Parameter stehen als Einträge in `game/data/` wie Waffen und Animationen. Jeder Sound ist dadurch eigen und kostenlos
+  - [ ] Musik: vorhandene KI-Prototypen selbst bearbeiten, auf Taktgrenzen schneiden (ein Takt in 4/4 = 4 × 60 / BPM Sekunden), in Intro und Loop-Teil trennen, eigene Spuren ergänzen; reine KI-Ausgabe ist nicht urheberrechtlich geschützt, erst die eigene Bearbeitung. Später eventuell einfache Chiptune-Spuren prozedural
 
 ## Später (grob, Reihenfolge offen)
 
@@ -21,11 +22,7 @@ Grundsatz Effektbudget: Effekte haben eine Rangfolge. Oben steht, was spielrelev
 - Schadensmodell: Gegner zeigen ihren Zustand in Stufen (z. B. voll, ab 1/3 Schaden erste Risse, ab 2/3 abgebrochene Ecken und bröckelige Kanten); ein vorgerendertes Bild pro Typ und Stufe. Gegner können auch angeschlagen spawnen, mit weniger als vollen Lebenspunkten
 - Einschlagwinkel: Splitter um die an der getroffenen Kante gespiegelte Flugrichtung (Normale aus `collide()`); flacher Treffer gleitet nach hinten weg, senkrechter prallt zurück und streut zu beiden Seiten. Haken: Schnelle Kugeln stecken beim Erkennen schon im Gegner, die kürzeste Schiebung zeigt dann manchmal durch die falsche Kante; die Kante deshalb über die Position im vorigen Frame bestimmen
 - Farbkonzept, Rest: Gegner und Level gedämpft; Form und Farbe von Bit und Byte festlegen; Elementfarben für Spielerangriffe (z. B. Gift grün) im Rahmen von warm gegen kühl; eventuell umschaltbarer Farbsatz bei Farbsehschwäche. Grundlagen stehen in `docs/architecture.md`, „Farbkonzept“
-- Testraum (Shooting Range): eigene Map mit Gegnern auf festen Bahnen, z. B. hoch und runter, um Projektilverhalten wie die Drehrate sichtbar zu prüfen
 - Map-Abschluss über Fortschrittsleiste, HUD, minimaler Run aus mehreren Maps
-- Event-System; darauf aufbauend Sound: Ereignisse (Treffer, Tod, Abschuss, Einschlag) lösen Soundeffekte aus
-  - Soundeffekte prozedural selbst erzeugt: Wellenform (Rechteck, Sägezahn, Rauschen), Hüllkurve und Tonhöhenverlauf mit `numpy`, abgespielt über `pygame.mixer.Sound`; die Parameter stehen als Einträge in `game/data/` wie Waffen und Animationen. Jeder Sound ist dadurch eigen und kostenlos
-  - Musik: vorhandene KI-Prototypen selbst bearbeiten, auf Taktgrenzen schneiden (ein Takt in 4/4 = 4 × 60 / BPM Sekunden), in Intro und Loop-Teil trennen, eigene Spuren ergänzen; reine KI-Ausgabe ist nicht urheberrechtlich geschützt, erst die eigene Bearbeitung. Später eventuell einfache Chiptune-Spuren prozedural
 - Werte und Modifikatoren
 - Ausrüstung, Inventar, Lager
 - Weitere Waffen

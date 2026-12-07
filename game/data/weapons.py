@@ -16,7 +16,8 @@ WEAPON_DEFINITIONS = {
         "range": 500,
         "projectile_count": 2,
         "aim_line": False,
-        "aim_line_color": (0, 255, 0),
+        "aim_line_colors": ((255, 215, 70), (255, 50, 35)),    # aim line turns from the first to the second color while charging (warm: enemy telegraph)
+        "aim_line_width": 1,    # width of the aim line in pixels
         "muzzle_animation": "muzzle_blast",    # preset in ANIMATION_DEFINITIONS, None for none
         "muzzle_offset": 35,    # distance of the effect from the owner's center in pixels
         "charge_animation": "bullet_gather",    # forming projectile while charging, preset in ANIMATION_DEFINITIONS, None for none
@@ -54,7 +55,8 @@ WEAPON_DEFINITIONS = {
         "range": 500,
         "projectile_count": 1,
         "aim_line": True,
-        "aim_line_color": (0, 255, 0),
+        "aim_line_colors": ((255, 255, 50), (255, 50, 50)),    # aim line turns from the first to the second color while charging (warm: enemy telegraph)
+        "aim_line_width": 1,    # width of the aim line in pixels
         "muzzle_animation": "muzzle_blast",    # preset in ANIMATION_DEFINITIONS, None for none
         "muzzle_offset": 38,    # distance of the effect from the owner's center in pixels
         "charge_animation": "bullet_gather",    # forming projectile while charging, preset in ANIMATION_DEFINITIONS, None for none
@@ -92,7 +94,8 @@ WEAPON_DEFINITIONS = {
         "range": 75,
         "projectile_count": 1,
         "aim_line": False,
-        "aim_line_color": (0, 255, 0),
+        "aim_line_colors": ((255, 215, 70), (255, 50, 35)),    # aim line turns from the first to the second color while charging (warm: enemy telegraph)
+        "aim_line_width": 1,    # width of the aim line in pixels
         "muzzle_animation": None,    # preset in ANIMATION_DEFINITIONS, None for none
         "muzzle_offset": 0,    # distance of the effect from the owner's center in pixels
         "charge_animation": None,    # forming projectile while charging, preset in ANIMATION_DEFINITIONS, None for none
@@ -108,6 +111,7 @@ WEAPON_DEFINITIONS = {
             "hexagon": {"radius": 55},
         },
         "projectile_lifetime": 0.5,
+        "projectile_ring_width": 2,    # wave: width of the ring in pixels
         "projectile_style": "enemy",
     },
 }

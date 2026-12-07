@@ -1,6 +1,7 @@
 import math
 import pygame
 from game.data.projectiles import PROJECTILE_STYLES
+from game.systems.graphics import soften
 
 
 class Blast(pygame.sprite.Sprite):
@@ -56,8 +57,7 @@ class Blast(pygame.sprite.Sprite):
                 upper.append((padding + t * total, middle - half_width))
             lower = [(x, 2 * middle - y) for x, y in reversed(upper)]
             pygame.draw.polygon(image, color, upper + lower)
-            small = (max(1, size[0] // blur), max(1, size[1] // blur))
-            image = pygame.transform.smoothscale(pygame.transform.smoothscale(image, small), size)
+            image = soften(image, blur)
             cls.images[key] = image
         return cls.images[key]
 

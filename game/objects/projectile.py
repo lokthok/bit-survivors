@@ -8,6 +8,7 @@ from game.objects.animation import Animation
 from game.objects.haze import Haze
 from game.objects.game_object import GameObject
 from game.systems.shapes import SHAPES, Circle, Rectangle, shrink
+from game.systems.graphics import soften
 
 
 class Projectile(GameObject):
@@ -35,6 +36,8 @@ class Projectile(GameObject):
         self.color = PROJECTILE_STYLES[self.style]["color"]
         self.scale = 1
         self.hit_targets = set()
+        self.lifetime = definition["projectile_lifetime"]
+        self.age = 0
         self.harmless = False    # True: only a visual from now on, the hit check skips it
 
 
@@ -44,6 +47,12 @@ class Projectile(GameObject):
             return
         self.hit_targets.add(target)
         target.take_damage(self.damage, self)
+
+
+    def advance_age(self, dt):
+        # Ages the projectile by dt. True once its lifetime is over; what happens then is up to the subclass.
+        self.age += dt
+        return self.age >= self.lifetime
 
 
     def scale_shape(self, scale):
@@ -59,7 +68,6 @@ class Bullet(Projectile):
         super().__init__(weapon, target)
         self.speed = weapon.definition["projectile_speed"]
         self.turn_rate = weapon.definition["projectile_turn_rate"]
-        self.lifetime = weapon.definition["projectile_lifetime"]
         self.expire_animation = weapon.definition["projectile_expire_animation"]
         self.hit_animation = weapon.definition["projectile_hit_animation"]
         self.kill_animation = weapon.definition["projectile_kill_animation"]
@@ -69,7 +77,6 @@ class Bullet(Projectile):
         self.pieces_emitted = 0
         self.homing_time = weapon.definition["projectile_homing_time"]
         self.homing = True    # steers towards the target; once False, it stays False
-        self.age = 0
         direction = (target.position - self.position)
         if direction.length() == 0:
             self.direction = pygame.Vector2(0,-1)
@@ -78,8 +85,7 @@ class Bullet(Projectile):
 
 
     def update(self, dt):
-        self.age += dt
-        if self.age >= self.lifetime:
+        if self.advance_age(dt):
             self.expire()
             return
         step = self.speed * dt
@@ -177,14 +183,12 @@ class Wave(Projectile):
 
     def __init__(self, weapon, target):
         super().__init__(weapon, target)
-        self.lifetime = weapon.definition["projectile_lifetime"]
-        self.age = 0
+        self.ring_width = weapon.definition["projectile_ring_width"]
         self.scale_shape(self.MIN_SCALE)
 
 
     def update(self, dt):
-        self.age += dt
-        if self.age >= self.lifetime:
+        if self.advance_age(dt):
             self.kill()
             return
         self.position = self.owner.position.copy()
@@ -192,7 +196,22 @@ class Wave(Projectile):
 
 
     def draw(self, screen, offset):
-        self.draw_shape(screen, offset, self.color, 2)
+        # Ring from two shapes, not a line: the shape in the projectile color, the shape shrunk by ring_width
+        # punched out (transparent). Drawn larger by PROJECTILE_SUPERSAMPLING and shrunk with smoothing.
+        # Rendered every frame, because the wave grows.
+        factor = c.PROJECTILE_SUPERSAMPLING
+        shape = self.shape_class(**{key: value * self.scale * factor for key, value in self.shape_values.items()})
+        width = self.ring_width * factor
+        size = math.ceil(2 * shape.bounding_radius) + 2 * factor
+        size = math.ceil(size / factor) * factor    # whole multiple, so shrinking does not distort
+        center = pygame.Vector2(size / 2, size / 2)
+        layer = pygame.Surface((size, size), pygame.SRCALPHA)
+        layer.fill((*pygame.Color(self.color)[:3], 0))    # transparent in the ring color: no dark seam when shrinking
+        draw_filled(layer, shape, center, self.color)
+        if shape.bounding_radius > width:
+            draw_filled(layer, shrink(shape, width), center, (*pygame.Color(self.color)[:3], 0))
+        image = pygame.transform.smoothscale(layer, (size // factor, size // factor))
+        screen.blit(image, image.get_rect(center=self.screen_position(offset)))
 
 
 projectile_images = {}    # (shape name, shape values, style, tail) -> (body, gloss) at full size, pointing right
@@ -292,13 +311,6 @@ def draw_filled(surface, shape, center, color):
         pygame.draw.circle(surface, color, center, shape.radius)
     else:
         pygame.draw.polygon(surface, color, shape.get_points(center))
-
-
-def soften(surface, amount):
-    # Blur: shrink by amount, enlarge again with smoothing.
-    width, height = surface.get_size()
-    small = (max(1, width // amount), max(1, height // amount))
-    return pygame.transform.smoothscale(pygame.transform.smoothscale(surface, small), (width, height))
 
 
 PROJECTILES = {

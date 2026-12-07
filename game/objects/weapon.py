@@ -1,5 +1,6 @@
 import random
 import pygame
+import pygame.gfxdraw
 from game import config as c
 from game.data.weapons import WEAPON_DEFINITIONS
 from game.systems.presets import get_preset
@@ -32,7 +33,8 @@ class Weapon:
         self.projectile_count = definition["projectile_count"]
         self.debug_color = c.DEBUG_COLOR
         self.aim_line = definition["aim_line"]
-        self.aim_line_color = definition["aim_line_color"]
+        self.aim_line_colors = definition["aim_line_colors"]
+        self.aim_line_width = definition["aim_line_width"]
         self.muzzle_animation = definition["muzzle_animation"]
         self.muzzle_offset = definition["muzzle_offset"]
         self.charge_animation = definition["charge_animation"]
@@ -141,7 +143,28 @@ class Weapon:
         # Below everything else: aim lines.
         if self.aim_line and self.state == "charging":
             for target in self.chosen_targets:
-                pygame.draw.line(screen, self.aim_line_color, self.owner.position + offset, target.position + offset, 1)
+                self.draw_aim_line(screen, offset, target)
+
+
+    AIM_GLOW = ((3, 50), (1, 100))    # aim line layers: (width as multiple of aim_line_width, opacity), wide and faint first
+
+    def draw_aim_line(self, screen, offset, target):
+        # Long, thin rectangles from the owner to the target, not a line: filled shapes with smoothed edges.
+        # A wide, faint one below a narrow, strong one looks soft without blurring every frame.
+        # The color goes from the first to the second of aim_line_colors while charging (e.g. yellow to red).
+        start = self.owner.position + offset
+        end = target.position + offset
+        along = end - start
+        if along.length() == 0:
+            return
+        progress = 1 - self.timer / self.charge_time if self.charge_time > 0 else 1
+        first, second = self.aim_line_colors
+        color = [round(a + (b - a) * progress) for a, b in zip(first, second)]
+        for width_factor, opacity in self.AIM_GLOW:
+            side = along.normalize().rotate(90) * (self.aim_line_width * width_factor / 2)
+            points = [(round(p.x), round(p.y)) for p in (start + side, end + side, end - side, start - side)]
+            pygame.gfxdraw.filled_polygon(screen, points, (*color, opacity))
+            pygame.gfxdraw.aapolygon(screen, points, (*color, opacity))
 
 
     def draw_front(self, screen, offset):

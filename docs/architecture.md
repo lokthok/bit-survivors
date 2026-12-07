@@ -34,6 +34,7 @@ game/
     ai.py               KI-Klassen (Bewegung, liest Waffenzustand), AI_TYPES ordnet ai_type der Klasse zu
     effects.py          Effekte bei Ereignissen (z. B. on_death), EFFECTS ordnet den Namen der Funktion zu
     presets.py          get_preset(): Voreinstellung aus ANIMATION_DEFINITIONS holen und ihren Typ prüfen
+    graphics.py         soften(): Weichzeichnen durch Verkleinern und geglättetes Vergrößern
 assets/                 Schriften, Grafiken, Sounds
 ```
 

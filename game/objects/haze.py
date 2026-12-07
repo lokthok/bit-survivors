@@ -1,4 +1,5 @@
 import pygame
+from game.systems.graphics import soften
 
 
 class Haze(pygame.sprite.Sprite):
@@ -32,9 +33,7 @@ class Haze(pygame.sprite.Sprite):
             side = size + 2 * padding
             image = pygame.Surface((side, side))
             image.fill(color, pygame.Rect(padding, padding, size, size))
-            small = max(1, side // blur)
-            for _ in range(2):
-                image = pygame.transform.smoothscale(pygame.transform.smoothscale(image, (small, small)), (side, side))
+            image = soften(image, blur, passes=2)
             cls.images[key] = image
         return cls.images[key]
 
