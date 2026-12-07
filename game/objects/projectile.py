@@ -1,10 +1,13 @@
+import math
 import random
 import pygame
+from game import config as c
 from game.data.animations import ANIMATION_DEFINITIONS
+from game.data.projectiles import PROJECTILE_STYLES
 from game.objects.animation import Animation
 from game.objects.haze import Haze
 from game.objects.game_object import GameObject
-from game.systems.shapes import SHAPES
+from game.systems.shapes import SHAPES, Circle, Rectangle, shrink
 
 
 class Projectile(GameObject):
@@ -28,7 +31,9 @@ class Projectile(GameObject):
         self.tags = set(weapon.tags)
         self.target_tags = set(owner.target_tags)
         self.reach = set(weapon.reach)
-        self.color = definition["projectile_color"]
+        self.style = definition["projectile_style"]
+        self.color = PROJECTILE_STYLES[self.style]["color"]
+        self.scale = 1
         self.hit_targets = set()
         self.harmless = False    # True: only a visual from now on, the hit check skips it
 
@@ -43,6 +48,7 @@ class Projectile(GameObject):
 
     def scale_shape(self, scale):
         # Shape (and hitbox) at scale times the size from the entry.
+        self.scale = scale
         self.shape = self.shape_class(**{key: value * scale for key, value in self.shape_values.items()})
 
 
@@ -141,7 +147,8 @@ class Bullet(Projectile):
 
 
     def draw(self, screen, offset):
-        self.draw_shape(screen, offset, self.color)
+        image = get_projectile_image(self.weapon.definition, self.scale)
+        screen.blit(image, image.get_rect(center=self.screen_position(offset)))
 
 
     def on_hit(self, target):
@@ -179,6 +186,77 @@ class Wave(Projectile):
 
     def draw(self, screen, offset):
         self.draw_shape(screen, offset, self.color, 2)
+
+
+projectile_images = {}    # (shape name, shape values, style) -> image at full size
+
+
+def get_projectile_image(definition, scale=1):
+    # Image of a weapon's projectile (projectile_shape, projectile_shapes, projectile_style), rendered once,
+    # then reused by every projectile of that kind. scale < 1 shrinks it (dissolving bullet, forming bullet).
+    shape_name = definition["projectile_shape"]
+    values = definition["projectile_shapes"][shape_name]
+    key = (shape_name, tuple(sorted(values.items())), definition["projectile_style"])
+    if key not in projectile_images:
+        projectile_images[key] = render_projectile(SHAPES[shape_name], values, PROJECTILE_STYLES[definition["projectile_style"]])
+    image = projectile_images[key]
+    if scale >= 1:
+        return image
+    side = max(1, round(image.get_width() * scale))
+    return pygame.transform.smoothscale(image, (side, side))
+
+
+def render_projectile(shape_class, values, style):
+    # Built from stacked shapes, larger by PROJECTILE_SUPERSAMPLING, then shrunk with smoothing:
+    # 1. shadow: the shape grown by PROJECTILE_SHADOW_WIDTH in black, blurred, so it fades outwards
+    # 2. gradient: the shape shrunk step by step (shrink), each step a bit closer to center_color
+    # 3. gloss spot: a small white circle up left, blurred
+    factor = c.PROJECTILE_SUPERSAMPLING
+    shape = shape_class(**{key: value * factor for key, value in values.items()})
+    shadow_width = c.PROJECTILE_SHADOW_WIDTH * factor
+    size = math.ceil(2 * (shape.bounding_radius + 2 * shadow_width))
+    size = math.ceil(size / factor) * factor    # whole multiple, so shrinking does not distort
+    center = pygame.Vector2(size / 2, size / 2)
+    image = pygame.Surface((size, size), pygame.SRCALPHA)
+
+    if style["shadow"] > 0:
+        shadow = pygame.Surface((size, size), pygame.SRCALPHA)
+        draw_filled(shadow, shrink(shape, -shadow_width), center, (0, 0, 0, round(255 * style["shadow"])))
+        image.blit(soften(shadow, shadow_width), (0, 0))
+
+    if isinstance(shape, Circle):
+        inradius = shape.radius
+    elif isinstance(shape, Rectangle):
+        inradius = min(shape.width, shape.height) / 2
+    else:
+        inradius = shape.radius * math.cos(math.pi / shape.corner_count)
+    steps = max(1, math.floor(inradius))
+    for step in range(steps):
+        t = step / steps    # 0 at the edge, almost 1 in the center
+        color = [round(edge + (middle - edge) * t) for edge, middle in zip(style["edge_color"], style["center_color"])]
+        draw_filled(image, shrink(shape, step), center, color)
+
+    if style["highlight"] > 0:
+        gloss = pygame.Surface((size, size), pygame.SRCALPHA)
+        spot = center + pygame.Vector2(-0.35, -0.35) * inradius
+        pygame.draw.circle(gloss, (255, 255, 255, round(255 * style["highlight"])), spot, inradius * 0.3)
+        image.blit(soften(gloss, max(2, round(inradius * 0.3))), (0, 0))
+
+    return pygame.transform.smoothscale(image, (size // factor, size // factor))
+
+
+def draw_filled(surface, shape, center, color):
+    if isinstance(shape, Circle):
+        pygame.draw.circle(surface, color, center, shape.radius)
+    else:
+        pygame.draw.polygon(surface, color, shape.get_points(center))
+
+
+def soften(surface, amount):
+    # Blur: shrink by amount, enlarge again with smoothing.
+    width, height = surface.get_size()
+    small = (max(1, width // amount), max(1, height // amount))
+    return pygame.transform.smoothscale(pygame.transform.smoothscale(surface, small), (width, height))
 
 
 PROJECTILES = {

@@ -1,5 +1,6 @@
 import math
 import pygame
+from game.data.projectiles import PROJECTILE_STYLES
 
 
 class Blast(pygame.sprite.Sprite):
@@ -25,15 +26,16 @@ class Blast(pygame.sprite.Sprite):
         self.wobble = values["wobble"]
         self.wobble_speed = values["wobble_speed"]
         self.age = 0
-        self.image = self.get_image(values)
+        self.image = self.get_image(values, PROJECTILE_STYLES[weapon.definition["projectile_style"]]["effect_color"])
 
 
     @classmethod
-    def get_image(cls, values):
+    def get_image(cls, values, color):
         # Cone pointing right, base on the left, tip on the right, soft edges.
         # Drawn sharp, then shrunk and enlarged again with smoothscale: that blurs the edges.
         # The long sides bend inwards: the half width shrinks with (1 - t) ** curve along the cone (t: 0 base, 1 tip).
-        key = (values["length"], values["inset"], values["width"], values["curve"], values["color"], values["blur"])
+        # color comes from the weapon's projectile style (effect_color), so enemy and player blasts differ.
+        key = (values["length"], values["inset"], values["width"], values["curve"], color, values["blur"])
         if key not in cls.images:
             blur = values["blur"]
             padding = blur * 2
@@ -48,7 +50,7 @@ class Blast(pygame.sprite.Sprite):
                 half_width = values["width"] / 2 * (1 - t) ** values["curve"]
                 upper.append((padding + t * total, middle - half_width))
             lower = [(x, 2 * middle - y) for x, y in reversed(upper)]
-            pygame.draw.polygon(image, values["color"], upper + lower)
+            pygame.draw.polygon(image, color, upper + lower)
             small = (max(1, size[0] // blur), max(1, size[1] // blur))
             image = pygame.transform.smoothscale(pygame.transform.smoothscale(image, small), size)
             cls.images[key] = image

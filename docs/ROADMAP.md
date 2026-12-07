@@ -11,8 +11,10 @@ Grundsatz Effektbudget: Effekte haben eine Rangfolge. Oben steht, was spielrelev
 - [ ] Mündungseffekt, Rest
   - [ ] Druckwelle auf die Kugel statt auf das Ziel ausrichten (die lenkende Kugel weicht von der Linie Träger–Ziel ab)
   - [ ] Art des Effekts in der Voreinstellung (`type`), ein Dictionary ordnet sie der Klasse zu, wie bei `PROJECTILES`; `ANIMATION_DEFINITIONS` enthält jetzt Partikel-, Blast-, Gather- und Trail-Voreinstellungen
-- [ ] Projektile wie Gegner geglättet und einmal pro Typ vorgerendert; gerichtete Projektile (z. B. Raketen) zeigen in Flugrichtung, das gedrehte Bild kommt aus einem Zwischenspeicher in festen Winkelschritten statt jeden Frame neu
-- [ ] Rand für alle Formen: zwei gefüllte Formen übereinander, außen die Randfarbe, innen die Füllung, nach innen um die Randbreite verkleinert (nicht skaliert, sonst wird der Rand beim Rechteck ungleich); zuerst für Projektile (`projectile_border_color`, `projectile_border_width` im Eintrag der Waffe)
+- [ ] Gerichtete Projektile (z. B. Raketen) zeigen in Flugrichtung; das gedrehte Bild kommt aus einem Zwischenspeicher in festen Winkelschritten statt jeden Frame neu. Erst nötig, wenn es ein nicht rundes Projektil gibt
+- [ ] Prüfen, ob noch etwas mit Linien statt mit gestapelten Formen gezeichnet wird (Grundsatz „Gestalten mit Formen“ in `docs/architecture.md`); Gegner und Spieler nutzen ihn schon
+- [ ] `soften()` aus `projectile.py` als gemeinsames Werkzeug nach `systems/`, `Blast` und `Haze` benutzen es dann auch
+- [ ] Spieler dreht sich sichtbar weich statt in 8 harten Schritten: eigene Blickrichtung fürs Zeichnen, die mit fester Drehgeschwindigkeit der Bewegungsrichtung folgt; Steuerung und Bewegung bleiben unverändert
 - [ ] `lifetime` und `age` von `Bullet` und `Wave` nach `Projectile` verschieben, beide nutzen dieselbe Alterung
 
 ## Später (grob, Reihenfolge offen)
@@ -23,7 +25,7 @@ Grundsatz Effektbudget: Effekte haben eine Rangfolge. Oben steht, was spielrelev
 - Weitere Effekte für `on_death` und andere Ereignisse: Mine, Explosion, Projektile in alle Richtungen
 - Schadensmodell: Gegner zeigen ihren Zustand in Stufen (z. B. voll, ab 1/3 Schaden erste Risse, ab 2/3 abgebrochene Ecken und bröckelige Kanten); ein vorgerendertes Bild pro Typ und Stufe. Gegner können auch angeschlagen spawnen, mit weniger als vollen Lebenspunkten
 - Einschlagwinkel: Splitter um die an der getroffenen Kante gespiegelte Flugrichtung (Normale aus `collide()`); flacher Treffer gleitet nach hinten weg, senkrechter prallt zurück und streut zu beiden Seiten. Haken: Schnelle Kugeln stecken beim Erkennen schon im Gegner, die kürzeste Schiebung zeigt dann manchmal durch die falsche Kante; die Kante deshalb über die Position im vorigen Frame bestimmen
-- Farbkonzept: Gegner und Level gedämpft, kräftige Farben für Spieler und Projektile; Gegnerprojektile in einer festen Farbe; Form und Farbe von Bit und Byte festlegen
+- Farbkonzept, Rest: Gegner und Level gedämpft; Form und Farbe von Bit und Byte festlegen; Elementfarben für Spielerangriffe (z. B. Gift grün) im Rahmen von warm gegen kühl; eventuell umschaltbarer Farbsatz bei Farbsehschwäche. Grundlagen stehen in `docs/architecture.md`, „Farbkonzept“
 - Testraum (Shooting Range): eigene Map mit Gegnern auf festen Bahnen, z. B. hoch und runter, um Projektilverhalten wie die Drehrate sichtbar zu prüfen
 - Map-Abschluss über Fortschrittsleiste, HUD, minimaler Run aus mehreren Maps
 - Event-System; darauf aufbauend Sound: Ereignisse (Treffer, Tod, Abschuss, Einschlag) lösen Soundeffekte aus

@@ -1,4 +1,6 @@
 # Enemy types. Key: type name. Enemy builds itself from its entry.
+# Colors follow the color concept in docs/architecture.md ("Farbkonzept"): the border is clearly brighter than the core;
+# enemy attacks use the warm projectile style "enemy" (data/projectiles.py).
 
 ENEMY_DEFINITIONS = {
     "bit": {

@@ -3,10 +3,10 @@ import pygame
 from game import config as c
 from game.data.weapons import WEAPON_DEFINITIONS
 from game.data.animations import ANIMATION_DEFINITIONS
+from game.data.projectiles import PROJECTILE_STYLES
 from game.objects.game_object import GameObject
-from game.objects.projectile import PROJECTILES
+from game.objects.projectile import PROJECTILES, get_projectile_image
 from game.systems.combat import can_hit
-from game.systems.shapes import SHAPES, Circle
 from game.objects.blast import Blast
 
 
@@ -35,9 +35,6 @@ class Weapon:
         self.muzzle_animation = definition["muzzle_animation"]
         self.muzzle_offset = definition["muzzle_offset"]
         self.charge_animation = definition["charge_animation"]
-        self.projectile_shape_class = SHAPES[definition["projectile_shape"]]
-        self.projectile_shape_values = definition["projectile_shapes"][definition["projectile_shape"]]
-        self.projectile_color = definition["projectile_color"]
 
         self.state = "ready"
         self.timer = 0
@@ -114,7 +111,7 @@ class Weapon:
                 start = pygame.Vector2(random.uniform(*values["distance"]), 0).rotate(random.uniform(0, 360))
                 size = random.randint(*values["size"])
                 image = pygame.Surface((size, size))
-                image.fill(values["color"])
+                image.fill(PROJECTILE_STYLES[self.definition["projectile_style"]]["effect_color"])
                 pieces.append((start, image))
             self.gather_pieces.append(pieces)
 
@@ -163,13 +160,10 @@ class Weapon:
         # The projectile forming at the muzzle while charging: grows from nothing to full size.
         # Only a drawing, no hitbox. The muzzle follows owner and target every frame.
         progress = 1 - self.timer / self.charge_time
-        shape = self.projectile_shape_class(**{key: value * progress for key, value in self.projectile_shape_values.items()})
+        image = get_projectile_image(self.definition, max(progress, 0.01))
         position, _ = self.muzzle(target)
         center = pygame.Vector2(round(position.x), round(position.y)) + offset
-        if isinstance(shape, Circle):
-            pygame.draw.circle(screen, self.projectile_color, center, shape.radius)
-        else:
-            pygame.draw.polygon(screen, self.projectile_color, shape.get_points(center))
+        screen.blit(image, image.get_rect(center=center))
 
     def draw_debug(self, screen, offset):
         pygame.draw.circle(screen, self.debug_color, self.owner.position + offset, self.range, 1)

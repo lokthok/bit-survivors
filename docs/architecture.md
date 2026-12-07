@@ -10,6 +10,7 @@ game/
   data/                 nur Definitionen (Dictionaries), keine Logik
     enemies.py          ENEMY_DEFINITIONS
     weapons.py          WEAPON_DEFINITIONS
+    projectiles.py      PROJECTILE_STYLES: Aussehen der Projektile (Gegner warm, Spieler kühl)
     players.py          PLAYER_DEFINITION
     maps.py             MAP_DEFINITIONS
     animations.py       ANIMATION_DEFINITIONS: Voreinstellungen für Animationen (z. B. crumble_small)
@@ -71,14 +72,30 @@ Jede Klasse hat ein Klassenattribut `containers`. Neue Exemplare tragen sich dar
 - Gezeichnet wird bei gerundeter Position plus ganzzahligem Offset, damit nichts gegeneinander zittert.
 - Der Spieler wird jeden Frame geglättet neu gezeichnet (Supersampling), weil er sich dreht.
 - Gegner werden einmal pro Typ vorgerendert und danach nur noch geblittet (`Enemy.images`). `ENEMY_RENDER_MODE` in `config.py` wählt `"smooth"` (wie der Spieler) oder `"pixel"` (kleiner zeichnen, ohne Glättung vergrößern, Pixelgröße `ENEMY_PIXEL_SIZE` für alle Gegner gleich).
-- Projektile und Raster werden pixelgenau gezeichnet.
+- Projektile werden einmal pro Form und Stil vorgerendert (`get_projectile_image()` in `projectile.py`, Supersampling `PROJECTILE_SUPERSAMPLING`): weicher Schatten, radialer Verlauf aus gestapelten, mit `shrink()` verkleinerten Formen, weichgezeichneter Glanzpunkt oben links. Schrumpfende Projektile (Auflösen, Formphase) skalieren das fertige Bild. Das Raster wird pixelgenau gezeichnet.
 - Der Rand von Gegnern besteht aus zwei gefüllten Formen: die volle Form in der Randfarbe, darüber die um `ENEMY_LINE_WIDTH` geschrumpfte Form (`shrink()` in `shapes.py`) in der Füllfarbe. Der Rand liegt dadurch ganz innerhalb der Hitbox.
 - Trefferfeedback: Ein getroffener Gegner wechselt für `HIT_FLASH_DURATION` seine Farben. Das Bild dafür wird wie das normale einmal pro Typ vorgerendert und ersetzt es während des Effekts. Ein neuer Treffer startet den Effekt neu. `HIT_FLASH_MODE` wählt die Art:
   - `"swap"` (Standard): Rand und Kern tauschen ihre Farben.
   - `"invert"`: Jede Farbe `c` wird zu `255 - c`.
   - `"fixed"`: Rand in `HIT_FLASH_BORDER_COLOR`, Kern in `HIT_FLASH_CORE_COLOR`, für alle Gegner gleich.
-- Farbregel: Bei allem, was getroffen werden kann (Gegner, Destructibles), ist der Rand deutlich heller als der Kern. Sonst ist der Farbtausch beim Treffer kaum zu sehen.
+- Farbregel: Bei allem, was getroffen werden kann (Gegner, Destructibles), ist der Rand deutlich heller als der Kern. Sonst ist der Farbtausch beim Treffer kaum zu sehen. Weitere Regeln im Abschnitt „Farbkonzept“.
 - Der Spieler ist ein Sechseck, seine Hitbox ist der Inkreis. Er ist das einzige Objekt, das sich dreht.
+
+## Farbkonzept
+
+Verbindliche Quelle für Farben. Kommentare in `data/` verweisen hierher.
+
+- **Freund und Feind über warm und kühl:** Angriffe von Gegnern sind warm (innen dunkles Rot, zum Rand Gold: glühende Energiekugel mit hellem Rand), Angriffe des Spielers kühl (Türkis mit deutlichem Grünstich, nie reines Blau; heller Kern). Projektile unterscheiden sich sonst über Form und Verhalten, nicht über weitere Farben.
+- **Ein Stil pro Seite:** `PROJECTILE_STYLES` in `data/projectiles.py` hat die Stile `"enemy"` und `"player"`; jede Waffe nennt ihren Stil in `projectile_style`. Der Stil liefert auch die Farbe von Schweif, Bröseln und Einschlag (`color`) und die helle Tönung der Effekte um den Schuss (`effect_color`: einfliegende Stücke, Druckwelle). Neue Waffen bekommen keine eigenen Farben, sondern einen der Stile.
+- **Gewichtung nach dem Effektbudget:** Gegnerprojektile sind spielrelevant und dürfen satt und auffällig sein, die eigenen Schüsse sind Rückmeldung und bleiben dezenter.
+- **Helle Level:** Jedes Projektil hat einen weichen, dunklen Schatten (`shadow`). Auf dunklem Grund ist er unsichtbar, auf hellem Grund trennt er das Projektil vom Hintergrund. Kein harter Comic-Rand.
+- **Plastizität:** Radialer Verlauf von `center_color` zu `edge_color` und ein weicher Glanzpunkt oben links (`highlight`).
+- **Gegner und Spieler:** Rand deutlich heller als der Kern (siehe Farbregel oben). Orange ist die Akzentfarbe des Spielers (Spitze des Sechsecks).
+- **Farbsehschwäche:** vorerst nicht berücksichtigt; später eventuell ein umschaltbarer Farbsatz.
+
+## Gestalten mit Formen
+
+Alles Sichtbare wird aus gefüllten Formen gebaut, die übereinander liegen (volle Form, darüber verkleinerte Formen über `shrink()`), nicht aus Linien. Linien überlappen an den Ecken nicht sauber und ragen halb über die Form hinaus. Beispiele: Rand von Spieler und Gegnern, Verlauf der Projektile, Druckwelle.
 
 ## Formen und Kollision
 

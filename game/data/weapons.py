@@ -1,5 +1,7 @@
 # Weapon types. Key: weapon name.
 # The weapon handles timing, range and targets. It creates projectiles of projectile_type.
+# Look of the projectiles: projectile_style names a style in PROJECTILE_STYLES (data/projectiles.py).
+# Color concept (docs/architecture.md, "Farbkonzept"): enemy weapons use "enemy" (warm), player weapons "player" (cool).
 
 WEAPON_DEFINITIONS = {
     "rifle": {
@@ -37,7 +39,7 @@ WEAPON_DEFINITIONS = {
         "projectile_hit_animation": "bullet_impact",    # preset in ANIMATION_DEFINITIONS, None for none
         "projectile_kill_animation": "bullet_pierce",    # instead of the hit animation when the hit kills
         "projectile_trail_animation": "bullet_trail",    # preset in ANIMATION_DEFINITIONS, None for none
-        "projectile_color": "papayawhip",
+        "projectile_style": "player",
     },
     "rifle_enemy": {
         "projectile_type": "bullet",
@@ -66,15 +68,15 @@ WEAPON_DEFINITIONS = {
             "hexagon": {"radius": 6},
         },
         "projectile_speed": 400,
-        "projectile_turn_rate": 180,
-        "projectile_homing_time": 1.0,    # seconds of steering after the shot, None = until the end
-        "projectile_lifetime": 3.0,
+        "projectile_turn_rate": 120,
+        "projectile_homing_time": 5.0,    # seconds of steering after the shot, None = until the end
+        "projectile_lifetime": 10.0,
         "projectile_expire_animation": "bullet_decay",    # preset in ANIMATION_DEFINITIONS, None for none
         "projectile_dissolve_time": 0.15,    # seconds before the end in which it dissolves, 0 = all at once
         "projectile_hit_animation": "bullet_impact",    # preset in ANIMATION_DEFINITIONS, None for none
         "projectile_kill_animation": "bullet_pierce",    # instead of the hit animation when the hit kills
         "projectile_trail_animation": "bullet_trail",    # preset in ANIMATION_DEFINITIONS, None for none
-        "projectile_color": "papayawhip",
+        "projectile_style": "enemy",
     },
     "wave": {
         "projectile_type": "wave",
@@ -103,6 +105,6 @@ WEAPON_DEFINITIONS = {
             "hexagon": {"radius": 55},
         },
         "projectile_lifetime": 0.5,
-        "projectile_color": (50, 150, 200),
+        "projectile_style": "enemy",
     },
 }

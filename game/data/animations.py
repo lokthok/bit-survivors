@@ -14,7 +14,7 @@ ANIMATION_DEFINITIONS = {
     # Blast (soft cone from the muzzle in shot direction, added onto the screen):
     # length: ahead of the muzzle, inset: base behind the muzzle (inside the owner), width: at the base, in pixels;
     # curve: how much the long sides bend inwards (1 = straight triangle, higher = thinner towards the tip);
-    # color: brightest color, blur: softness of the edges (higher = softer), intensity: share of color at the start,
+    # color: effect_color of the weapon's projectile style, blur: softness of the edges (higher = softer), intensity: share of color at the start,
     # lifetime: seconds, grow_from: start length as share of the full length, wobble: max change of the width
     # (0.15 = 15 %), wobble_speed: speed of the wavering in radians per second.
     "muzzle_blast": {
@@ -22,7 +22,6 @@ ANIMATION_DEFINITIONS = {
         "inset": 15,
         "width": 14,
         "curve": 2,
-        "color": (200, 225, 255),
         "blur": 4,
         "intensity": 0.65,
         "lifetime": 0.15,
@@ -32,13 +31,12 @@ ANIMATION_DEFINITIONS = {
     },
     # Gather (pieces flying into the muzzle while the projectile forms, timed by charge_time): count, size in pixels
     # (min, max), distance: start distance from the muzzle in pixels (min, max), fade_in: share of charge_time
-    # in which the pieces fade in, color, opacity: 0 invisible to 1 opaque.
+    # in which the pieces fade in, opacity: 0 invisible to 1 opaque; color: effect_color of the projectile style.
     "bullet_gather": {
         "count": 5,
         "size": (2, 3),
         "distance": (15, 30),
         "fade_in": 0.3,
-        "color": (200, 225, 255),
         "opacity": 0.5,
     },
     # Trail (soft puffs a bullet leaves behind in its own color, added onto the screen): size of the square before
