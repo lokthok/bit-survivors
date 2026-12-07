@@ -6,6 +6,16 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 
 Grundsatz Effektbudget: Effekte haben eine Rangfolge. Oben steht, was spielrelevant ist (angekündigte Angriffe, Treffer am Spieler), darunter Treffer an Gegnern, unten Kosmetik (Mündung, Schweif). Je weiter unten, desto dezenter; viele einzeln gute Effekte ergeben zusammen sonst nur Matsch.
 
+## Aufräumen (Zeitpunkt und Umfang noch offen)
+
+Ergebnis der Abschlussbesprechung vom 07.12.2026: Der Code ist in gutem Zustand, an diesen Stellen lohnt sich Aufräumen. Vor dem Start festlegen, wann und welche Punkte.
+
+- [ ] `weapon.py` macht zu viel: Takt und Zielwahl bleiben, das Zeichnen während des Aufladens (entstehende Kugel, einfliegende Stücke, Ziellinie) in eine eigene Klasse
+- [ ] `projectile.py` trennen: Verhalten (`Bullet`, `Wave`) bleibt, das Vorrendern der Bilder nach `systems/graphics.py`
+- [ ] Standardwerte für Einträge in `data/` an einer Stelle: Einträge nennen nur, was sie brauchen (die Welle braucht z. B. kein `muzzle_offset` und kein `projectile_tail`), neue Schlüssel brechen keine alten Einträge mehr; dabei die Reihenfolge der Schlüssel vereinheitlichen
+- [ ] Testwerte zurücksetzen (z. B. Lebensdauer und Lenkzeit der Gegner-Rifle), sobald der Testraum steht
+- [ ] Kurzer automatischer Test im Repo: Spiel ohne Fenster einige Sekunden laufen lassen, schlägt bei Absturz fehl
+
 ## Aktuell: Testraum, Event-System, Sound
 
 - [ ] Testraum (Shooting Range): eigene Map mit Gegnern auf festen Bahnen, z. B. hoch und runter, um Projektilverhalten wie die Drehrate sichtbar zu prüfen; Gegner, die nicht sterben oder nach dem Tod neu erscheinen; Spawner der Standard-Map dort pausiert bzw. eigene Map

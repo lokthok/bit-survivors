@@ -47,16 +47,18 @@ Damit das fair bleibt, greifen Gegner nicht über bloße Berührung an, sondern 
 
 ## Aktueller Stand
 
-Meilenstein 1 (Grundgerüst) ist abgeschlossen, an Meilenstein 2 (Kampf) wird gearbeitet. Das Kampfsystem ist datengetrieben: Gegner, Waffen, Spieler und Maps sind Einträge in `game/data/`.
+Meilenstein 1 (Grundgerüst) und Meilenstein 2 (Kampf) sind abgeschlossen. Das Kampfsystem ist datengetrieben: Gegner, Waffen, Spieler, Maps, Projektilstile und Animationen sind Einträge in `game/data/`. Als Nächstes kommen ein Testraum, das Event-System und darauf aufbauend Sound.
 
 - Spielfeld größer als das Fenster, die Kamera folgt dem Spieler und bleibt am Rand stehen
 - Hintergrundraster aus Hex-Zeichen, Werte pro Map
-- Bits spawnen außerhalb des Bildschirms innerhalb der Map, verfolgen den Spieler und schieben sich gegenseitig weg
 - Kollision jeder Form gegen jede Form: Kreis, Rechteck, Dreieck, Fünfeck, Sechseck
 - Trefferregel über Tags (Fraktion, Ebene, Immunität), zentrale Trefferprüfung
+- Zwei Gegner: Bits verfolgen den Spieler und senden nach sichtbarem Aufladen eine Welle aus; Bytes halten Abstand, zielen mit einer Linie, die von Gelb nach Rot wechselt, schießen lenkende Kugeln und zerfallen beim Tod in Bits
 - Die Rifle des Spielers feuert automatisch auf die nächsten Gegner in Reichweite
-- Das Bit bleibt beim Aufladen stehen und sendet eine Welle aus, die den Spieler verletzt
-- Lebenspunkte des Spielers mit Anzeige im Sechseck und kurzer Unverwundbarkeit nach einem Treffer
+- Schüsse kündigen sich an: Während des Aufladens bildet sich die Kugel an der Mündung, beim Abfeuern entsteht eine weiche Druckwelle
+- Farbkonzept: Angriffe der Gegner warm (Rot-Orange nach Gold), Angriffe des Spielers kühl (Türkis); Kugeln mit Verlauf, Glanzpunkt, weichem Schatten und dezentem Schweif; Patronenkugeln, die in Flugrichtung zeigen, sind vorbereitet
+- Rückmeldung bei Treffern: Gegner blinken kurz, Splitter fliegen zurück oder bei einem Kill nach vorn durch, tote Gegner zerbröseln
+- Lebenspunkte des Spielers mit Anzeige im Sechseck und kurzer Unverwundbarkeit nach einem Treffer; der Spieler dreht sich weich in seine Bewegungsrichtung
 
 Alle nächsten Schritte: [docs/ROADMAP.md](docs/ROADMAP.md).
 
