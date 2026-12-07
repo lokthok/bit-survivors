@@ -11,6 +11,36 @@
 # with at most core_spread degrees deviation; count is the number of the other pieces.
 
 ANIMATION_DEFINITIONS = {
+    # Blast (soft cone from the muzzle in shot direction, added onto the screen):
+    # length: ahead of the muzzle, inset: base behind the muzzle (inside the owner), width: at the base, in pixels;
+    # curve: how much the long sides bend inwards (1 = straight triangle, higher = thinner towards the tip);
+    # color: brightest color, blur: softness of the edges (higher = softer), intensity: share of color at the start,
+    # lifetime: seconds, grow_from: start length as share of the full length, wobble: max change of the width
+    # (0.15 = 15 %), wobble_speed: speed of the wavering in radians per second.
+    "muzzle_blast": {
+        "length": 40,
+        "inset": 15,
+        "width": 14,
+        "curve": 2,
+        "color": (200, 225, 255),
+        "blur": 4,
+        "intensity": 0.65,
+        "lifetime": 0.15,
+        "grow_from": 0.4,
+        "wobble": 0.15,
+        "wobble_speed": 60,
+    },
+    # Gather (pieces flying into the muzzle while the projectile forms, timed by charge_time): count, size in pixels
+    # (min, max), distance: start distance from the muzzle in pixels (min, max), fade_in: share of charge_time
+    # in which the pieces fade in, color, opacity: 0 invisible to 1 opaque.
+    "bullet_gather": {
+        "count": 5,
+        "size": (2, 3),
+        "distance": (15, 30),
+        "fade_in": 0.3,
+        "color": (200, 225, 255),
+        "opacity": 0.5,
+    },
     "bullet_impact": {
         "count": 3,
         "size": (3, 4),

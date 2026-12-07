@@ -7,14 +7,17 @@ WEAPON_DEFINITIONS = {
         "tags": {"ranged"},
         "reach": {"grounded", "flying"},
         "line_of_sight": True,
-        "charge_time": 0.0,
+        "charge_time": 0.15,
         "stand_while_charging": False,
-        "cooldown": 1.0,
+        "cooldown": 0.85,
         "damage": 1,
         "range": 500,
         "projectile_count": 5,
         "aim_line": False,
         "aim_line_color": (0, 255, 0),
+        "muzzle_animation": "muzzle_blast",    # preset in ANIMATION_DEFINITIONS, None for none
+        "muzzle_offset": 35,    # distance of the effect from the owner's center in pixels
+        "charge_animation": "bullet_gather",    # forming projectile while charging, preset in ANIMATION_DEFINITIONS, None for none
 
         # Projectile
         "projectile_shape": "circle",
@@ -48,6 +51,9 @@ WEAPON_DEFINITIONS = {
         "projectile_count": 1,
         "aim_line": True,
         "aim_line_color": (0, 255, 0),
+        "muzzle_animation": "muzzle_blast",    # preset in ANIMATION_DEFINITIONS, None for none
+        "muzzle_offset": 38,    # distance of the effect from the owner's center in pixels
+        "charge_animation": "bullet_gather",    # forming projectile while charging, preset in ANIMATION_DEFINITIONS, None for none
 
         # Projectile
         "projectile_shape": "circle",
@@ -81,6 +87,9 @@ WEAPON_DEFINITIONS = {
         "projectile_count": 1,
         "aim_line": False,
         "aim_line_color": (0, 255, 0),
+        "muzzle_animation": None,    # preset in ANIMATION_DEFINITIONS, None for none
+        "muzzle_offset": 0,    # distance of the effect from the owner's center in pixels
+        "charge_animation": None,    # forming projectile while charging, preset in ANIMATION_DEFINITIONS, None for none
 
         # Projectile
         "projectile_shape": "circle",

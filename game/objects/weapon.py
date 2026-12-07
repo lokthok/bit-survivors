@@ -1,9 +1,13 @@
+import random
 import pygame
 from game import config as c
 from game.data.weapons import WEAPON_DEFINITIONS
+from game.data.animations import ANIMATION_DEFINITIONS
 from game.objects.game_object import GameObject
 from game.objects.projectile import PROJECTILES
 from game.systems.combat import can_hit
+from game.systems.shapes import SHAPES, Circle
+from game.objects.blast import Blast
 
 
 class Weapon:
@@ -28,10 +32,17 @@ class Weapon:
         self.debug_color = c.DEBUG_COLOR
         self.aim_line = definition["aim_line"]
         self.aim_line_color = definition["aim_line_color"]
+        self.muzzle_animation = definition["muzzle_animation"]
+        self.muzzle_offset = definition["muzzle_offset"]
+        self.charge_animation = definition["charge_animation"]
+        self.projectile_shape_class = SHAPES[definition["projectile_shape"]]
+        self.projectile_shape_values = definition["projectile_shapes"][definition["projectile_shape"]]
+        self.projectile_color = definition["projectile_color"]
 
         self.state = "ready"
         self.timer = 0
         self.chosen_targets = []
+        self.gather_pieces = []    # per chosen target: list of (start offset from the muzzle, image)
 
 
     @property
@@ -57,6 +68,7 @@ class Weapon:
                 self.chosen_targets = targets
                 self.state = "charging"
                 self.timer = self.charge_time
+                self.start_gather()
 
         if self.state == "charging":
             self.timer -= dt
@@ -77,17 +89,87 @@ class Weapon:
         return in_range[:self.projectile_count]
 
 
+    def muzzle(self, target):
+        # Muzzle position and shot direction towards target: muzzle_offset pixels from the owner's center
+        # on the line to the target. Recalculated on every call, so it follows owner and target.
+        direction = target.position - self.owner.position
+        if direction.length() == 0:
+            direction = pygame.Vector2(0, -1)
+        else:
+            direction = direction.normalize()
+        position = self.owner.position + self.muzzle_offset * direction
+        return position, direction
+
+
+    def start_gather(self):
+        # Pieces for every chosen target, each at a random angle and distance around the muzzle.
+        # Only their offsets are stored: the muzzle moves, the pieces are drawn relative to it.
+        self.gather_pieces = []
+        if self.charge_animation is None:
+            return
+        values = ANIMATION_DEFINITIONS[self.charge_animation]
+        for _ in self.chosen_targets:
+            pieces = []
+            for _ in range(values["count"]):
+                start = pygame.Vector2(random.uniform(*values["distance"]), 0).rotate(random.uniform(0, 360))
+                size = random.randint(*values["size"])
+                image = pygame.Surface((size, size))
+                image.fill(values["color"])
+                pieces.append((start, image))
+            self.gather_pieces.append(pieces)
+
+
     def fire(self):
         for target in self.chosen_targets:
             if target.alive():
+                # Blast first: on the same layer, what is created first is drawn first, so the projectile lies above it
+                if self.muzzle_animation != None:
+                    Blast(self, target, ANIMATION_DEFINITIONS[self.muzzle_animation])
                 self.projectile_class(self, target)
         self.chosen_targets = []
 
 
     def draw(self, screen, offset):
+        # Below everything else: aim lines.
         if self.aim_line and self.state == "charging":
             for target in self.chosen_targets:
                 pygame.draw.line(screen, self.aim_line_color, self.owner.position + offset, target.position + offset, 1)
+
+
+    def draw_front(self, screen, offset):
+        # Above the objects: the projectile forming at the muzzle, so the owner does not cover it.
+        if self.charge_animation is not None and self.state == "charging" and self.charge_time > 0:
+            for target, pieces in zip(self.chosen_targets, self.gather_pieces):
+                self.draw_gather(screen, offset, target, pieces)
+                self.draw_forming(screen, offset, target)
+
+
+    def draw_gather(self, screen, offset, target, pieces):
+        # Pieces fade in around the muzzle and fly into it, arriving when charging is done.
+        progress = 1 - self.timer / self.charge_time
+        values = ANIMATION_DEFINITIONS[self.charge_animation]
+        fade_in = values["fade_in"]
+        visible = 1 if fade_in <= 0 else min(progress / fade_in, 1)
+        alpha = round(255 * values["opacity"] * visible)
+        muzzle, _ = self.muzzle(target)
+        for start, image in pieces:
+            position = muzzle + start * (1 - progress)
+            center = pygame.Vector2(round(position.x), round(position.y)) + offset
+            image.set_alpha(alpha)
+            screen.blit(image, image.get_rect(center=center))
+
+
+    def draw_forming(self, screen, offset, target):
+        # The projectile forming at the muzzle while charging: grows from nothing to full size.
+        # Only a drawing, no hitbox. The muzzle follows owner and target every frame.
+        progress = 1 - self.timer / self.charge_time
+        shape = self.projectile_shape_class(**{key: value * progress for key, value in self.projectile_shape_values.items()})
+        position, _ = self.muzzle(target)
+        center = pygame.Vector2(round(position.x), round(position.y)) + offset
+        if isinstance(shape, Circle):
+            pygame.draw.circle(screen, self.projectile_color, center, shape.radius)
+        else:
+            pygame.draw.polygon(screen, self.projectile_color, shape.get_points(center))
 
     def draw_debug(self, screen, offset):
         pygame.draw.circle(screen, self.debug_color, self.owner.position + offset, self.range, 1)

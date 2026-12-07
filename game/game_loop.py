@@ -7,6 +7,7 @@ from game.objects.player import Player
 from game.objects.enemy import Enemy
 from game.objects.projectile import Projectile
 from game.objects.animation import Animation
+from game.objects.blast import Blast
 from game.systems.camera import Camera
 from game.systems.grid import Grid
 from game.systems.spawner import Spawner
@@ -53,6 +54,10 @@ def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, 
                 weapon.draw(screen, camera_offset)
         for obj in drawable:
             obj.draw(screen, camera_offset)
+        # Weapon displays in front (forming projectiles), above enemies and player
+        for obj in drawable:
+            for weapon in getattr(obj, "weapons", []):
+                weapon.draw_front(screen, camera_offset)
 
         if c.DEBUG:
             for obj in drawable:
@@ -80,6 +85,7 @@ def run_game():
     Enemy.containers = (enemies, updatable, drawable)
     Projectile.containers = (projectiles, updatable, drawable)
     Animation.containers = (updatable, drawable)
+    Blast.containers = (updatable, drawable)
     Spawner.containers = (updatable,)
 
     map_definition = MAP_DEFINITIONS["default"]

@@ -16,7 +16,8 @@ class Projectile(GameObject):
         self.shape_class = SHAPES[definition["projectile_shape"]]
         self.shape_values = definition["projectile_shapes"][definition["projectile_shape"]]
         owner = weapon.owner
-        super().__init__(owner.position.x, owner.position.y, self.shape_class(**self.shape_values))
+        position, _ = weapon.muzzle(target)    # starts at the muzzle, muzzle_offset 0 = owner's center
+        super().__init__(position.x, position.y, self.shape_class(**self.shape_values))
 
         self.weapon = weapon
         self.owner = owner
