@@ -1,6 +1,6 @@
-from game.config import CELL_SIZE
-
 # Map types. Key: map name.
+
+from game.config import CELL_SIZE
 
 MAP_DEFINITIONS = {
     "default": {
@@ -22,7 +22,8 @@ MAP_DEFINITIONS = {
     },
 }
 
-# Background grid variants
+# Further background grid variants, to be copied into a map entry in place of the grid values above.
+
 # Variant "Space"
 # "grid_chars": [" ", ".", ",", "'", "`", "+"],
 # "grid_weights": [40, 8, 4, 3, 2, 1],

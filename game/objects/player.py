@@ -1,6 +1,6 @@
 import pygame
 from game import config as c
-from game.data.players import PLAYER_DEFINITION
+from game.data.player_data import PLAYER_DEFINITION
 from game.objects.game_object import GameObject
 from game.objects.weapon import Weapon
 from game.systems.shapes import SHAPES
@@ -21,11 +21,15 @@ class Player(GameObject):
         super().__init__(x, y, SHAPES[shape_name](**definition["shapes"][shape_name]))
         self.definition = definition
         self.bounds = bounds
-        self.facing = pygame.Vector2(0, -1)    # movement direction, changes at once (8 directions)
-        self.look = pygame.Vector2(0, -1)      # drawn direction, follows facing at turn_speed: smooth turning
+        # Movement
+        # facing: movement direction, changes at once (8 directions).
+        # look: drawn direction, follows facing at turn_speed, so the player turns smoothly.
+        # last_move: actual movement in the last frame.
+        self.facing = pygame.Vector2(0, -1)
+        self.look = pygame.Vector2(0, -1)
         self.turn_speed = definition["turn_speed"]
         self.speed = definition["speed"]
-        self.last_move = pygame.Vector2(0, 0)    # actual movement in the last frame
+        self.last_move = pygame.Vector2(0, 0)
 
         # Combat
         self.max_health = definition["max_health"]

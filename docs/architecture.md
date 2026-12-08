@@ -8,17 +8,18 @@ game/
   config.py             allgemeine Grundwerte: Debug, Fenster, Grafik, Raster, Kamera, Assets
   game_loop.py          Initialisierung, Sprite-Groups, Spielschleife
   data/                 nur Definitionen (Dictionaries), keine Logik
-    enemies.py          ENEMY_DEFINITIONS
-    weapons.py          WEAPON_DEFINITIONS
-    projectiles.py      PROJECTILE_STYLES: Aussehen der Projektile (Gegner warm, Spieler kühl)
-    players.py          PLAYER_DEFINITION
-    maps.py             MAP_DEFINITIONS
-    animations.py       ANIMATION_DEFINITIONS: Voreinstellungen für Animationen (z. B. crumble_small)
+    enemy_data.py       ENEMY_DEFINITIONS
+    weapon_data.py      WEAPON_DEFINITIONS
+    projectile_data.py  PROJECTILE_STYLES: Aussehen der Projektile (Gegner warm, Spieler kühl)
+    player_data.py      PLAYER_DEFINITION
+    map_data.py         MAP_DEFINITIONS
+    animation_data.py   ANIMATION_DEFINITIONS: Voreinstellungen für Animationen (z. B. crumble_small)
   objects/              alles, wovon es Instanzen im Spiel gibt
     game_object.py      GameObject: Basisklasse mit Anmeldung in den Groups, Position, Form, Kollision
     player.py           Player
     enemy.py            Enemy: baut sich aus einem Eintrag in ENEMY_DEFINITIONS
     weapon.py           Weapon: baut sich aus WEAPON_DEFINITIONS, Takt, Reichweite, Zielwahl, erzeugt Projektile
+    charge_display.py   ChargeDisplay: Zeichnen einer Waffe während des Aufladens (Ziellinie, entstehende Kugel, einfliegende Stücke)
     projectile.py       Projectile (Basis), Bullet, Wave; PROJECTILES ordnet projectile_type der Klasse zu
     animation.py        Animation: Partikel ohne Hitbox (z. B. Zerbröseln beim Tod), kein GameObject
     blast.py            Blast: weiche Druckwelle an der Mündung beim Abfeuern, kein GameObject
@@ -34,8 +35,10 @@ game/
     ai.py               KI-Klassen (Bewegung, liest Waffenzustand), AI_TYPES ordnet ai_type der Klasse zu
     effects.py          Effekte bei Ereignissen (z. B. on_death), EFFECTS ordnet den Namen der Funktion zu
     presets.py          get_preset(): Voreinstellung aus ANIMATION_DEFINITIONS holen und ihren Typ prüfen
-    graphics.py         soften(): Weichzeichnen durch Verkleinern und geglättetes Vergrößern
+    graphics.py         soften(): Weichzeichnen durch Verkleinern und geglättetes Vergrößern; draw_filled(); get_projectile_image(): vorgerenderte Projektilbilder
 assets/                 Schriften, Grafiken, Sounds
+tests/
+  smoke_test.py         Rauchtest: Spiel ohne Fenster eine Minute Spielzeit laufen lassen, schlägt bei Absturz fehl
 ```
 
 Drei Ordner, ohne Unterordner: `data/` enthält nur Definitionen für Inhalte (Gegner, Waffen, Spieler, Maps). `objects/` enthält alles, wovon es Instanzen im Spiel gibt. `systems/` enthält alles andere. Neue Gegner und Waffen sind Einträge in `data/`, keine neuen Klassen. `config.py` enthält nur allgemeine Grundwerte.
@@ -52,7 +55,7 @@ Pro Frame:
 4. `block_player(player, enemies)`: Gegner können den Spieler nicht verschieben; läuft er in sie hinein, schiebt er sie mit halber Geschwindigkeit
 5. `check_hits(projectiles, GameObject.all_objects)`: zentrale Trefferprüfung
 6. Kamera folgt dem Spieler, Offset berechnen
-7. Zeichnen: Raster, dann die Anzeigen aller Waffen unter den Objekten (`Weapon.draw()`: Ziellinie), dann `drawable` nach Ebenen: Map, Druckwellen, Projektile und Schweif-Hauche auf 0 (in dieser Reihenfolge, weil innerhalb einer Ebene in Erzeugungsreihenfolge gezeichnet wird), Gegner und Spieler auf 1, Animationen auf 2, dann die Anzeigen aller Waffen über den Objekten (`Weapon.draw_front()`: entstehende Kugel)
+7. Zeichnen: Raster, dann die Anzeigen aller Waffen unter den Objekten (`Weapon.draw()` → `ChargeDisplay.draw()`: Ziellinie), dann `drawable` nach Ebenen: Map, Druckwellen, Projektile und Schweif-Hauche auf 0 (in dieser Reihenfolge, weil innerhalb einer Ebene in Erzeugungsreihenfolge gezeichnet wird), Gegner und Spieler auf 1, Animationen auf 2, dann die Anzeigen aller Waffen über den Objekten (`Weapon.draw_front()` → `ChargeDisplay.draw_front()`: entstehende Kugel)
 8. Bild anzeigen, `dt` aus `clock.tick()`
 
 `dt` ist die vergangene Zeit in Sekunden. Alle Bewegungen und Timer rechnen mit `dt`.
@@ -74,7 +77,7 @@ Jede Klasse hat ein Klassenattribut `containers`. Neue Exemplare tragen sich dar
 - Gezeichnet wird bei gerundeter Position plus ganzzahligem Offset, damit nichts gegeneinander zittert.
 - Der Spieler wird jeden Frame geglättet neu gezeichnet (Supersampling), weil er sich dreht.
 - Gegner werden einmal pro Typ vorgerendert und danach nur noch geblittet (`Enemy.images`). `ENEMY_RENDER_MODE` in `config.py` wählt `"smooth"` (wie der Spieler) oder `"pixel"` (kleiner zeichnen, ohne Glättung vergrößern, Pixelgröße `ENEMY_PIXEL_SIZE` für alle Gegner gleich).
-- Projektile werden einmal pro Form und Stil vorgerendert (`get_projectile_image()` in `projectile.py`, Supersampling `PROJECTILE_SUPERSAMPLING`): weicher Schatten, radialer Verlauf aus gestapelten, mit `shrink()` verkleinerten Formen, weichgezeichneter Glanzpunkt oben links. Schrumpfende Projektile (Auflösen, Formphase) skalieren das fertige Bild. Mit `projectile_tail` > 0 (nur bei Kreisen) wird das Projektil zur Patronenkugel: vorne die runde Spitze, dahinter ein Körper von `projectile_tail` Radien mit flachem Ende. Hitbox ist nur der Kreis in der Spitze, also der Teil, der trifft; die Form selbst dreht sich nicht, nur das Bild. Es zeigt in Flugrichtung, gedreht wird in Schritten von `PROJECTILE_ANGLE_STEP` Grad, jedes Bild einmal pro Winkel zwischengespeichert. Der Glanzpunkt kommt erst nach dem Drehen dazu, das Licht fällt so immer von oben links. Das Raster wird pixelgenau gezeichnet.
+- Projektile werden einmal pro Form und Stil vorgerendert (`get_projectile_image()` in `systems/graphics.py`, Supersampling `PROJECTILE_SUPERSAMPLING`): weicher Schatten, radialer Verlauf aus gestapelten, mit `shrink()` verkleinerten Formen, weichgezeichneter Glanzpunkt oben links. Schrumpfende Projektile (Auflösen, Formphase) skalieren das fertige Bild. Mit `projectile_tail` > 0 (nur bei Kreisen) wird das Projektil zur Patronenkugel: vorne die runde Spitze, dahinter ein Körper von `projectile_tail` Radien mit flachem Ende. Hitbox ist nur der Kreis in der Spitze, also der Teil, der trifft; die Form selbst dreht sich nicht, nur das Bild. Es zeigt in Flugrichtung, gedreht wird in Schritten von `PROJECTILE_ANGLE_STEP` Grad, jedes Bild einmal pro Winkel zwischengespeichert. Der Glanzpunkt kommt erst nach dem Drehen dazu, das Licht fällt so immer von oben links. Das Raster wird pixelgenau gezeichnet.
 - Der Rand von Gegnern besteht aus zwei gefüllten Formen: die volle Form in der Randfarbe, darüber die um `ENEMY_LINE_WIDTH` geschrumpfte Form (`shrink()` in `shapes.py`) in der Füllfarbe. Der Rand liegt dadurch ganz innerhalb der Hitbox.
 - Trefferfeedback: Ein getroffener Gegner wechselt für `HIT_FLASH_DURATION` seine Farben. Das Bild dafür wird wie das normale einmal pro Typ vorgerendert und ersetzt es während des Effekts. Ein neuer Treffer startet den Effekt neu. `HIT_FLASH_MODE` wählt die Art:
   - `"swap"` (Standard): Rand und Kern tauschen ihre Farben.
@@ -88,7 +91,7 @@ Jede Klasse hat ein Klassenattribut `containers`. Neue Exemplare tragen sich dar
 Verbindliche Quelle für Farben. Kommentare in `data/` verweisen hierher.
 
 - **Freund und Feind über warm und kühl:** Angriffe von Gegnern sind warm (innen dunkles Rot, zum Rand Gold: glühende Energiekugel mit hellem Rand), Angriffe des Spielers kühl (Türkis mit deutlichem Grünstich, nie reines Blau; heller Kern). Projektile unterscheiden sich sonst über Form und Verhalten, nicht über weitere Farben.
-- **Ein Stil pro Seite:** `PROJECTILE_STYLES` in `data/projectiles.py` hat die Stile `"enemy"` und `"player"`; jede Waffe nennt ihren Stil in `projectile_style`. Der Stil liefert auch die Farbe von Schweif, Bröseln und Einschlag (`color`) und die helle Tönung der Effekte um den Schuss (`effect_color`: einfliegende Stücke, Druckwelle). Neue Waffen bekommen keine eigenen Farben, sondern einen der Stile.
+- **Ein Stil pro Seite:** `PROJECTILE_STYLES` in `data/projectile_data.py` hat die Stile `"enemy_orb"` und `"player_orb"` (Namen wie bei den Waffen `<seite>_<aussehen>`); jede Waffe nennt ihren Stil in `projectile_style`. Der Stil liefert auch die Farbe von Schweif, Bröseln und Einschlag (`color`) und die helle Tönung der Effekte um den Schuss (`effect_color`: einfliegende Stücke, Druckwelle). Neue Waffen bekommen keine eigenen Farben, sondern einen der Stile.
 - **Messing (`"enemy_brass"`):** dritter, warmer Stil für Patronenkugeln (`projectile_tail`), metallisch statt glühend: helles Messing in der Mitte, dunkles am Rand, kräftiger Glanzpunkt. Vorgesehen für eine spätere Gegnerwaffe, zurzeit von keiner Waffe benutzt.
 - **Gewichtung nach dem Effektbudget:** Gegnerprojektile sind spielrelevant und dürfen satt und auffällig sein, die eigenen Schüsse sind Rückmeldung und bleiben dezenter.
 - **Helle Level:** Jedes Projektil hat einen weichen, dunklen Schatten (`shadow`). Auf dunklem Grund ist er unsichtbar, auf hellem Grund trennt er das Projektil vom Hintergrund. Kein harter Comic-Rand.
@@ -114,13 +117,13 @@ Alles Sichtbare wird aus gefüllten Formen gebaut, die übereinander liegen (vol
 
 Komposition und Konfiguration statt tiefer Vererbung.
 
-- Es gibt eine Klasse `Enemy`. Gegnertypen sind Einträge in einem Dictionary `ENEMY_DEFINITIONS` in `game/data/enemies.py`; der Schlüssel ist der Name des Typs. `Enemy` liest den Eintrag und baut sich daraus zusammen.
+- Es gibt eine Klasse `Enemy`. Gegnertypen sind Einträge in einem Dictionary `ENEMY_DEFINITIONS` in `game/data/enemy_data.py`; der Schlüssel ist der Name des Typs. `Enemy` liest den Eintrag und baut sich daraus zusammen.
 - Code braucht nur, was Verhalten hat:
   - Form: Objekt aus `shapes.py`. Der Eintrag nennt die aktive Form in `"shape"` und hat unter `"shapes"` einen eigenen Wertesatz für jede Form.
   - KI (`ai_type`): eine Klasse pro Verhaltensart, z. B. Verfolger, Abstandhalter
   - Waffen: Objekte, im Eintrag beim Namen genannt
 - Alles andere sind Werte.
-- Waffen folgen demselben Muster (`WEAPON_DEFINITIONS` in `game/data/weapons.py`). Ein Angriff ist dadurch nicht an einen Träger gebunden: Spieler und Gegner tragen dieselben Waffen.
+- Waffen folgen demselben Muster (`WEAPON_DEFINITIONS` in `game/data/weapon_data.py`). Ein Angriff ist dadurch nicht an einen Träger gebunden: Spieler und Gegner tragen dieselben Waffen. Die Einträge tragen die Seite im Namen (`<seite>_<waffe>`, z. B. `player_rifle`, `enemy_rifle`, `enemy_wave`), weil sich Werte und Stil je Seite unterscheiden.
 - Es gibt eine Klasse `Weapon`. Sie übernimmt Takt (Aufladen → Auslösen → Abklingzeit), Reichweite und Zielwahl und löst selbst aus, sobald ein gültiges Ziel in Reichweite ist. Die KI eines Gegners entscheidet die Bewegung und darf den Zustand seiner Waffen lesen und später steuern (z. B. stehen bleiben, solange eine Waffe mit `stand_while_charging` auflädt).
 - Was die Waffe erzeugt, nennt `"projectile_type"`. Code pro Art gibt es nur bei den Projektilen (`Bullet` fliegt in seiner Richtung und dreht sich pro Frame höchstens um `projectile_turn_rate` × `dt` Grad zum Ziel, solange es lenkt (`homing`; endet nach `projectile_homing_time` Sekunden, `None` lenkt bis zum Ende), `Wave` wächst um den Träger). Beide verschwinden nach `projectile_lifetime`; `Bullet` löst sich dabei auf: In den letzten `projectile_dissolve_time` Sekunden ist es harmlos (`harmless`, die Trefferprüfung überspringt es), schrumpft und verliert nach und nach die Stücke der Voreinstellung in `projectile_expire_animation` (`None` für keine). Die Stücke behalten nur einen Teil (`inherit`) seiner Geschwindigkeit und bleiben dadurch zurück. Bei einem Treffer erzeugt `Bullet` an der Trefferstelle die Voreinstellung in `projectile_hit_animation` (Einschlag, Splitter fliegen zurück und bewegen sich mit dem Ziel mit, `carry`, damit es nicht in sie hineinläuft); tötet der Treffer das Ziel, stattdessen `projectile_kill_animation` (Splitter fliegen nach vorn durch). Ihre Werte stehen als `projectile_*` im Eintrag der Waffe.
 - Mögliche Ziele sind alle Objekte in `GameObject.all_objects`, gefiltert mit `can_hit()`.
@@ -140,7 +143,7 @@ ENEMY_DEFINITIONS = {
         "tags": {"enemy"},
         "target_tags": {"player"},
         "ai_type": "chaser",
-        "weapons": ["wave"],
+        "weapons": ["enemy_wave"],
         "on_death": [{"effect": "crumble", "animation": "crumble_small"}],
     },
 }
@@ -188,8 +191,8 @@ Erkennen, Regel und Wirkung sind getrennt:
 ### Mündung, Formphase und Druckwelle
 
 - `Weapon.muzzle(target)` liefert Mündungsposition und Schussrichtung: `muzzle_offset` Pixel vom Mittelpunkt des Trägers auf der Linie zum Ziel. Sie wird bei jedem Aufruf neu berechnet und wandert deshalb am Rand mit, wenn sich Träger oder Ziel bewegen. Projektile entstehen an der Mündung (Offset 0 = Mittelpunkt, z. B. bei der Welle).
-- Formphase (`charge_animation`, Voreinstellung z. B. `bullet_gather`): Während `charge_time` blenden um die Mündung einige Stücke ein und fliegen hinein, gleichzeitig wächst dort die Kugel von 0 auf volle Größe; bei Fortschritt 1 wird abgefeuert. Beides ist nur Zeichnung in `Weapon.draw_front()`, ohne Hitbox. Die Stücke speichern nur ihren Startversatz zur Mündung, Position = Mündung + Versatz × (1 − Fortschritt).
+- Formphase (`charge_animation`, Voreinstellung z. B. `bullet_gather`): Während `charge_time` blenden um die Mündung einige Stücke ein und fliegen hinein, gleichzeitig wächst dort die Kugel von 0 auf volle Größe; bei Fortschritt 1 wird abgefeuert. Beides ist nur Zeichnung in `ChargeDisplay.draw_front()`, ohne Hitbox; `Weapon` ruft beim Start des Aufladens `ChargeDisplay.start()` auf. Die Stücke speichern nur ihren Startversatz zur Mündung, Position = Mündung + Versatz × (1 − Fortschritt).
 - Druckwelle (`muzzle_animation`, Voreinstellung z. B. `muzzle_blast`): `fire()` erzeugt vor dem Projektil einen `Blast`. Er fragt jeden Frame `weapon.muzzle(target)` und bleibt dadurch am Träger und auf das Ziel ausgerichtet. Das weiche Bild (Kegel mit nach innen gewölbten Seiten, `curve`) wird einmal pro Voreinstellung vorgerendert (`Blast.images`, Unschärfe über `smoothscale` klein und wieder groß), pro Frame nur gestreckt (Wachsen), in der Breite leicht schwankend (Wabern), gedreht, abgedunkelt (Ausblenden) und mit `BLEND_ADD` aufgehellt statt deckend gezeichnet.
 - Schweif (`projectile_trail_animation`, Voreinstellung z. B. `bullet_trail`): Eine fliegende `Bullet` hinterlässt alle `interval` Sekunden einen `Haze` knapp hinter sich, leicht seitlich gestreut, in ihrer eigenen Farbe. Hauche, die innerhalb eines Frames fällig waren, werden dorthin gesetzt, wo die Kugel zu ihrem Zeitpunkt war; der Abstand bleibt so bei jeder Bildrate gleich. Jeder Hauch schrumpft (`grow` < 0) und blendet aus, der Schweif läuft dadurch dünn aus. Bild und Zeichnen wie bei `Blast`: einmal weichgezeichnet vorgerendert (`Haze.images`), mit `BLEND_ADD` aufgehellt. Beim Auflösen der Kugel endet der Schweif.
-- Typen der Voreinstellungen: Jede Voreinstellung in `ANIMATION_DEFINITIONS` nennt in `"type"`, welcher Effekt sie zeichnen kann (`particles`: `Animation`, `blast`: `Blast`, `gather`: `Weapon.draw_gather()`, `trail`: `Haze`). Code holt Voreinstellungen nur über `get_preset(name, typ)` in `systems/presets.py`; nennt ein Eintrag eine Voreinstellung des falschen Typs, bricht das sofort mit einer klaren Meldung ab. Eine Zuordnung Typ → Klasse wie bei `PROJECTILES` gibt es nicht, weil die Effekte unterschiedliche Argumente brauchen und nie über den Typ erzeugt werden.
+- Typen der Voreinstellungen: Jede Voreinstellung in `ANIMATION_DEFINITIONS` nennt in `"type"`, welcher Effekt sie zeichnen kann (`particles`: `Animation`, `blast`: `Blast`, `gather`: `ChargeDisplay.draw_gather()`, `trail`: `Haze`). Code holt Voreinstellungen nur über `get_preset(name, typ)` in `systems/presets.py`; nennt ein Eintrag eine Voreinstellung des falschen Typs, bricht das sofort mit einer klaren Meldung ab. Eine Zuordnung Typ → Klasse wie bei `PROJECTILES` gibt es nicht, weil die Effekte unterschiedliche Argumente brauchen und nie über den Typ erzeugt werden.
 - Die Druckwelle zeigt auf ihr Projektil (`Blast.follow()`), nicht auf das Ziel: Eine lenkende Kugel weicht von der Linie Träger–Ziel ab. Ist das Projektil weg, behält sie die letzte Richtung. `Weapon.muzzle_towards(point)` liefert dafür die Mündung zu einem beliebigen Punkt.

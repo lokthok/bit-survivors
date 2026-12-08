@@ -1,4 +1,5 @@
 # Player values.
+# turn_speed: degrees per second the drawn hexagon turns towards the movement direction.
 
 PLAYER_DEFINITION = {
     # Hitbox is always the incircle of the drawn hexagon. Only a circle: the player rotates,
@@ -8,14 +9,14 @@ PLAYER_DEFINITION = {
         "circle": {"radius": 30},
     },
     "speed": 400,
-    "turn_speed": 600,    # degrees per second the drawn hexagon turns towards the movement direction
+    "turn_speed": 600,
     "max_health": 10,
     "invulnerable_time": 0.5,
     "flying": False,
     "tags": {"player"},
     "target_tags": {"enemy"},
     "immunities": set(),
-    "weapons": ["rifle"],
+    "weapons": ["player_rifle"],
 
     # Body
     "color": (50, 52, 58),

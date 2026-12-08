@@ -1,6 +1,6 @@
 import math
 import pygame
-from game.data.projectiles import PROJECTILE_STYLES
+from game.data.projectile_data import PROJECTILE_STYLES
 from game.systems.graphics import soften
 
 
@@ -12,13 +12,16 @@ class Blast(pygame.sprite.Sprite):
     # The soft image is rendered once per preset (images), then every frame only stretched, rotated, dimmed
     # and added onto the screen (BLEND_ADD: only brightens what lies below, black stays invisible).
     containers: tuple[pygame.sprite.Group, ...]
-    _layer = 0    # below enemies and player: the part inside the owner is covered by it
-    images = {}    # preset key -> soft cone image, pointing right
+    # _layer: below enemies and player, so the part inside the owner is covered by it.
+    # images: preset key -> soft cone image, pointing right.
+    _layer = 0
+    images = {}
 
     def __init__(self, weapon, target, values):
         super().__init__(*self.containers)
         self.weapon = weapon
-        self.point = pygame.Vector2(target.position)    # where the cone points, until follow() names the projectile
+        # Where the cone points, until follow() names the projectile
+        self.point = pygame.Vector2(target.position)
         self.projectile = None
         # Sizes grow with the projectile: values are meant for a projectile of reference_radius.
         factor = weapon.projectile_radius / values["reference_radius"]
@@ -75,9 +78,10 @@ class Blast(pygame.sprite.Sprite):
 
     def draw(self, screen, offset):
         progress = self.age / self.lifetime
-        grow = self.grow_from + (1 - self.grow_from) * (1 - (1 - progress) ** 2)    # fast at first, then slower
-        thickness = 1 + self.wobble * math.sin(self.age * self.wobble_speed)       # slight wavering of the width
-        brightness = round(255 * self.intensity * (1 - progress))                  # fades out
+        # grow: fast at first, then slower. thickness: slight wavering of the width. brightness: fades out.
+        grow = self.grow_from + (1 - self.grow_from) * (1 - (1 - progress) ** 2)
+        thickness = 1 + self.wobble * math.sin(self.age * self.wobble_speed)
+        brightness = round(255 * self.intensity * (1 - progress))
 
         width, height = self.image.get_size()
         image = pygame.transform.smoothscale(self.image, (max(1, round(width * grow)), max(1, round(height * thickness))))

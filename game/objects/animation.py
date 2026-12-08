@@ -15,12 +15,14 @@ class Animation(pygame.sprite.Sprite):
     # Visual effect without hitbox. Not a GameObject: never a target, not part of the hit check.
     # A burst of square particles from one position: they fly apart in small clusters, each cluster in its
     # own random direction, slow down (drag), drift upwards (rise) and fade out until lifetime is over.
-    # values: a preset from ANIMATION_DEFINITIONS (data/animations.py). colors: picked at random per particle.
+    # values: a preset from ANIMATION_DEFINITIONS (data/animation_data.py). colors: picked at random per particle.
     # velocity: movement of the source (e.g. a bullet), the pieces keep the share "inherit" of it.
     # carry: movement the pieces share all the time, unbraked (e.g. of a hit enemy, so they stay outside of it).
     containers: tuple[pygame.sprite.Group, ...]
-    _layer = 2    # above enemies and player
-    CLUSTER_SPEED_VARIATION = 0.15    # particles of a cluster differ by up to 15 % from the cluster's speed
+    # _layer: above enemies and player.
+    # CLUSTER_SPEED_VARIATION: particles of a cluster differ by up to 15 % from the cluster's speed.
+    _layer = 2
+    CLUSTER_SPEED_VARIATION = 0.15
 
     def __init__(self, position, colors, values, velocity=(0, 0), carry=(0, 0)):
         super().__init__(*self.containers)
@@ -43,7 +45,8 @@ class Animation(pygame.sprite.Sprite):
         while remaining > 0:
             cluster_size = min(random.randint(*values["cluster_size"]), remaining)
             remaining -= cluster_size
-            side = random.choice((1, -1))    # left or right of the movement
+            # Left or right of the movement
+            side = random.choice((1, -1))
             angle = base_angle + side * random.uniform(*values["burst_angle"])
             speed = random.uniform(*values["speed"])
             for _ in range(cluster_size):
@@ -68,8 +71,10 @@ class Animation(pygame.sprite.Sprite):
         for particle in self.particles:
             particle.position += self.carry * dt
         if self.appear_delay <= self.age < self.appear_delay + self.hold:
-            return    # freeze frame: visible, standing still (apart from carry)
-        slow_down = math.exp(-self.drag * dt)    # the same braking per second at any frame rate
+            # Freeze frame: visible, standing still (apart from carry)
+            return
+        # The same braking per second at any frame rate
+        slow_down = math.exp(-self.drag * dt)
         for particle in self.particles:
             particle.velocity *= slow_down
             particle.velocity.y -= self.rise * dt

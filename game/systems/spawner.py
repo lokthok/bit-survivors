@@ -7,9 +7,7 @@ class Spawner(pygame.sprite.Sprite):
     # Spawns an enemy every interval seconds, its type picked at random from enemy_names,
     # at spawn_distance from the target in a random direction, always inside the map.
     containers: tuple[pygame.sprite.Group, ...]
-
     MAX_ATTEMPTS = 20
-
 
     def __init__(self, enemy_names, target, bounds, spawn_distance, spawn_interval) -> None:
         super().__init__(*self.containers)

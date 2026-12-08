@@ -1,6 +1,7 @@
 # Effects that run on an event, e.g. on_death in an enemy's entry.
 # Every effect is a function (owner, values): owner is the object the event happened to,
 # values is the effect's entry. EFFECTS maps the name in "effect" to its function.
+
 import random
 import pygame
 from game.systems.presets import get_preset

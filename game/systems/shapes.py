@@ -1,11 +1,14 @@
-import math
-import pygame
-
-
 # Shapes without position. The owner passes its position on every call.
 # Shapes never rotate. Every shape is convex: a circle or a polygon with fixed corners.
 # collide() checks any shape against any shape and returns the push vector.
 
+import math
+import pygame
+
+
+# ============================================================
+# Shapes
+# ============================================================
 
 class Circle:
     def __init__(self, radius):
@@ -109,6 +112,10 @@ SHAPES = {
 }
 
 
+# ============================================================
+# Collision
+# ============================================================
+
 def collide(shape_a, position_a, shape_b, position_b):
     # Returns None if the shapes do not touch.
     # Otherwise returns the shortest vector that moves b out of a (zero length when they only touch).
@@ -145,8 +152,9 @@ def collide_sat(shape_a, position_a, shape_b, position_b):
         min_a, max_a = shape_a.project(position_a, axis)
         min_b, max_b = shape_b.project(position_b, axis)
 
-        push_forward = max_a - min_b     # move b along the axis
-        push_backward = max_b - min_a    # move b against the axis
+        # push_forward moves b along the axis, push_backward against it.
+        push_forward = max_a - min_b
+        push_backward = max_b - min_a
         if push_forward < 0 or push_backward < 0:
             return None
 

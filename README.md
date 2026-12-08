@@ -88,6 +88,14 @@ uv run main.py
 
 Das Spiel immer vom Projektordner aus starten. Die Imports (`from game.systems.shapes import ...`) gehen vom Projektordner aus.
 
+## Rauchtest
+
+```bash
+uv run python tests/smoke_test.py
+```
+
+Startet das Spiel ohne Fenster und lässt es eine Minute Spielzeit laufen. Bricht es mit einer Fehlermeldung ab, schlägt der Test fehl (Exit-Code 1), sonst ist er bestanden. Er findet, was beim Laufen abstürzt (falsche Namen, fehlende Imports, fehlende Schlüssel in Einträgen), nicht, ob etwas falsch aussieht oder sich falsch verhält. Nach jedem Umbau einmal laufen lassen.
+
 ## Projektstruktur
 
 ```
@@ -100,6 +108,7 @@ game/
   systems/              Formen, Kollision, Treffer, KI, Kamera, Hintergrundraster, Spawner
 assets/                 Schriften, Grafiken und Sounds
 docs/                   Architektur, Roadmap
+tests/                  Rauchtest
 ```
 
 ## Dokumentation

@@ -8,8 +8,10 @@ class Haze(pygame.sprite.Sprite):
     # The soft image is rendered once per preset (images), then every frame only enlarged, dimmed and
     # added onto the screen (BLEND_ADD: only brightens what lies below, black stays invisible).
     containers: tuple[pygame.sprite.Group, ...]
-    _layer = 0    # below enemies and player, like the projectiles
-    images = {}    # preset key -> soft puff image
+    # _layer: below enemies and player, like the projectiles.
+    # images: preset key -> soft puff image.
+    _layer = 0
+    images = {}
 
     def __init__(self, position, values, color):
         super().__init__(*self.containers)
@@ -46,8 +48,9 @@ class Haze(pygame.sprite.Sprite):
 
     def draw(self, screen, offset):
         progress = self.age / self.lifetime
-        scale = 1 + self.grow * progress                               # grow < 0: shrinks while it fades
-        brightness = round(255 * self.intensity * (1 - progress))      # fades out
+        # scale: grow < 0 shrinks the puff while it fades. brightness: fades out.
+        scale = 1 + self.grow * progress
+        brightness = round(255 * self.intensity * (1 - progress))
         side = max(1, round(self.image.get_width() * scale))
         image = pygame.transform.smoothscale(self.image, (side, side))
         image.fill((brightness, brightness, brightness), special_flags=pygame.BLEND_MULT)

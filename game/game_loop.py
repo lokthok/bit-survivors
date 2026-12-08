@@ -1,6 +1,6 @@
 import pygame
 from game import config as c
-from game.data.maps import MAP_DEFINITIONS
+from game.data.map_data import MAP_DEFINITIONS
 from game.objects.game_object import GameObject
 from game.objects.map import Map
 from game.objects.player import Player

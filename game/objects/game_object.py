@@ -18,8 +18,10 @@ class GameObject(pygame.sprite.Sprite):
 
         self.position = pygame.Vector2(x, y)
         self.shape = shape
-        self.flying = False    # layer: flying or grounded, never both
-        self.velocity = pygame.Vector2(0, 0)    # movement in the last frame in px/s, set by objects that move
+        # flying: layer, flying or grounded, never both.
+        # velocity: movement in the last frame in px/s, set by objects that move.
+        self.flying = False
+        self.velocity = pygame.Vector2(0, 0)
 
 
     def update(self, dt):

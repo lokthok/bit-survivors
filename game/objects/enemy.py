@@ -1,7 +1,7 @@
 import math
 import pygame
 from game import config as c
-from game.data.enemies import ENEMY_DEFINITIONS
+from game.data.enemy_data import ENEMY_DEFINITIONS
 from game.objects.game_object import GameObject
 from game.objects.weapon import Weapon
 from game.systems.ai import AI_TYPES
@@ -16,9 +16,11 @@ class Enemy(GameObject):
     # - screen_position(offset)  method    position rounded to whole pixels plus camera offset
     # - collides_with(other)     method    True if the shapes touch
     # - get_push(other)          method    shortest vector that moves other out of self
+    #
+    # images, flash_images: one prerendered normal and hit flash image per enemy type, key: name.
     _layer = 1
-    images = {}          # one prerendered image per enemy type, key: name
-    flash_images = {}    # one prerendered hit flash image per enemy type, key: name
+    images = {}
+    flash_images = {}
 
     def __init__(self, x, y, name, target):
         definition = ENEMY_DEFINITIONS[name]
@@ -42,7 +44,8 @@ class Enemy(GameObject):
         self.ai = AI_TYPES[definition["ai_type"]](self)
         self.weapons = [Weapon(weapon_name, self) for weapon_name in definition["weapons"]]
         self.on_death = list(definition["on_death"])
-        self.hit_time = None    # seconds since the last hit while the hit flash runs, otherwise None
+        # Seconds since the last hit while the hit flash runs, otherwise None
+        self.hit_time = None
 
 
     def update(self, dt):
@@ -99,7 +102,8 @@ class Enemy(GameObject):
 
         size = math.ceil(2 * (shape.bounding_radius + line_width)) + 2
         if not pixel:
-            size = math.ceil(size / factor) * factor    # whole multiple, so shrinking does not distort
+            # Whole multiple, so shrinking does not distort
+            size = math.ceil(size / factor) * factor
         center = pygame.Vector2(size / 2, size / 2)
         layer = pygame.Surface((size, size), pygame.SRCALPHA)
         layers = [(shape, border_color), (shrink(shape, line_width), fill_color)]
@@ -115,7 +119,8 @@ class Enemy(GameObject):
 
 
     def take_damage(self, amount, source):
-        self.hit_time = 0    # (re)start the hit flash
+        # Start the hit flash, or restart it if it is still running
+        self.hit_time = 0
         self.health -= amount
         if self.health <= 0:
             self.die()

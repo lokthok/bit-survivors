@@ -10,11 +10,8 @@ Grundsatz Effektbudget: Effekte haben eine Rangfolge. Oben steht, was spielrelev
 
 Ergebnis der Abschlussbesprechung vom 07.12.2026: Der Code ist in gutem Zustand, an diesen Stellen lohnt sich Aufräumen. Vor dem Start festlegen, wann und welche Punkte.
 
-- [ ] `weapon.py` macht zu viel: Takt und Zielwahl bleiben, das Zeichnen während des Aufladens (entstehende Kugel, einfliegende Stücke, Ziellinie) in eine eigene Klasse
-- [ ] `projectile.py` trennen: Verhalten (`Bullet`, `Wave`) bleibt, das Vorrendern der Bilder nach `systems/graphics.py`
 - [ ] Standardwerte für Einträge in `data/` an einer Stelle: Einträge nennen nur, was sie brauchen (die Welle braucht z. B. kein `muzzle_offset` und kein `projectile_tail`), neue Schlüssel brechen keine alten Einträge mehr; dabei die Reihenfolge der Schlüssel vereinheitlichen
 - [ ] Testwerte zurücksetzen (z. B. Lebensdauer und Lenkzeit der Gegner-Rifle), sobald der Testraum steht
-- [ ] Kurzer automatischer Test im Repo: Spiel ohne Fenster einige Sekunden laufen lassen, schlägt bei Absturz fehl
 
 ## Aktuell: Testraum, Event-System, Sound
 
