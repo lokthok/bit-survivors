@@ -6,16 +6,16 @@ Grundsatz: Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), beko
 
 Grundsatz Effektbudget: Effekte haben eine Rangfolge. Oben steht, was spielrelevant ist (angekündigte Angriffe, Treffer am Spieler), darunter Treffer an Gegnern, unten Kosmetik (Mündung, Schweif). Je weiter unten, desto dezenter; viele einzeln gute Effekte ergeben zusammen sonst nur Matsch.
 
-## Aufräumen (Zeitpunkt und Umfang noch offen)
+## Aufräumen
 
-Ergebnis der Abschlussbesprechung vom 07.12.2026: Der Code ist in gutem Zustand, an diesen Stellen lohnt sich Aufräumen. Vor dem Start festlegen, wann und welche Punkte.
+Rest der Aufräumliste aus der Abschlussbesprechung vom 07.12.2026, alle übrigen Punkte sind erledigt.
 
-- [ ] Standardwerte für Einträge in `data/` an einer Stelle: Einträge nennen nur, was sie brauchen (die Welle braucht z. B. kein `muzzle_offset` und kein `projectile_tail`), neue Schlüssel brechen keine alten Einträge mehr; dabei die Reihenfolge der Schlüssel vereinheitlichen
 - [ ] Testwerte zurücksetzen (z. B. Lebensdauer und Lenkzeit der Gegner-Rifle), sobald der Testraum steht
 
 ## Aktuell: Testraum, Event-System, Sound
 
 - [ ] Testraum (Shooting Range): eigene Map mit Gegnern auf festen Bahnen, z. B. hoch und runter, um Projektilverhalten wie die Drehrate sichtbar zu prüfen; Gegner, die nicht sterben oder nach dem Tod neu erscheinen; Spawner der Standard-Map dort pausiert bzw. eigene Map
+  - [ ] Werte im laufenden Spiel ändern (Tasten im Testraum oder Debug-Modus): z. B. Anzahl der Geschosse, Schaden, Geschwindigkeit, Drehrate der Spielerwaffe erhöhen und verringern, ohne Neustart
 - [ ] Event-System; darauf aufbauend Sound: Ereignisse (Treffer, Tod, Abschuss, Einschlag) lösen Soundeffekte aus
   - [ ] Soundeffekte prozedural selbst erzeugt: Wellenform (Rechteck, Sägezahn, Rauschen), Hüllkurve und Tonhöhenverlauf mit `numpy`, abgespielt über `pygame.mixer.Sound`; die Parameter stehen als Einträge in `game/data/` wie Waffen und Animationen. Jeder Sound ist dadurch eigen und kostenlos
   - [ ] Musik: vorhandene KI-Prototypen selbst bearbeiten, auf Taktgrenzen schneiden (ein Takt in 4/4 = 4 × 60 / BPM Sekunden), in Intro und Loop-Teil trennen, eigene Spuren ergänzen; reine KI-Ausgabe ist nicht urheberrechtlich geschützt, erst die eigene Bearbeitung. Später eventuell einfache Chiptune-Spuren prozedural

@@ -1,6 +1,6 @@
 import math
 import pygame
-from game.data.projectile_data import PROJECTILE_STYLES
+from game.systems.presets import get_style
 from game.systems.graphics import soften
 
 
@@ -35,7 +35,7 @@ class Blast(pygame.sprite.Sprite):
         self.wobble = values["wobble"]
         self.wobble_speed = values["wobble_speed"]
         self.age = 0
-        self.image = self.get_image(values, PROJECTILE_STYLES[weapon.definition["projectile_style"]]["effect_color"])
+        self.image = self.get_image(values, get_style(weapon.definition["projectile_style"])["effect_color"])
 
 
     @classmethod

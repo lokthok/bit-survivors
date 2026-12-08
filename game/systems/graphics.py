@@ -3,7 +3,7 @@
 import math
 import pygame
 from game import config as c
-from game.data.projectile_data import PROJECTILE_STYLES
+from game.systems.presets import get_style
 from game.systems.shapes import SHAPES, Circle, Rectangle, shrink
 
 
@@ -51,7 +51,7 @@ def get_projectile_image(definition, scale=1, direction=None):
     tail = definition["projectile_tail"]
     key = (shape_name, tuple(sorted(values.items())), definition["projectile_style"], tail)
     if key not in projectile_images:
-        projectile_images[key] = render_projectile(SHAPES[shape_name], values, PROJECTILE_STYLES[definition["projectile_style"]], tail)
+        projectile_images[key] = render_projectile(SHAPES[shape_name], values, get_style(definition["projectile_style"]), tail)
     angle = 0
     if tail > 0 and direction is not None and direction.length() > 0:
         step = c.PROJECTILE_ANGLE_STEP

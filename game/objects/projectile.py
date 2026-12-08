@@ -2,8 +2,7 @@ import math
 import random
 import pygame
 from game import config as c
-from game.systems.presets import get_preset
-from game.data.projectile_data import PROJECTILE_STYLES
+from game.systems.presets import get_preset, get_style
 from game.objects.animation import Animation
 from game.objects.haze import Haze
 from game.objects.game_object import GameObject
@@ -38,7 +37,7 @@ class Projectile(GameObject):
         self.target_tags = set(owner.target_tags)
         self.reach = set(weapon.reach)
         self.style = definition["projectile_style"]
-        self.color = PROJECTILE_STYLES[self.style]["color"]
+        self.color = get_style(self.style)["color"]
         self.scale = 1
         self.hit_targets = set()
         self.lifetime = definition["projectile_lifetime"]
@@ -86,7 +85,7 @@ class Bullet(Projectile):
         self.homing = True
         direction = (target.position - self.position)
         if direction.length() == 0:
-            self.direction = pygame.Vector2(0,-1)
+            self.direction = pygame.Vector2(0, -1)
         else:
             self.direction = direction.normalize()
 

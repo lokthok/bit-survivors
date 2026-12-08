@@ -1,6 +1,6 @@
 import pygame
 from game import config as c
-from game.data.map_data import MAP_DEFINITIONS
+from game.data.map_data import MAP_DEFINITIONS, MAP_DEFAULTS
 from game.objects.game_object import GameObject
 from game.objects.map import Map
 from game.objects.player import Player
@@ -14,6 +14,7 @@ from game.systems.grid import Grid
 from game.systems.spawner import Spawner
 from game.systems.collision import separate, block_player
 from game.systems.combat import check_hits
+from game.systems.definitions import with_defaults
 
 
 def delta_time(clock):
@@ -90,7 +91,8 @@ def run_game():
     Haze.containers = (updatable, drawable)
     Spawner.containers = (updatable,)
 
-    map_definition = MAP_DEFINITIONS["default"]
+    # The complete definition (defaults plus entry) of the map that is played, see MAP_DEFAULTS.
+    map_definition = with_defaults("map", "main", MAP_DEFINITIONS["main"], MAP_DEFAULTS)
     map = Map(c.SCREEN_WIDTH / 2, c.SCREEN_HEIGHT / 2, map_definition)
     camera = Camera(map.get_rect())
     player = Player(c.SCREEN_WIDTH / 2, c.SCREEN_HEIGHT / 2, map.get_rect())

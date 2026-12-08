@@ -49,7 +49,7 @@ class Grid:
         for row in range(self.rows):
             line = []
             for column in range(self.columns):
-                picked = rng.choices(self.chars, weights = self.weights)[0]
+                picked = rng.choices(self.chars, weights=self.weights)[0]
                 line.append(picked)
             cells.append(line)
         return cells

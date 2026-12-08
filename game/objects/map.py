@@ -5,7 +5,7 @@ from game.systems.shapes import Rectangle
 
 
 class Map(GameObject):
-    # Playing field, built from its entry in MAP_DEFINITIONS.
+    # Playing field, built from its complete definition (entry in MAP_DEFINITIONS on top of MAP_DEFAULTS).
     # Inherited from GameObject:
     # - self.position            Vector2     center in world coordinates
     # - self.shape               Rectangle   playing field without position

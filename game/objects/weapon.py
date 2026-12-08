@@ -1,22 +1,24 @@
 import pygame
 from game import config as c
-from game.data.weapon_data import WEAPON_DEFINITIONS
+from game.data.weapon_data import WEAPON_DEFINITIONS, WEAPON_DEFAULTS
 from game.systems.presets import get_preset
 from game.objects.game_object import GameObject
 from game.objects.projectile import PROJECTILES
 from game.objects.charge_display import ChargeDisplay
 from game.systems.combat import can_hit
 from game.systems.shapes import SHAPES
+from game.systems.definitions import with_defaults
 from game.objects.blast import Blast
 
 
 class Weapon:
-    # Built from its entry in WEAPON_DEFINITIONS. Handles timing, range and targets,
+    # Built from its entry in WEAPON_DEFINITIONS, on top of WEAPON_DEFAULTS. Handles timing, range and targets,
     # then creates projectiles of projectile_type.
     # Cycle: ready -> charging (charge_time) -> fire -> cooldown -> ready.
     # Drawing while charging (aim lines, forming projectile, gather pieces) is done by ChargeDisplay.
     def __init__(self, name, owner):
-        definition = WEAPON_DEFINITIONS[name]
+        # The complete definition (defaults plus entry); everything else reads it through self.definition.
+        definition = with_defaults("weapon", name, WEAPON_DEFINITIONS[name], WEAPON_DEFAULTS)
         self.name = name
         self.definition = definition
         self.owner = owner
@@ -109,7 +111,7 @@ class Weapon:
             if target.alive():
                 # Blast first: on the same layer, what is created first is drawn first, so the projectile lies above it
                 blast = None
-                if self.muzzle_animation != None:
+                if self.muzzle_animation is not None:
                     blast = Blast(self, target, get_preset(self.muzzle_animation, "blast"))
                 projectile = self.projectile_class(self, target)
                 if blast is not None:

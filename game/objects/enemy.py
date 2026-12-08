@@ -1,12 +1,13 @@
 import math
 import pygame
 from game import config as c
-from game.data.enemy_data import ENEMY_DEFINITIONS
+from game.data.enemy_data import ENEMY_DEFINITIONS, ENEMY_DEFAULTS
 from game.objects.game_object import GameObject
 from game.objects.weapon import Weapon
 from game.systems.ai import AI_TYPES
 from game.systems.effects import EFFECTS
 from game.systems.shapes import SHAPES, Circle, shrink
+from game.systems.definitions import with_defaults
 
 
 class Enemy(GameObject):
@@ -23,7 +24,8 @@ class Enemy(GameObject):
     flash_images = {}
 
     def __init__(self, x, y, name, target):
-        definition = ENEMY_DEFINITIONS[name]
+        # The complete definition (defaults plus entry), see ENEMY_DEFAULTS.
+        definition = with_defaults("enemy", name, ENEMY_DEFINITIONS[name], ENEMY_DEFAULTS)
         shape_name = definition["shape"]
         shape = SHAPES[shape_name](**definition["shapes"][shape_name])
         super().__init__(x, y, shape)

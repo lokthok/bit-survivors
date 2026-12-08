@@ -111,6 +111,28 @@ docs/                   Architektur, Roadmap
 tests/                  Rauchtest
 ```
 
+## Wo steht was
+
+Was du einstellen willst und in welcher Datei. Alle Inhalte sind Einträge in `game/data/`, Code muss dafür nicht geändert werden.
+
+| Ich will … | Datei | Wo darin |
+|---|---|---|
+| Reichweite, Schaden, Feuerrate, Anzahl, Tempo, Lenkung einer Waffe ändern | `game/data/weapon_data.py` | Eintrag der Waffe, Block „Gameplay“ |
+| Wie lange und wie schnell ein Projektil fliegt | `game/data/weapon_data.py` | ebenfalls „Gameplay“: Projektilwerte gehören zur Waffe, die es abfeuert |
+| Form und Größe eines Projektils | `game/data/weapon_data.py` | Block „Look“ |
+| Farbe, Verlauf, Glanz der Projektile | `game/data/projectile_style_data.py` | ein Stil pro Seite, die Waffe nennt ihn in `projectile_style` |
+| Eine neue Waffe | `game/data/weapon_data.py` | neuer Eintrag `<seite>_<waffe>`, nur Pflichtwerte und was vom Standard abweicht |
+| Was für alle Waffen gilt, die nichts anderes sagen | `game/data/weapon_data.py` | `WEAPON_DEFAULTS` |
+| Gegner: Leben, Tempo, Farben, Waffen, was beim Tod passiert | `game/data/enemy_data.py` | Eintrag des Gegners, Block „Gameplay“ |
+| Was für alle Gegner gilt, die nichts anderes sagen | `game/data/enemy_data.py` | `ENEMY_DEFAULTS` |
+| Alle Einstellungen, die es für Waffen, Gegner, Spieler, Maps, Animationen oder Stile gibt | die jeweilige `*_data.py` | `*_DEFAULTS` oben in der Datei: vollständige Liste, `REQUIRED` muss jeder Eintrag setzen |
+| Spieler: Leben, Tempo, Waffen, Aussehen | `game/data/player_data.py` | `PLAYER_DEFINITION` |
+| Spielfeldgröße, Hintergrund, welche Gegner wie oft spawnen | `game/data/map_data.py` | Eintrag der Map |
+| Partikel, Druckwelle, Schweif, Einflug-Stücke | `game/data/animation_data.py` | Voreinstellung, die Waffe oder Gegner beim Namen nennen |
+| Fenstergröße, Debug, Trefferblitz, Kantenglättung | `game/config.py` | |
+
+Namen von Waffen und Projektilstilen beginnen mit der Seite: `player_…` oder `enemy_…`.
+
 ## Dokumentation
 
 - [Architektur](docs/architecture.md): Projektstruktur, Spielschleife, Kampfsystem

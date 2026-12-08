@@ -1,10 +1,11 @@
+import math
 import pygame
 from game import config as c
-from game.data.player_data import PLAYER_DEFINITION
+from game.data.player_data import PLAYER_DEFINITION, PLAYER_DEFAULTS
 from game.objects.game_object import GameObject
 from game.objects.weapon import Weapon
 from game.systems.shapes import SHAPES
-import math
+from game.systems.definitions import with_defaults
 
 
 class Player(GameObject):
@@ -16,7 +17,8 @@ class Player(GameObject):
     _layer = 1
 
     def __init__(self, x, y, bounds):
-        definition = PLAYER_DEFINITION
+        # The complete definition (defaults plus entry), see PLAYER_DEFAULTS.
+        definition = with_defaults("player", "player", PLAYER_DEFINITION, PLAYER_DEFAULTS)
         shape_name = definition["shape"]
         super().__init__(x, y, SHAPES[shape_name](**definition["shapes"][shape_name]))
         self.definition = definition
