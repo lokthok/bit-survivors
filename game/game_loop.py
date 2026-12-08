@@ -92,17 +92,23 @@ def run_game():
     Spawner.containers = (updatable,)
 
     # The complete definition (defaults plus entry) of the map that is played, see MAP_DEFAULTS.
-    map_definition = with_defaults("map", "main", MAP_DEFINITIONS["main"], MAP_DEFAULTS)
+    map_definition = with_defaults("map", c.START_MAP, MAP_DEFINITIONS[c.START_MAP], MAP_DEFAULTS)
     map = Map(c.SCREEN_WIDTH / 2, c.SCREEN_HEIGHT / 2, map_definition)
     camera = Camera(map.get_rect())
     player = Player(c.SCREEN_WIDTH / 2, c.SCREEN_HEIGHT / 2, map.get_rect())
-    Spawner(
-        map_definition["spawn_enemies"],
-        player,
-        map.get_rect(),
-        map_definition["spawn_distance"],
-        map_definition["spawn_interval"],
-    )
+    if map_definition["spawn_enemies"]:
+        Spawner(
+            map_definition["spawn_enemies"],
+            player,
+            map.get_rect(),
+            map_definition["spawn_distance"],
+            map_definition["spawn_interval"],
+        )
+    # Enemies the map places at fixed cells (place_enemies)
+    for placement in map_definition["place_enemies"]:
+        x, y = map.cell_center(placement["cell"])
+        Enemy(x, y, placement["enemy"], player)
+
     grid = Grid(map.get_rect(), map_definition)
 
     game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, camera, grid)

@@ -145,14 +145,14 @@ WEAPON_DEFINITIONS = {
         "range": 500,
         "damage": 1,
         "cooldown": 3,
-        "projectile_lifetime": 10.0,
+        "projectile_lifetime": 5.0,
 
         # Gameplay (changed)
         "charge_time": 1,
         "stand_while_charging": True,
-        "projectile_speed": 350,
-        "projectile_turn_rate": 120,
-        "projectile_homing_time": 5.0,
+        "projectile_speed": 500,
+        "projectile_turn_rate": 60,
+        "projectile_homing_time": 0.5,
 
         # Identity (required)
         "projectile_type": "bullet",

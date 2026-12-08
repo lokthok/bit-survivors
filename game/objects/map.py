@@ -23,3 +23,11 @@ class Map(GameObject):
 
     def get_rect(self):
         return self.shape.get_rect(self.position)
+
+
+    def cell_center(self, cell):
+        # Pixel position of the middle of a cell (column, row), counted from the top left corner of the map.
+        column, row = cell
+        x = self.get_rect().left + column * c.CELL_SIZE + c.CELL_SIZE / 2
+        y = self.get_rect().top + row * c.CELL_SIZE + c.CELL_SIZE / 2
+        return (x, y)

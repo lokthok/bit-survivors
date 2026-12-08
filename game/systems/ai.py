@@ -2,6 +2,16 @@
 # AI_TYPES maps ai_type from ENEMY_DEFINITIONS to its class.
 
 
+class Idle:
+    # braindead dummy
+    def __init__(self, owner):
+        self.owner = owner
+
+
+    def update(self, dt):
+        pass
+
+
 class Chaser:
     # Moves straight towards the owner's target.
     def __init__(self, owner):
@@ -32,6 +42,7 @@ class Ranger:
 
 
 AI_TYPES = {
+    "idle": Idle,
     "chaser": Chaser,
     "ranger": Ranger,
 }

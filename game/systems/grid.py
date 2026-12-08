@@ -33,7 +33,9 @@ class Grid:
                     continue
                 x = self.bounds.left + column * self.cell_size + offset.x
                 y = self.bounds.top + row * self.cell_size + offset.y
-                screen.blit(self.glyphs[char], (x, y))
+                glyph = self.glyphs[char]
+                center = (x + self.cell_size / 2, y + self.cell_size / 2)
+                screen.blit(glyph, glyph.get_rect(center=center))
 
 
     def visible_range(self, start, length, count):

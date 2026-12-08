@@ -11,6 +11,10 @@
 #   width, height: size of the playing field in pixels, best a multiple of CELL_SIZE.
 #   spawn_enemies: enemy types the spawner picks from at random (ENEMY_DEFINITIONS, data/enemy_data.py).
 #   spawn_distance: distance from the player at which enemies appear, spawn_interval: seconds between two.
+#   place_enemies: enemies placed at fixed spots, a list of dicts, e.g.
+#     {"enemy": "byte", "cell": (10, 5), "changed": {"ai_type": "idle", "weapons": []}}
+#     enemy: name in ENEMY_DEFINITIONS. cell: column and row in the map, the enemy stands in the middle of it.
+#     changed: values of the enemy that differ only at this spot, put on top of its entry.
 #
 # Look
 #   border_color: the line around the playing field.
@@ -35,6 +39,7 @@ MAP_DEFAULTS = {
     # Gameplay (defaults)
     "spawn_distance": 1200,
     "spawn_interval": 1.0,
+    "place_enemies": [],
 
     # Look (defaults)
     "border_color": (30, 150, 255),
@@ -57,6 +62,20 @@ MAP_DEFINITIONS = {
         "height": CELL_SIZE * 50,
         "spawn_enemies": ["bit", "byte"],
     },
+    "test_range": {
+        # Gameplay (required)
+        "width": CELL_SIZE * 100,
+        "height": CELL_SIZE * 50,
+        "spawn_enemies": [],
+
+        # Gameplay (changed)
+        "place_enemies": [
+            {
+                "enemy": "byte",
+                "cell": (10, 10),
+                "changed": {"ai_type": "idle", "weapons": []},
+        }],
+    }
 }
 
 
