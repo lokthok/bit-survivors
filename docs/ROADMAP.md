@@ -8,9 +8,13 @@ Grundsatz Effektbudget: Effekte haben eine Rangfolge. Oben steht, was spielrelev
 
 ## Aktuell: Testraum, Event-System, Sound
 
-- [ ] Testraum (Shooting Range): eigene Map mit Gegnern auf festen Bahnen, z. B. hoch und runter, um Projektilverhalten wie die Drehrate sichtbar zu prüfen; Gegner, die nicht sterben oder nach dem Tod neu erscheinen; Spawner der Standard-Map dort pausiert bzw. eigene Map
+- [ ] Testraum (Shooting Range): eigene Map mit Gegnern auf festen Bahnen, z. B. hoch und runter, um Projektilverhalten wie die Drehrate sichtbar zu prüfen
+  - Steht: Map `test_range` (über `START_MAP` in `config.py` wählbar), kein Spawner ohne Gegnerliste, Gegner an festen Zellen über `place_enemies` mit `changed` pro Platzierung, KI `idle`, `Map.cell_center()`
+  - [ ] Unsterbliche Gegner: Einstellung `immortal` in `ENEMY_DEFAULTS`, `take_damage` füllt das Leben wieder auf statt `die()` (nächster Schritt, Aufgabe 11 vorbereitet)
+  - [ ] Gegner, die nach dem Tod an derselben Stelle neu erscheinen
+  - [ ] KI, die im Kreis oder auf einer Bahn hin und her läuft
+  - [ ] Absicherung: `Ranger` ohne Waffe stürzt ab (liest `weapons[0].range`)
   - [ ] Bereiche im Testraum: eine Schießecke mit Zielen in Abstand zueinander; ein Ausweichbereich, in dem Angreifer mit verschiedenen Waffen zugeschaltet werden können
-  - [ ] Ziele sind echte Gegner, von der Map an festen Positionen platziert und pro Platzierung beschnitten (einzelne Werte geändert): stehend und unsterblich; stehend, stirbt und erscheint an derselben Stelle neu; läuft im Kreis
   - [ ] Dummy-Zeichen: Gegner im Testraum tragen mittig das schwarz-gelbe Crashtest-Symbol (Kreis in vier Vierteln)
   - [ ] Schadenszahlen: Treffer zeigen den Schaden als Zahl am Ziel
   - [ ] Werte im laufenden Spiel ändern (Tasten im Testraum oder Debug-Modus): z. B. Anzahl der Geschosse, Schaden, Geschwindigkeit, Drehrate der Spielerwaffe erhöhen und verringern, ohne Neustart

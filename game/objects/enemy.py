@@ -18,14 +18,17 @@ class Enemy(GameObject):
     # - collides_with(other)     method    True if the shapes touch
     # - get_push(other)          method    shortest vector that moves other out of self
     #
-    # images, flash_images: one prerendered normal and hit flash image per enemy type, key: name.
+    # images, flash_images: one prerendered normal and hit flash image per look, key: image_key
+    # (shape, shape values and colors), so enemies that look alike share one image.
     _layer = 1
     images = {}
     flash_images = {}
 
-    def __init__(self, x, y, name, target):
-        # The complete definition (defaults plus entry), see ENEMY_DEFAULTS.
-        definition = with_defaults("enemy", name, ENEMY_DEFINITIONS[name], ENEMY_DEFAULTS)
+    def __init__(self, x, y, name, target, changed=None):
+        # The complete definition (defaults, then the entry, then changed on top), see ENEMY_DEFAULTS.
+        # changed: values that differ only for this one enemy, e.g. from place_enemies of a map.
+        entry = {**ENEMY_DEFINITIONS[name], **(changed or {})}
+        definition = with_defaults("enemy", name, entry, ENEMY_DEFAULTS)
         shape_name = definition["shape"]
         shape = SHAPES[shape_name](**definition["shapes"][shape_name])
         super().__init__(x, y, shape)
@@ -38,6 +41,8 @@ class Enemy(GameObject):
         self.speed = definition["speed"]
         self.color = definition["color"]
         self.border_color = definition["border_color"]
+        values = definition["shapes"][shape_name]
+        self.image_key = (shape_name, tuple(sorted(values.items())), self.color, self.border_color)
         self.flying = definition["flying"]
         self.tags = set(definition["tags"])
         self.target_tags = set(definition["target_tags"])
@@ -70,7 +75,7 @@ class Enemy(GameObject):
 
     def get_flash_image(self):
         # The enemy's shape in its hit flash colors (HIT_FLASH_MODE), rendered once per enemy type.
-        if self.name not in Enemy.flash_images:
+        if self.image_key not in Enemy.flash_images:
             if c.HIT_FLASH_MODE == "invert":
                 core = tuple(255 - channel for channel in self.color)
                 border = tuple(255 - channel for channel in self.border_color)
@@ -79,15 +84,15 @@ class Enemy(GameObject):
             else:
                 core = c.HIT_FLASH_CORE_COLOR
                 border = c.HIT_FLASH_BORDER_COLOR
-            Enemy.flash_images[self.name] = self.render_image(core, border)
-        return Enemy.flash_images[self.name]
+            Enemy.flash_images[self.image_key] = self.render_image(core, border)
+        return Enemy.flash_images[self.image_key]
 
 
     def get_image(self):
         # Rendered once per enemy type, then reused by every enemy of that type.
-        if self.name not in Enemy.images:
-            Enemy.images[self.name] = self.render_image(self.color, self.border_color)
-        return Enemy.images[self.name]
+        if self.image_key not in Enemy.images:
+            Enemy.images[self.image_key] = self.render_image(self.color, self.border_color)
+        return Enemy.images[self.image_key]
 
 
     def render_image(self, fill_color, border_color):

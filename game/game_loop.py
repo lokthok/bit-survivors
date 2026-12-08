@@ -107,7 +107,7 @@ def run_game():
     # Enemies the map places at fixed cells (place_enemies)
     for placement in map_definition["place_enemies"]:
         x, y = map.cell_center(placement["cell"])
-        Enemy(x, y, placement["enemy"], player)
+        Enemy(x, y, placement["enemy"], player, placement.get("changed"))
 
     grid = Grid(map.get_rect(), map_definition)
 
