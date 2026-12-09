@@ -85,7 +85,7 @@ class Player(GameObject):
     def draw(self, screen, offset):
         # Draw large, scale down, smooth
         big_size = self.layer_size * self.supersampling
-        exact = self.position + offset
+        exact = self.drawn_position() + offset
         rounded = pygame.Vector2(round(exact.x), round(exact.y))
         center = pygame.Vector2(big_size / 2, big_size / 2) + (exact - rounded) * self.supersampling
 

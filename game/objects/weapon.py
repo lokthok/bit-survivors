@@ -89,20 +89,23 @@ class Weapon:
         return in_range[:self.projectile_count]
 
 
-    def muzzle(self, target):
+    def muzzle(self, target, drawn=False):
         # Muzzle position and shot direction towards target: muzzle_offset pixels from the owner's center
         # on the line to the target. Recalculated on every call, so it follows owner and target.
-        return self.muzzle_towards(target.position)
+        # drawn: use the drawn (interpolated) positions, for effects; the logic uses the real ones.
+        point = target.drawn_position() if drawn else target.position
+        return self.muzzle_towards(point, drawn)
 
 
-    def muzzle_towards(self, point):
+    def muzzle_towards(self, point, drawn=False):
         # Like muzzle(), towards any point in the world (e.g. a flying bullet).
-        direction = point - self.owner.position
+        origin = self.owner.drawn_position() if drawn else self.owner.position
+        direction = point - origin
         if direction.length() == 0:
             direction = pygame.Vector2(0, -1)
         else:
             direction = direction.normalize()
-        position = self.owner.position + self.muzzle_offset * direction
+        position = origin + self.muzzle_offset * direction
         return position, direction
 
 

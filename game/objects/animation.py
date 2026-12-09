@@ -1,5 +1,6 @@
 import math
 import pygame
+from game.objects.game_object import GameObject
 from game.systems.randomness import look
 
 
@@ -7,6 +8,8 @@ class Particle:
     # One square piece of an animation.
     def __init__(self, position, velocity, image):
         self.position = position
+        # previous: position before the last logic step, for interpolated drawing
+        self.previous = position.copy()
         self.velocity = velocity
         self.image = image
 
@@ -69,6 +72,7 @@ class Animation(pygame.sprite.Sprite):
             self.kill()
             return
         for particle in self.particles:
+            particle.previous = particle.position.copy()
             particle.position += self.carry * dt
         if self.appear_delay <= self.age < self.appear_delay + self.hold:
             # Freeze frame: visible, standing still (apart from carry)
@@ -93,5 +97,6 @@ class Animation(pygame.sprite.Sprite):
             alpha = round(255 * (1 - (self.age - fade_start) / fade_time))
         for particle in self.particles:
             particle.image.set_alpha(alpha)
-            center = pygame.Vector2(round(particle.position.x), round(particle.position.y)) + offset
+            position = particle.previous.lerp(particle.position, GameObject.interpolation)
+            center = pygame.Vector2(round(position.x), round(position.y)) + offset
             screen.blit(particle.image, particle.image.get_rect(center=center))

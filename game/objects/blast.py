@@ -86,8 +86,8 @@ class Blast(pygame.sprite.Sprite):
         width, height = self.image.get_size()
         image = pygame.transform.smoothscale(self.image, (max(1, round(width * grow)), max(1, round(height * thickness))))
         if self.projectile is not None and self.projectile.alive():
-            self.point = pygame.Vector2(self.projectile.position)
-        position, direction = self.weapon.muzzle_towards(self.point)
+            self.point = self.projectile.drawn_position()
+        position, direction = self.weapon.muzzle_towards(self.point, drawn=True)
         image = pygame.transform.rotate(image, -pygame.Vector2(1, 0).angle_to(direction))
         image.fill((brightness, brightness, brightness), special_flags=pygame.BLEND_MULT)
 

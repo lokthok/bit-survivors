@@ -11,7 +11,8 @@ class Camera:
 
 
     def follow(self, target):
-        self.position = target.position.copy()
+        # The drawn (interpolated) position, so the camera moves as smoothly as the target is drawn
+        self.position = target.drawn_position()
         # Map narrower or lower than the window (plus margin on both sides): nothing to follow, the camera stays in its middle
         if self.bounds.width + 2 * self.margin < 2 * self.center.x:
             self.position.x = self.bounds.centerx

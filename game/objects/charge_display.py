@@ -55,8 +55,8 @@ class ChargeDisplay:
         # A wide, faint one below a narrow, strong one looks soft without blurring every frame.
         # The color goes from the first to the second of aim_line_colors while charging (e.g. yellow to red).
         weapon = self.weapon
-        start = weapon.owner.position + offset
-        end = target.position + offset
+        start = weapon.owner.drawn_position() + offset
+        end = target.drawn_position() + offset
         along = end - start
         if along.length() == 0:
             return
@@ -86,7 +86,7 @@ class ChargeDisplay:
         fade_in = values["fade_in"]
         visible = 1 if fade_in <= 0 else min(progress / fade_in, 1)
         alpha = round(255 * values["opacity"] * visible)
-        muzzle, _ = self.weapon.muzzle(target)
+        muzzle, _ = self.weapon.muzzle(target, drawn=True)
         for start, image in pieces:
             position = muzzle + start * (1 - progress)
             center = pygame.Vector2(round(position.x), round(position.y)) + offset
@@ -98,7 +98,7 @@ class ChargeDisplay:
         # The projectile forming at the muzzle while charging: grows from nothing to full size.
         # Only a drawing, no hitbox. The muzzle follows owner and target every frame.
         progress = 1 - self.weapon.timer / self.weapon.charge_time
-        position, direction = self.weapon.muzzle(target)
+        position, direction = self.weapon.muzzle(target, drawn=True)
         image = get_projectile_image(self.weapon.definition, max(progress, 0.01), direction)
         center = pygame.Vector2(round(position.x), round(position.y)) + offset
         screen.blit(image, image.get_rect(center=center))

@@ -46,6 +46,9 @@ def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, 
         accumulator += dt
         steps = 0
         while accumulator >= step and steps < c.MAX_LOGIC_STEPS:
+            # Remember where everything was before this step, for interpolated drawing
+            for obj in GameObject.all_objects:
+                obj.previous_position = obj.position.copy()
             updatable.update(step)
             separate(enemies)
             block_player(player, enemies)
@@ -55,6 +58,8 @@ def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, 
         # Limit reached: drop the rest, the game slows down for a moment instead of falling behind
         if steps == c.MAX_LOGIC_STEPS:
             accumulator = 0.0
+        # Share of a step left over: drawing shows the objects that far between their last two positions
+        GameObject.interpolation = accumulator / step
 
         # Camera
         camera.follow(player)
