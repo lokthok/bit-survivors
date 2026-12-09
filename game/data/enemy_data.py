@@ -14,6 +14,7 @@
 # Gameplay
 #   ai_type: movement, a class in AI_TYPES (systems/ai.py), e.g. "chaser", "ranger".
 #   weapons: names in WEAPON_DEFINITIONS (data/weapon_data.py).
+#   immortal: unit can not be killed.
 #   on_death: effects when it dies, each a dict with the name in "effect" (EFFECTS in systems/effects.py),
 #     e.g. crumble into pieces or spawn other enemies.
 #
@@ -40,6 +41,7 @@ ENEMY_DEFAULTS = {
     "weapons": REQUIRED,
 
     # Gameplay (defaults)
+    "immortal": False,
     "on_death": [],
 
     # Identity (defaults)

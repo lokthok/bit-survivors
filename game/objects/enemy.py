@@ -38,6 +38,7 @@ class Enemy(GameObject):
         self.target = target
         self.max_health = definition["max_health"]
         self.health = self.max_health
+        self.immortal = definition["immortal"]
         self.speed = definition["speed"]
         self.color = definition["color"]
         self.border_color = definition["border_color"]
@@ -130,7 +131,10 @@ class Enemy(GameObject):
         self.hit_time = 0
         self.health -= amount
         if self.health <= 0:
-            self.die()
+            if self.immortal:
+                self.health = self.max_health
+            else:
+                self.die()
 
 
     def die(self):

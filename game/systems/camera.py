@@ -12,8 +12,15 @@ class Camera:
 
     def follow(self, target):
         self.position = target.position.copy()
-        self.position.x = pygame.math.clamp(self.position.x, self.bounds.left + self.center.x - self.margin, self.bounds.right - self.center.x + self.margin)
-        self.position.y = pygame.math.clamp(self.position.y, self.bounds.top + self.center.y - self.margin, self.bounds.bottom - self.center.y + self.margin)
+        # Map narrower or lower than the window (plus margin on both sides): nothing to follow, the camera stays in its middle
+        if self.bounds.width + 2 * self.margin < 2 * self.center.x:
+            self.position.x = self.bounds.centerx
+        else:
+            self.position.x = pygame.math.clamp(self.position.x, self.bounds.left + self.center.x - self.margin, self.bounds.right - self.center.x + self.margin)
+        if self.bounds.height + 2 * self.margin < 2 * self.center.y:
+            self.position.y = self.bounds.centery
+        else:
+            self.position.y = pygame.math.clamp(self.position.y, self.bounds.top + self.center.y - self.margin, self.bounds.bottom - self.center.y + self.margin)
 
 
     def offset(self):

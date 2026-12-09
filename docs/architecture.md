@@ -30,9 +30,12 @@ Die vollständige Wissensquelle des Projekts ist die Gesamtdokumentation außerh
 
 Ob ein Angriff ein Ziel trifft, entscheidet nur `can_hit()` über Mengen von Tags, nie eine Typprüfung. Neue Fraktionen, Zustände oder Immunitäten ändern Tags, nicht die Trefferprüfung.
 
-- Der Träger entscheidet, wen er treffen will (`target_tags`), die Waffe, welche Ebenen sie erreicht (`reach`) und welche Angriffsart sie ist (`tags`). Projektile übernehmen alles von Waffe und Träger.
-- Ebene ist `flying` am Ziel, nie als Tag. `flying` heißt nur: von Bodeneffekten nicht betroffen.
-- Vokabular: Fraktionen `player`, `enemy`, `hazard`, `destructible`; Ebenen `grounded`, `flying`; Angriffsart `melee`, `ranged`.
+- Der Träger entscheidet, wen er treffen will (`target_tags`, nur Fraktionen), die Waffe, welche Ebenen sie erreicht (`reach`) und welche Angriffsart sie ist (`tags`). Projektile übernehmen alles von Waffe und Träger.
+- Die Ebene eines Ziels steht im Attribut `flying` (`True` oder `False`). `can_hit()` prüft Fraktion (`target_tags` gegen `tags`) und Ebene (`reach` gegen `flying`) getrennt. Bodeneffekte haben `reach` `{"grounded"}` und treffen deshalb nichts Fliegendes.
+- Standard-Vokabular:
+  - Fraktionen (in `tags` und `target_tags`): `player`, `enemy`, `hazard`, `destructible`
+  - Ebenen (in `reach`): `grounded`, `flying`
+  - Angriffsarten (in `tags` der Waffe): `melee`, `ranged`
 
 ### Trefferablauf
 
@@ -43,7 +46,7 @@ Erkennen, Reaktion und Wirkung sind getrennt: Erkannt wird nur zentral in `check
 - **Die Form ist die Hitbox.** Keine getrennten Hit-, Hurt- oder Pushboxen. Formen kennen keine Position und drehen sich nicht; einzige Ausnahme ist der Spieler, dessen Hitbox ein Kreis ist.
 - **Logik und Darstellung getrennt:** Spiellogik rechnet in Weltkoordinaten, nur `draw()` kennt den Kamera-Offset und entscheidet über das Aussehen.
 - **Gefüllte Formen statt Linien:** Alles Sichtbare entsteht aus übereinanderliegenden gefüllten Formen.
-- **Geglättet und vorgerendert:** Alles wird geglättet gezeichnet; Bilder, die sich nicht jeden Frame ändern, werden einmal vorgerendert und zwischengespeichert.
+- **Geglättet und vorgerendert:** Spieler, Gegner und Projektile werden geglättet gezeichnet, das Hintergrundraster pixelgenau; Bilder, die sich nicht jeden Frame ändern, werden einmal vorgerendert und zwischengespeichert.
 
 ## Farbkonzept
 

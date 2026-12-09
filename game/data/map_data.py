@@ -64,8 +64,8 @@ MAP_DEFINITIONS = {
     },
     "test_range": {
         # Gameplay (required)
-        "width": CELL_SIZE * 100,
-        "height": CELL_SIZE * 50,
+        "width": CELL_SIZE * 50,
+        "height": CELL_SIZE * (20 + 20),
         "spawn_enemies": [],
 
         # Gameplay (changed)
@@ -73,7 +73,11 @@ MAP_DEFINITIONS = {
             {
                 "enemy": "byte",
                 "cell": (10, 10),
-                "changed": {"ai_type": "idle", "weapons": []},
+                "changed": {"ai_type": "idle", "weapons": [], "immortal": True},
+            }, {
+                "enemy": "byte",
+                "cell": (10, 30),
+                "changed": {"ai_type": "idle", "weapons": ["enemy_rifle"], "immortal": True},
         }],
     }
 }
