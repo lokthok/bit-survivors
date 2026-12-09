@@ -1,6 +1,6 @@
 import pygame
-import random
 from game.objects.enemy import Enemy
+from game.systems.randomness import logic
 
 
 class Spawner(pygame.sprite.Sprite):
@@ -28,13 +28,13 @@ class Spawner(pygame.sprite.Sprite):
         position = self.find_position()
         if position is None:
             return
-        Enemy(position.x, position.y, random.choice(self.enemy_names), self.target)
+        Enemy(position.x, position.y, logic.choice(self.enemy_names), self.target)
 
 
     def find_position(self):
         # Random direction; directions that end outside the map are discarded.
         for _ in range(self.MAX_ATTEMPTS):
-            angle = random.uniform(0, 360)
+            angle = logic.uniform(0, 360)
             position = self.target.position + pygame.Vector2(self.spawn_distance, 0).rotate(angle)
             if self.bounds.collidepoint(position.x, position.y):
                 return position

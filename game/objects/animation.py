@@ -1,6 +1,6 @@
 import math
-import random
 import pygame
+from game.systems.randomness import look
 
 
 class Particle:
@@ -38,28 +38,28 @@ class Animation(pygame.sprite.Sprite):
         base_angle = pygame.Vector2(1, 0).angle_to(velocity) if pygame.Vector2(velocity).length() > 0 else 0
         # Core: a tight bundle in one direction (core_angle relative to the movement), e.g. straight back.
         for _ in range(values["core_count"]):
-            angle = base_angle + values["core_angle"] + random.uniform(-values["core_spread"], values["core_spread"])
-            self.add_particle(position, angle, random.uniform(*values["speed"]), inherited, colors, values)
+            angle = base_angle + values["core_angle"] + look.uniform(-values["core_spread"], values["core_spread"])
+            self.add_particle(position, angle, look.uniform(*values["speed"]), inherited, colors, values)
         # The rest in small clusters, each in its own direction within burst_angle.
         remaining = values["count"]
         while remaining > 0:
-            cluster_size = min(random.randint(*values["cluster_size"]), remaining)
+            cluster_size = min(look.randint(*values["cluster_size"]), remaining)
             remaining -= cluster_size
             # Left or right of the movement
-            side = random.choice((1, -1))
-            angle = base_angle + side * random.uniform(*values["burst_angle"])
-            speed = random.uniform(*values["speed"])
+            side = look.choice((1, -1))
+            angle = base_angle + side * look.uniform(*values["burst_angle"])
+            speed = look.uniform(*values["speed"])
             for _ in range(cluster_size):
-                particle_angle = angle + random.uniform(-values["cluster_spread"], values["cluster_spread"])
-                variation = random.uniform(1 - self.CLUSTER_SPEED_VARIATION, 1 + self.CLUSTER_SPEED_VARIATION)
+                particle_angle = angle + look.uniform(-values["cluster_spread"], values["cluster_spread"])
+                variation = look.uniform(1 - self.CLUSTER_SPEED_VARIATION, 1 + self.CLUSTER_SPEED_VARIATION)
                 self.add_particle(position, particle_angle, speed * variation, inherited, colors, values)
 
 
     def add_particle(self, position, angle, speed, inherited, colors, values):
         velocity = pygame.Vector2(speed, 0).rotate(angle) + inherited
-        size = random.randint(*values["size"])
+        size = look.randint(*values["size"])
         image = pygame.Surface((size, size))
-        image.fill(random.choice(colors))
+        image.fill(look.choice(colors))
         self.particles.append(Particle(pygame.Vector2(position), velocity, image))
 
 

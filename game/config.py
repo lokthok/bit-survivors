@@ -23,6 +23,9 @@ DEBUG_LABEL_MARGIN = 10
 # for a moment instead of falling further and further behind.
 LOGIC_RATE = 120
 MAX_LOGIC_STEPS = 8
+# LOGIC_SEED: start value for the chance that changes the game (systems/randomness.py). None = a new one every run;
+# a fixed number gives the same game every time, e.g. for tests.
+LOGIC_SEED = None
 
 
 # ============================================================

@@ -15,6 +15,7 @@ from game.systems.spawner import Spawner
 from game.systems.collision import separate, block_player
 from game.systems.combat import check_hits
 from game.systems.definitions import with_defaults
+from game.systems.randomness import seed_logic
 
 
 def delta_time(clock):
@@ -85,6 +86,8 @@ def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, 
 
 def run_game():
     pygame.init()
+    # Chance for the game logic starts from LOGIC_SEED (or a new seed), before anything is created
+    seed_logic(c.LOGIC_SEED)
 
     screen = pygame.display.set_mode((c.SCREEN_WIDTH, c.SCREEN_HEIGHT), pygame.SCALED, vsync=1)
     clock = pygame.time.Clock()

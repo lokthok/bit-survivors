@@ -1,8 +1,8 @@
-import random
 import pygame
 import pygame.gfxdraw
 from game.systems.presets import get_preset, get_style
 from game.systems.graphics import get_projectile_image
+from game.systems.randomness import look
 
 
 class ChargeDisplay:
@@ -35,8 +35,8 @@ class ChargeDisplay:
         for _ in self.weapon.chosen_targets:
             pieces = []
             for _ in range(values["count"]):
-                start = pygame.Vector2(random.uniform(*values["distance"]), 0).rotate(random.uniform(0, 360))
-                size = random.randint(*values["size"])
+                start = pygame.Vector2(look.uniform(*values["distance"]), 0).rotate(look.uniform(0, 360))
+                size = look.randint(*values["size"])
                 image = pygame.Surface((size, size))
                 image.fill(get_style(self.weapon.definition["projectile_style"])["effect_color"])
                 pieces.append((start, image))

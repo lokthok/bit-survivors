@@ -1,5 +1,4 @@
 import math
-import random
 import pygame
 from game import config as c
 from game.systems.presets import get_preset, get_style
@@ -8,6 +7,7 @@ from game.objects.haze import Haze
 from game.objects.game_object import GameObject
 from game.systems.shapes import SHAPES, shrink
 from game.systems.graphics import draw_filled, get_projectile_image
+from game.systems.randomness import look
 
 
 # ============================================================
@@ -133,7 +133,7 @@ class Bullet(Projectile):
         while self.trail_timer <= 0:
             back = -self.trail_timer * self.speed
             self.trail_timer += values["interval"]
-            side = self.direction.rotate(90) * random.uniform(-values["scatter"], values["scatter"])
+            side = self.direction.rotate(90) * look.uniform(-values["scatter"], values["scatter"])
             Haze(self.position - self.direction * (behind + back) + side, puff, self.color)
 
 

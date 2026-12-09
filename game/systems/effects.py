@@ -2,10 +2,10 @@
 # Every effect is a function (owner, values): owner is the object the event happened to,
 # values is the effect's entry. EFFECTS maps the name in "effect" to its function.
 
-import random
 import pygame
 from game.systems.presets import get_preset
 from game.objects.animation import Animation
+from game.systems.randomness import logic
 
 
 def spawn(owner, values):
@@ -14,8 +14,8 @@ def spawn(owner, values):
     # Imported here, not at the top: enemy.py imports this file, a top-level import would be circular.
     from game.objects.enemy import Enemy
 
-    for _ in range(random.randint(*values["count"])):
-        offset = pygame.Vector2(random.uniform(0, values["spread"]), 0).rotate(random.uniform(0, 360))
+    for _ in range(logic.randint(*values["count"])):
+        offset = pygame.Vector2(logic.uniform(0, values["spread"]), 0).rotate(logic.uniform(0, 360))
         position = owner.position + offset
         Enemy(position.x, position.y, values["enemy"], owner.target)
 
