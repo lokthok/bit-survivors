@@ -1,16 +1,10 @@
-# Vorlage: Tätigkeitsbericht
+# Vorlage: Berichte
 
-Fasse die erarbeiteten Ergebnisse sachlich in diesem Schema zusammen:
+Tagesberichte und Kurznachrichten stehen im Repo ibzn-berichte (https://github.com/lokthok/ibzn-berichte).
 
-## Datum: [Aktuelles Datum]
-**Komponente / Modul:** [z. B. Kollisionserkennung, Player-Movement]
+- Aufbau eines Tagesberichts: `vorlagen/tagesbericht.md`
+- Aufbau der Kurznachricht an den Dozenten: `vorlagen/nachricht.md`
+- Ablauf beim Schreiben aus den Commits: Skill `berichte-schreiben` (`.claude/skills/berichte-schreiben/SKILL.md`)
+- Regeln für das Repo: `.claude/CLAUDE.md`
 
-### Durchgeführte Arbeiten
-- [Konkrete technische Änderung 1]
-- [Konkrete technische Änderung 2]
-
-### Technische Herausforderungen & Lösungen
-- [Problem / Denkfehler und wie er gelöst wurde]
-
-### Nächste Schritte
-- [Nächster geplanter Meilenstein laut Roadmap]
+Diese Dateien werden gelesen, wenn ein Bericht ansteht. Beim Programmieren reicht es, zu wissen, wo sie liegen.

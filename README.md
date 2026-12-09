@@ -1,8 +1,8 @@
 # Bit Survivors
 
-**Ein Survivors-Like mit Extraction, und dein Build ist eine Platine, die du selbst verkabelst.**
+**Ein Roguelike mit Extraction, und dein Build ist eine Platine, die du selbst verkabelst.**
 
-Gekämpft wird wie in Vampire Survivors: Die Waffen feuern automatisch, du steuerst nur die Bewegung. Stärker wirst du aber nicht durch zufällige Level-ups während eines Runs, sondern durch Ausrüstung, die du zwischen den Runs sammelst und gezielt kombinierst, ähnlich wie in Path of Exile. Jeder Run prüft, ob dein Build gut genug ist, und jeder Fund muss erst einmal lebend nach Hause gebracht werden.
+Gekämpft wird wie in einem Survivors-like: Die Waffen feuern automatisch, du steuerst die Bewegung und aktive Fähigkeiten wie Ausweichen oder Parieren. Stärker wirst du aber nicht durch zufällige Level-ups während eines Runs, sondern durch Ausrüstung, die du zwischen den Runs sammelst und gezielt kombinierst, ähnlich wie in Path of Exile. Jeder Run prüft, ob dein Build gut genug ist, und jeder Fund muss erst einmal lebend nach Hause gebracht werden.
 
 Trainingsprojekt in Python und Pygame.
 
@@ -22,7 +22,7 @@ Ein Run führt durch ein Level aus kurzen Räumen mit Abzweigungen, ähnlich ein
 
 Der Weg zum Boss ist immer frei. Optionale Räume mit zusätzlicher Beute, Händlern oder einem Nebenausgang sind markiert und brauchen eine Schlüsselkarte, die du unterwegs findest. Jeder Abstecher ist eine Wette, denn deine Lebenspunkte füllen sich nicht von selbst auf: Jeder zusätzliche Kampf kann dich Lebenspunkte und Module kosten, die dir später beim Boss fehlen.
 
-Eine Map ist geschafft, wenn die Fortschrittsleiste voll ist, zum Beispiel nach einer festen Zahl an Kills. Erfahrungspunkte gibt es nicht.
+Eine Map ist geschafft, wenn die Fortschrittsleiste voll ist, zum Beispiel nach einer festen Zahl an Kills. Aufleveln im Run gibt es nicht. Über alle Runs hinweg wächst dein Level, im Spiel deine Zugriffsebene: Sie schaltet Gebiete und Module frei, stärker macht dich aber nur die Ausrüstung.
 
 ### Extraction: Beute muss nach Hause
 
@@ -47,7 +47,7 @@ Damit das fair bleibt, greifen Gegner nicht über bloße Berührung an, sondern 
 
 ## Aktueller Stand
 
-Meilenstein 1 (Grundgerüst) und Meilenstein 2 (Kampf) sind abgeschlossen. Das Kampfsystem ist datengetrieben: Gegner, Waffen, Spieler, Maps, Projektilstile und Animationen sind Einträge in `game/data/`. Als Nächstes kommen ein Testraum, das Event-System und darauf aufbauend Sound.
+Meilenstein 1 (Grundgerüst) und Meilenstein 2 (Kampf) sind abgeschlossen. Das Kampfsystem ist datengetrieben: Gegner, Waffen, Spieler, Maps, Projektilstile und Animationen sind Einträge in `game/data/`. Zurzeit entsteht ein Testraum, danach kommen das Event-System und darauf aufbauend Sound.
 
 - Spielfeld größer als das Fenster, die Kamera folgt dem Spieler und bleibt am Rand stehen
 - Hintergrundraster aus Hex-Zeichen, Werte pro Map
@@ -59,6 +59,8 @@ Meilenstein 1 (Grundgerüst) und Meilenstein 2 (Kampf) sind abgeschlossen. Das K
 - Farbkonzept: Angriffe der Gegner warm (Rot-Orange nach Gold), Angriffe des Spielers kühl (Türkis); Kugeln mit Verlauf, Glanzpunkt, weichem Schatten und dezentem Schweif; Patronenkugeln, die in Flugrichtung zeigen, sind vorbereitet
 - Rückmeldung bei Treffern: Gegner blinken kurz, Splitter fliegen zurück oder bei einem Kill nach vorn durch, tote Gegner zerbröseln
 - Lebenspunkte des Spielers mit Anzeige im Sechseck und kurzer Unverwundbarkeit nach einem Treffer; der Spieler dreht sich weich in seine Bewegungsrichtung
+- Alle Einträge in `game/data/` haben Standardwerte und nennen nur, was abweicht; Tippfehler in Schlüsseln brechen beim Start mit klarer Meldung ab
+- Testraum: eigene Map ohne zufällige Gegner, Gegner an festen Stellen mit eigenen Werten pro Platzierung; welche Map startet, steht in `game/config.py`
 
 Alle nächsten Schritte: [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -67,6 +69,7 @@ Alle nächsten Schritte: [docs/ROADMAP.md](docs/ROADMAP.md).
 | Taste | Aktion |
 |---|---|
 | W A S D | Bewegen, auch diagonal |
+| Q | nur im Debug-Modus (`DEBUG` in `game/config.py`): Spieler heilen |
 
 Gefeuert wird automatisch.
 
@@ -103,9 +106,9 @@ main.py                 Einstiegspunkt
 game/
   config.py             allgemeine Grundwerte
   game_loop.py          Spielschleife, Sprite-Groups
-  data/                 Definitionen: Gegner, Waffen, Spieler, Maps
-  objects/              Spieler, Gegner, Waffen, Projektile, Spielfeld
-  systems/              Formen, Kollision, Treffer, KI, Kamera, Hintergrundraster, Spawner
+  data/                 Definitionen: Gegner, Waffen, Spieler, Maps, Projektilstile, Animationen
+  objects/              Spieler, Gegner, Waffen, Projektile, Effekte, Spielfeld
+  systems/              Formen, Kollision, Treffer, KI, Kamera, Hintergrundraster, Spawner, Standardwerte, Grafik
 assets/                 Schriften, Grafiken und Sounds
 docs/                   Architektur, Roadmap
 tests/                  Rauchtest
@@ -128,6 +131,8 @@ Was du einstellen willst und in welcher Datei. Alle Inhalte sind Einträge in `g
 | Alle Einstellungen, die es für Waffen, Gegner, Spieler, Maps, Animationen oder Stile gibt | die jeweilige `*_data.py` | `*_DEFAULTS` oben in der Datei: vollständige Liste, `REQUIRED` muss jeder Eintrag setzen |
 | Spieler: Leben, Tempo, Waffen, Aussehen | `game/data/player_data.py` | `PLAYER_DEFINITION` |
 | Spielfeldgröße, Hintergrund, welche Gegner wie oft spawnen | `game/data/map_data.py` | Eintrag der Map |
+| Gegner an festen Stellen, mit eigenen Werten nur für diese Stelle | `game/data/map_data.py` | `place_enemies` im Eintrag der Map |
+| Mit welcher Map das Spiel startet (z. B. Testraum) | `game/config.py` | `START_MAP` |
 | Partikel, Druckwelle, Schweif, Einflug-Stücke | `game/data/animation_data.py` | Voreinstellung, die Waffe oder Gegner beim Namen nennen |
 | Fenstergröße, Debug, Trefferblitz, Kantenglättung | `game/config.py` | |
 
@@ -135,8 +140,8 @@ Namen von Waffen und Projektilstilen beginnen mit der Seite: `player_…` oder `
 
 ## Dokumentation
 
-- [Architektur](docs/architecture.md): Projektstruktur, Spielschleife, Kampfsystem
-- [Roadmap](docs/ROADMAP.md): Meilensteine nach Abhängigkeiten
+- [Architektur](docs/architecture.md): Regeln und Gestaltungsprinzipien für den Code
+- [Roadmap](docs/ROADMAP.md): der aktuelle Plan
 
 ## Hintergrund
 
@@ -156,4 +161,4 @@ source ~/.zshrc.local
 
 Die Klammern starten das Spiel in einer Subshell. Das aktuelle Terminal bleibt dadurch im bisherigen Ordner.
 
-*Das Grundgerüst basiert auf dem Asteroids-Projekt von Boot.dev und wurde von mir zu einem Survivors-Like erweitert.*
+*Das Grundgerüst basiert auf dem Asteroids-Projekt von Boot.dev und wurde von mir zu einem eigenen Spiel weiterentwickelt.*
