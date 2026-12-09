@@ -13,11 +13,18 @@ Die vollständige Wissensquelle des Projekts ist die Gesamtdokumentation außerh
 - **Allgemeine Struktur ab dem ersten Fall:** Was absehbar mehrfach gebraucht wird (Gegner, Waffen, Angriffe), bekommt sofort eine allgemeine Struktur, nicht erst beim zweiten Fall.
 - **Standardwerte:** Jede Datei in `data/` hat ein `*_DEFAULTS` mit allen Einstellungen; `REQUIRED` muss jeder Eintrag setzen. Einträge nennen nur Pflichtwerte und Abweichungen, gruppiert nach Gameplay, Identity, Look, Effects. Neue Einstellungen kommen zuerst in `*_DEFAULTS`.
 - **Namen:** Waffen und Projektilstile heißen `<seite>_<name>` (`player_…`, `enemy_…`).
-- **Grundwerte:** Werte aus `config.py` und `data/` werden nur in `__init__` gelesen, Instanzattributen zugewiesen und nie verändert; die Logik arbeitet nur mit `self.…`. Zeiten in Sekunden, Strecken in Pixeln, Geschwindigkeiten in px/s; alles rechnet mit `dt`.
+- **Grundwerte:** Werte aus `config.py` und `data/` werden nur in `__init__` gelesen, Instanzattributen zugewiesen und nie verändert; die Logik arbeitet nur mit `self.…`.
 - **Zustandsänderungen** laufen über genau eine Methode: Schaden über `take_damage(amount, source)`, Tod über `die()`, nie `kill()` direkt im Game Loop.
 - **Kommentare** im Code auf Englisch, als eigene Zeilen oder Überschriften über dem Code, nicht hinter Codezeilen.
 - **Imports** absolut vom Projektordner aus.
 - **Rauchtest** `uv run python tests/smoke_test.py` nach jedem Umbau.
+
+## Spielschleife und Zeit
+
+- **Fester Zeitschritt:** Die Spiellogik läuft in gleich großen Schritten von `1 / LOGIC_RATE` Sekunden, unabhängig von der Bildrate. `update(dt)` bekommt immer diese Schrittlänge.
+- **Werte in Sekunden, nie in Schritten oder Frames:** Zeiten in Sekunden, Strecken in Pixeln, Geschwindigkeiten in px/s. Kein Wert und kein Code zählt Logikschritte, damit `LOGIC_RATE` änderbar bleibt.
+- **Zufall:** Zufall, der die Spiellogik beeinflusst, kommt aus einem Generator mit festem Startwert; rein optischer Zufall (Partikel, Schweif) aus einem eigenen Generator. So bleibt das Spiel wiederholbar (Replays, Tests).
+- **Interpoliertes Zeichnen:** `draw()` zeichnet bewegte Objekte zwischen ihrer Position vor und nach dem letzten Logikschritt. Die Logik selbst rechnet nie mit interpolierten Werten.
 
 ## Kampfsystem
 

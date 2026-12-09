@@ -23,6 +23,10 @@ def delta_time(clock):
 
 def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, camera, grid):
     dt = 0.0
+    # Fixed timestep: the logic always advances by step seconds. Measured time is collected in accumulator
+    # and used up in whole steps; what is left over waits for the next frame.
+    step = 1 / c.LOGIC_RATE
+    accumulator = 0.0
     debug_font = pygame.font.Font(c.GRID_FONT, c.DEBUG_FONT_SIZE)
     debug_label = debug_font.render("DEBUG", True, c.DEBUG_COLOR)
     debug_position = debug_label.get_rect(midtop=(c.SCREEN_WIDTH / 2, c.DEBUG_LABEL_MARGIN))
@@ -37,11 +41,19 @@ def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, 
                 if event.key == pygame.K_q:
                     player.heal(10)
 
-        # Logic
-        updatable.update(dt)
-        separate(enemies)
-        block_player(player, enemies)
-        check_hits(projectiles, GameObject.all_objects)
+        # Logic: as many fixed steps as fit into the collected time, at most MAX_LOGIC_STEPS
+        accumulator += dt
+        steps = 0
+        while accumulator >= step and steps < c.MAX_LOGIC_STEPS:
+            updatable.update(step)
+            separate(enemies)
+            block_player(player, enemies)
+            check_hits(projectiles, GameObject.all_objects)
+            accumulator -= step
+            steps += 1
+        # Limit reached: drop the rest, the game slows down for a moment instead of falling behind
+        if steps == c.MAX_LOGIC_STEPS:
+            accumulator = 0.0
 
         # Camera
         camera.follow(player)

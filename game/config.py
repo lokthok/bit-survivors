@@ -15,6 +15,17 @@ DEBUG_LABEL_MARGIN = 10
 
 
 # ============================================================
+# Logic
+# ============================================================
+
+# LOGIC_RATE: logic steps per second, independent of the frame rate. Every step advances the game by 1 / LOGIC_RATE seconds.
+# MAX_LOGIC_STEPS: at most this many logic steps per frame. If the computer cannot keep up, the game slows down
+# for a moment instead of falling further and further behind.
+LOGIC_RATE = 120
+MAX_LOGIC_STEPS = 8
+
+
+# ============================================================
 # Start
 # ============================================================
 
