@@ -35,6 +35,7 @@ class Weapon:
         self.cooldown = definition["cooldown"]
         self.projectile_count = definition["projectile_count"]
         self.debug_color = c.DEBUG_COLOR
+        self.show_range = c.DEBUG_SHOW_WEAPON_RANGE
         self.muzzle_animation = definition["muzzle_animation"]
         self.muzzle_offset = definition["muzzle_offset"]
         shape_name = definition["projectile_shape"]
@@ -147,4 +148,5 @@ class Weapon:
 
 
     def draw_debug(self, screen, offset):
-        pygame.draw.circle(screen, self.debug_color, self.owner.position + offset, self.range, 1)
+        if self.show_range:
+            pygame.draw.circle(screen, self.debug_color, self.owner.position + offset, self.range, 1)

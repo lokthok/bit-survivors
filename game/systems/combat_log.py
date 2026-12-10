@@ -1,5 +1,6 @@
 # Combat log: subscribes to the combat events and writes one readable line per event, in the terminal
 # and, in debug mode, at the bottom left of the window (the latest COMBAT_LOG_LINES lines).
+import pygame
 from game import config as c
 from game.systems.events import add_subscriber
 
@@ -16,12 +17,24 @@ def write_line(line):
 
 
 def draw_combat_log(screen, font):
-    # Newest line at the bottom, older ones above it
+    if not recent_lines:
+        return
+    images = [font.render(line, True, c.COMBAT_LOG_COLOR) for line in recent_lines]
     line_height = font.get_linesize()
-    bottom = c.SCREEN_HEIGHT - c.COMBAT_LOG_MARGIN
-    for i, line in enumerate(reversed(recent_lines)):
-        image = font.render(line, True, c.COMBAT_LOG_COLOR)
-        screen.blit(image, (c.COMBAT_LOG_MARGIN, bottom - (i + 1) * line_height))
+    padding = c.COMBAT_LOG_PADDING
+
+    # Half-transparent box behind the lines, as wide as the longest line
+    width = max(image.get_width() for image in images) + 2 * padding
+    height = len(images) * line_height + 2 * padding
+    box = pygame.Surface((width, height), pygame.SRCALPHA)
+    box.fill(c.COMBAT_LOG_BACKGROUND)
+    left = c.COMBAT_LOG_MARGIN
+    top = c.SCREEN_HEIGHT - c.COMBAT_LOG_MARGIN - height
+    screen.blit(box, (left, top))
+
+    # Oldest line at the top, newest at the bottom
+    for i, image in enumerate(images):
+        screen.blit(image, (left + padding, top + padding + i * line_height))
 
 
 def name_of(obj):

@@ -9,6 +9,8 @@ from pathlib import Path
 # ============================================================
 
 DEBUG = False
+# DEBUG_SHOW_WEAPON_RANGE: in debug mode, draw the range of the player's weapons as a ring
+DEBUG_SHOW_WEAPON_RANGE = False
 # LOG_RAW_EVENTS: show every event unformatted in the terminal when it is processed (all types, all data),
 # independent of the combat log
 LOG_RAW_EVENTS = False
@@ -21,6 +23,9 @@ COMBAT_LOG_LINES = 12
 COMBAT_LOG_FONT_SIZE = 14
 COMBAT_LOG_COLOR = (200, 200, 200)
 COMBAT_LOG_MARGIN = 10
+# Box behind the combat log lines: color with opacity (0 to 255, 128 = 50 %), space between box edge and text
+COMBAT_LOG_BACKGROUND = (0, 0, 0, 128)
+COMBAT_LOG_PADDING = 6
 
 
 # ============================================================
