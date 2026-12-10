@@ -28,7 +28,7 @@ def log_healed(data):
 
 
 def log_refilled(data):
-    print(f"{name_of(data['target'])} refilled to {data['health']} health")
+    print(f"{name_of(data['target'])} refilled to {data['health']} health ({data['reason']})")
 
 
 def log_died(data):

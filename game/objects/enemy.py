@@ -147,6 +147,7 @@ class Enemy(GameObject):
                 add_event("refilled", {
                     "target": self,
                     "health": self.health,
+                    "reason": "immortal",
                 })
             else:
                 self.die()
