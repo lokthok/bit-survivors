@@ -118,9 +118,10 @@ Damit das fair bleibt, greifen Gegner nicht über bloße Berührung an, sondern 
 | Taste | Aktion |
 |---|---|
 | W A S D | Bewegen, auch diagonal |
+| E | Waffensysteme ein- und ausschalten |
 | Q | nur im Debug-Modus (`DEBUG` in `game/config.py`): Spieler heilen |
 
-Gefeuert wird automatisch.
+Gefeuert wird automatisch, solange die Waffensysteme eingeschaltet sind.
 
 ## Voraussetzungen
 

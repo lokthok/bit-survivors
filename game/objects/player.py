@@ -50,6 +50,8 @@ class Player(GameObject):
         self.target_tags = set(definition["target_tags"])
         self.immunities = set(definition["immunities"])
         self.weapons = [Weapon(weapon_name, self) for weapon_name in definition["weapons"]]
+        # The player switches all weapon systems on and off together; on at the start
+        self.weapons_active = True
 
         # Body
         self.color = definition["color"]
@@ -195,6 +197,17 @@ class Player(GameObject):
     def draw_debug(self, screen, offset):
         for weapon in self.weapons:
             weapon.draw_debug(screen, offset)
+
+
+    def switch_weapons(self):
+        # Switches all weapons off if they are on, on if they are off
+        self.weapons_active = not self.weapons_active
+        for weapon in self.weapons:
+            weapon.active = self.weapons_active
+        add_event("weapons_switched", {
+            "target": self,
+            "active": self.weapons_active,
+        })
 
 
     def turn_look(self, dt):

@@ -80,6 +80,11 @@ def log_fired(data):
     write_line(f"{shooter} fires at {target} ({weapon})")
 
 
+def log_weapons_switched(data):
+    state = "on" if data["active"] else "off"
+    write_line(f"{name_of(data['target'])} switches weapons {state}")
+
+
 def log_spawned(data):
     write_line(f"{name_of(data['target'])} spawned with {data['health']} health")
 
@@ -95,5 +100,6 @@ def start_combat_log():
     add_subscriber("died", log_died)
     add_subscriber("target_selected", log_target_selected)
     add_subscriber("fired", log_fired)
+    add_subscriber("weapons_switched", log_weapons_switched)
     add_subscriber("spawned", log_spawned)
     add_subscriber("expired", log_expired)

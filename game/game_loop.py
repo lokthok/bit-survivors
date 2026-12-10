@@ -41,6 +41,8 @@ def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, 
             if event.type == pygame.QUIT:
                 pygame.quit()
                 return
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_e:
+                player.switch_weapons()
             if c.DEBUG and event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_q:
                     heal(player, 10)

@@ -4,5 +4,4 @@ Arbeitsliste für den aktuellen Plan, kein Gesetz. Alles Spätere steht im Backl
 
 ## Als Nächstes (Reihenfolge noch abzustimmen)
 
-- [ ] Waffenschalter: Der Spieler schaltet seine Waffensysteme ein und aus
 - [ ] Gegner: Die KI bestimmt, ob, wann und wen ein Gegner angreift; heute feuern die Waffen der Gegner noch selbst, sobald ein Ziel in Reichweite ist

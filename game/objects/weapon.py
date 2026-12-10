@@ -41,6 +41,8 @@ class Weapon:
         shape_name = definition["projectile_shape"]
         self.projectile_radius = SHAPES[shape_name](**definition["projectile_shapes"][shape_name]).bounding_radius
 
+        # False: switched off, starts no new cycle (no targets, no charging); a charge already running still fires
+        self.active = True
         self.state = "ready"
         self.timer = 0
         self.chosen_targets = []
@@ -64,7 +66,7 @@ class Weapon:
             if self.timer <= 0:
                 self.state = "ready"
 
-        if self.state == "ready":
+        if self.state == "ready" and self.active:
             targets = self.select_targets()
             if targets:
                 self.chosen_targets = targets
