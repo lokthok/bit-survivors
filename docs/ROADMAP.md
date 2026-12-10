@@ -5,7 +5,7 @@ Arbeitsliste für den aktuellen Plan, kein Gesetz. Alles Spätere steht im Backl
 ## Aktuell: Event-System
 
 - [ ] Event-System als Grundlage für alles, was auf Ereignisse im Spiel reagiert (Sound, Statistiken, Trigger der Verkabelung, Fortschrittsleiste, Kampflog)
-  - [ ] Bus in `game/systems/events.py`: `subscribe(typ, funktion)` meldet einen Zuhörer an, `emit(typ, daten)` legt eine Meldung in die Warteschlange, `process()` arbeitet sie ab; Aufruf einmal pro Logikschritt direkt nach `check_hits()`; Meldungen, die beim Abarbeiten entstehen, kommen in den nächsten Schritt
+  - [ ] Event Queue in `game/systems/events.py`: `add_subscriber(typ, funktion)` meldet eine Funktion für einen Typ an, `add_event(typ, daten)` hängt eine Meldung als `(typ, daten)` an die Warteschlange an, `process()` arbeitet sie ab; Aufruf einmal pro Logikschritt direkt nach `check_hits()`; Meldungen, die beim Abarbeiten entstehen, kommen in den nächsten Schritt
   - [ ] Erste Ereignisse, gemeldet aus den Methoden mit den Regeln: Treffer aus `take_damage()` (Ziel, Schaden, Quelle, verbleibendes Leben), Tod aus `die()`, Auffüllen bei unsterblichen Gegnern, Schuss aus `Weapon.fire()`
   - [ ] Erster Zuhörer: Kampflog, zeigt im Debug-Modus die letzten Meldungen am Bildschirmrand
   - Regeln bleiben in ihren Methoden, der Bus meldet nur; Sound, Statistik und Trigger kommen später als weitere Zuhörer dazu
