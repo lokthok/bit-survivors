@@ -39,8 +39,6 @@ class Enemy(GameObject):
         self.max_health = definition["max_health"]
         self.health = self.max_health
         self.immortal = definition["immortal"]
-        self.invulnerable_time = definition["invulnerable_time"]
-        self.invulnerable_timer = 0
         self.remove_on_death = definition["remove_on_death"]
         self.speed = definition["speed"]
         self.color = definition["color"]
@@ -64,7 +62,6 @@ class Enemy(GameObject):
 
 
     def update(self, dt):
-        self.invulnerable_timer -= dt
         if self.hit_time is not None:
             self.hit_time += dt
             if self.hit_time >= c.HIT_FLASH_DURATION:

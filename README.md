@@ -105,7 +105,7 @@ Damit das fair bleibt, greifen Gegner nicht über bloße Berührung an, sondern 
 - Schüsse kündigen sich an: Während des Aufladens bildet sich die Kugel an der Mündung, beim Abfeuern entsteht eine weiche Druckwelle
 - Farbkonzept: Angriffe der Gegner warm (Rot-Orange nach Gold), Angriffe des Spielers kühl (Türkis); Kugeln mit Verlauf, Glanzpunkt, weichem Schatten und dezentem Schweif
 - Rückmeldung bei Treffern: Gegner blinken kurz, Splitter fliegen zurück oder bei einem Kill nach vorn durch, tote Gegner zerbröseln
-- Lebenspunkte des Spielers mit Anzeige im Sechseck und kurzer Unverwundbarkeit nach einem Treffer; der Spieler dreht sich weich in seine Bewegungsrichtung
+- Lebenspunkte des Spielers mit Anzeige im Sechseck; jeder Treffer zählt; der Spieler dreht sich weich in seine Bewegungsrichtung
 
 ## Technik
 

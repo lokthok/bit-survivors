@@ -15,7 +15,7 @@ Die vollständige Wissensquelle des Projekts ist die Gesamtdokumentation außerh
 - **Namen:** Waffen und Projektilstile heißen `<seite>_<name>` (`player_…`, `enemy_…`).
 - **Grundwerte:** Werte aus `config.py` und `data/` werden nur in `__init__` gelesen, Instanzattributen zugewiesen und nie verändert; die Logik arbeitet nur mit `self.…`.
 - **Objekte und Systeme:** Ein Objekt hält, was es ist (Werte, Zustand), und wie es aussieht (`draw`). Regeln, die für mehrere Arten von Objekten gelten, stehen als Funktionen in `systems/` und arbeiten über Attribute, nie über den Typ. Keine Elternklasse für gemeinsames Verhalten.
-- **Kampfregeln an einer Stelle:** Schaden, Heilung und Tod laufen über `take_damage(target, amount, source)`, `heal(target, amount)` und `die(target)` in `systems/combat.py`, nie über `kill()` direkt. Welche Attribute ein Objekt dafür braucht, steht im Kopf von `combat.py`. Was sich je Objekt unterscheidet (unsterblich, Unverwundbarkeit, was beim Tod passiert, ob es danach verschwindet), sind Werte in `data/`.
+- **Kampfregeln an einer Stelle:** Schaden, Heilung und Tod laufen über `take_damage(target, amount, source)`, `heal(target, amount)` und `die(target)` in `systems/combat.py`, nie über `kill()` direkt. Welche Attribute ein Objekt dafür braucht, steht im Kopf von `combat.py`. Was sich je Objekt unterscheidet (unsterblich, was beim Tod passiert, ob es danach verschwindet), sind Werte in `data/`.
 - **Sprache:** Das Spiel ist vollständig Englisch: Code, Namen, Kommentare, Event-Typen und Keys, Ausgaben im Terminal, Kampflog und alle Texte im Spiel. Deutsch ist nur die Dokumentation in `docs/` und die README.
 - **Kommentare** im Code als eigene Zeilen oder Überschriften über dem Code, nicht hinter Codezeilen.
 - **Imports** absolut vom Projektordner aus.
@@ -30,7 +30,7 @@ Die vollständige Wissensquelle des Projekts ist die Gesamtdokumentation außerh
 
 ## Ereignisse
 
-- **Jedes Ereignis im Spiel wird gemeldet, ohne Ausnahme nach Bedeutung.** Die Methode, die ein Ergebnis herbeiführt (Schaden, Heilung, Auffüllen, Tod, Schuss, Erscheinen eines Gegners, später auch Treffer an Deko-Objekten), meldet es im selben Zug mit `add_event(typ, daten)`. Auch was abgewehrt oder ignoriert wird, ist ein Ereignis (z. B. `"hit_ignored"` mit Grund). Das gilt für jede neue Methode dieser Art.
+- **Jedes Ereignis im Spiel wird gemeldet, ohne Ausnahme nach Bedeutung.** Die Methode, die ein Ergebnis herbeiführt (Schaden, Heilung, Auffüllen, Tod, Schuss, Erscheinen eines Gegners, später auch Treffer an Deko-Objekten), meldet es im selben Zug mit `add_event(typ, daten)`. Auch was abgewehrt oder ignoriert wird, ist ein Ereignis (z. B. später ein Treffer auf den Schild, mit Grund). Das gilt für jede neue Methode dieser Art.
 - **Erfassen und Anzeigen sind getrennt.** Die Warteschlange fängt alles auf; was sichtbar wird, entscheiden die Zuhörer (z. B. blendet ein Kampflog im Spiel Deko-Treffer aus).
 - **Laufende Zustände werden nicht gemeldet.** Position, Zielen, Alter und Timer, die in jedem Logikschritt neu berechnet werden, erzeugen keine Meldung, ebenso reine Optik (Partikel, Schweif, Blitz). Abläufe werden über aufgezeichnete Eingaben nachvollziehbar (fester Zeitschritt, `LOGIC_SEED`). Gemeldet werden die einmaligen Ereignisse darum herum, z. B. Ziel gewählt, Bereich betreten, Dash, Rückstoß.
 - **Gemeldet wird an genau einer Stelle:** in der Funktion oder Methode, über die die Zustandsänderung läuft (siehe Aufbau), nicht beim Aufrufer. Ein Tod wird in `die()` gemeldet, nicht dort, wo `die()` aufgerufen wird; ein neuer Gegner in `Enemy.__init__`, nicht im Spawner.
@@ -61,7 +61,7 @@ Ob ein Angriff ein Ziel trifft, entscheidet nur `can_hit()` über Mengen von Tag
 
 ### Trefferablauf
 
-Erkennen, Reaktion und Wirkung sind getrennt: Erkannt wird nur zentral in `check_hits()`. Was danach mit dem Angriff passiert, entscheidet das Projektil in `on_hit()`. Was am Ziel passiert (Schaden, Unverwundbarkeit, Unsterblichkeit, später Schild und Resistenzen), entscheidet die Regel `take_damage()` in `combat.py` anhand der Attribute des Ziels; das Ziel liefert nur die Werte. Schaden hängt nicht am Projektil: Zonen und Effekte rufen dieselbe Funktion auf.
+Erkennen, Reaktion und Wirkung sind getrennt: Erkannt wird nur zentral in `check_hits()`. Was danach mit dem Angriff passiert, entscheidet das Projektil in `on_hit()`. Was am Ziel passiert (Schaden, Unsterblichkeit, später Schild und Resistenzen), entscheidet die Regel `take_damage()` in `combat.py` anhand der Attribute des Ziels; das Ziel liefert nur die Werte. Schaden hängt nicht am Projektil: Zonen und Effekte rufen dieselbe Funktion auf.
 
 ## Formen und Darstellung
 

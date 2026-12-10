@@ -11,7 +11,6 @@
 #   weapons: names in WEAPON_DEFINITIONS (data/weapon_data.py).
 #   turn_speed: degrees per second the drawn hexagon turns towards the movement direction.
 #   immortal: the player can not be killed, health refills at 0.
-#   invulnerable_time: seconds without damage after a hit.
 #   on_death: effects when the player dies, each a dict with the name in "effect" (EFFECTS in systems/effects.py).
 #   remove_on_death: True: the player leaves the game after the death effects.
 #
@@ -41,7 +40,6 @@ PLAYER_DEFAULTS = {
     # Gameplay (defaults)
     "turn_speed": 600,
     "immortal": False,
-    "invulnerable_time": 0.5,
     "on_death": [],
     "remove_on_death": False,
 

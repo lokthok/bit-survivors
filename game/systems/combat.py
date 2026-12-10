@@ -2,7 +2,6 @@
 # that comes later. The rules work only with attributes, never with the type of an object:
 #   health, max_health        current and highest health
 #   immortal                  refill to max_health at 0 instead of dying
-#   invulnerable_time         seconds without damage after a hit, invulnerable_timer counts them down
 #   hit_time                  set to 0 on a hit; objects that draw a hit flash run it from there
 #   on_death                  effects when it dies (EFFECTS in systems/effects.py)
 #   remove_on_death           True: leaves the game after its death effects
@@ -54,14 +53,6 @@ def check_hits(projectiles, objects):
 
 def take_damage(target, amount, source):
     # Damage from any source (projectile, later zones, effects). source: what caused it.
-    if target.invulnerable_timer > 0:
-        add_event("hit_ignored", {
-            "target": target,
-            "amount": amount,
-            "source": source,
-            "reason": "invulnerable",
-        })
-        return
     target.health = max(target.health - amount, 0)
     add_event("hit", {
         "target": target,
@@ -71,7 +62,6 @@ def take_damage(target, amount, source):
     })
     # Start the hit flash, or restart it if it is still running
     target.hit_time = 0
-    target.invulnerable_timer = target.invulnerable_time
     if target.health <= 0:
         if target.immortal:
             target.health = target.max_health

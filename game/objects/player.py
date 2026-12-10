@@ -41,8 +41,6 @@ class Player(GameObject):
         self.max_health = definition["max_health"]
         self.health = self.max_health
         self.immortal = definition["immortal"]
-        self.invulnerable_time = definition["invulnerable_time"]
-        self.invulnerable_timer = 0
         self.on_death = list(definition["on_death"])
         self.remove_on_death = definition["remove_on_death"]
         # Set to 0 by every hit (systems/combat.py); the player draws no hit flash yet
@@ -77,7 +75,6 @@ class Player(GameObject):
 
     def update(self, dt: float) -> None:
         self.previous_look = self.look.copy()
-        self.invulnerable_timer -= dt
         self.last_move = pygame.Vector2(0, 0)
         keys = pygame.key.get_pressed()
         facing = self.get_facing(keys)
