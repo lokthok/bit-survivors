@@ -1,5 +1,5 @@
 # Combat log: subscribes to the combat events and writes one readable line per event, in the terminal
-# and, in debug mode, at the bottom left of the window (the latest COMBAT_LOG_LINES lines).
+# and, in debug mode, in a box at the bottom left of the window (as many of the latest lines as fit).
 import pygame
 from game import config as c
 from game.systems.events import add_subscriber
@@ -12,29 +12,32 @@ recent_lines = []
 def write_line(line):
     print(line)
     recent_lines.append(line)
-    if len(recent_lines) > c.COMBAT_LOG_LINES:
+    # A line is never lower than the font size, so this keeps at least as many lines as fit into the box
+    if len(recent_lines) > c.COMBAT_LOG_HEIGHT // c.COMBAT_LOG_FONT_SIZE:
         recent_lines.pop(0)
 
 
 def draw_combat_log(screen, font):
-    if not recent_lines:
-        return
-    images = [font.render(line, True, c.COMBAT_LOG_COLOR) for line in recent_lines]
-    line_height = font.get_linesize()
+    width = c.COMBAT_LOG_WIDTH
+    height = c.COMBAT_LOG_HEIGHT
     padding = c.COMBAT_LOG_PADDING
-
-    # Half-transparent box behind the lines, as wide as the longest line
-    width = max(image.get_width() for image in images) + 2 * padding
-    height = len(images) * line_height + 2 * padding
-    box = pygame.Surface((width, height), pygame.SRCALPHA)
-    box.fill(c.COMBAT_LOG_BACKGROUND)
     left = c.COMBAT_LOG_MARGIN
     top = c.SCREEN_HEIGHT - c.COMBAT_LOG_MARGIN - height
+
+    # Half-transparent box of fixed size
+    box = pygame.Surface((width, height), pygame.SRCALPHA)
+    box.fill(c.COMBAT_LOG_BACKGROUND)
     screen.blit(box, (left, top))
 
-    # Oldest line at the top, newest at the bottom
-    for i, image in enumerate(images):
-        screen.blit(image, (left + padding, top + padding + i * line_height))
+    # As many of the latest lines as fit, newest at the bottom; longer lines are cut off at the box edge
+    line_height = font.get_linesize()
+    fitting = max((height - 2 * padding) // line_height, 0)
+    lines = recent_lines[-fitting:] if fitting else []
+    text_width = width - 2 * padding
+    bottom = top + height - padding
+    for i, line in enumerate(reversed(lines)):
+        image = font.render(line, True, c.COMBAT_LOG_COLOR)
+        screen.blit(image, (left + padding, bottom - (i + 1) * line_height), pygame.Rect(0, 0, text_width, line_height))
 
 
 def name_of(obj):

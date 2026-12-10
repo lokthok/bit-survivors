@@ -17,14 +17,17 @@ LOG_RAW_EVENTS = False
 DEBUG_COLOR = (255, 0, 0)
 DEBUG_FONT_SIZE = 20
 DEBUG_LABEL_MARGIN = 10
-# Combat log on screen (debug mode only): how many of the latest lines, font size, line color,
-# distance from the bottom left corner of the window in pixels
-COMBAT_LOG_LINES = 12
+# Combat log on screen (debug mode only), a box at the bottom left of the window.
+# Size of the box in pixels; as many of the latest lines as fit into the height are shown,
+# lines longer than the width are cut off
+COMBAT_LOG_WIDTH = 600
+COMBAT_LOG_HEIGHT = 250
 COMBAT_LOG_FONT_SIZE = 14
 COMBAT_LOG_COLOR = (200, 200, 200)
+# Distance of the box from the bottom left corner of the window in pixels
 COMBAT_LOG_MARGIN = 10
-# Box behind the combat log lines: color with opacity (0 to 255, 128 = 50 %), space between box edge and text
-COMBAT_LOG_BACKGROUND = (0, 0, 0, 128)
+# Box color with opacity (0 to 255, 128 = 50 %), space between box edge and text in pixels
+COMBAT_LOG_BACKGROUND = (0, 0, 0, 200)
 COMBAT_LOG_PADDING = 6
 
 
