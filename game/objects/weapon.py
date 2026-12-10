@@ -9,6 +9,7 @@ from game.systems.combat import can_hit
 from game.systems.shapes import SHAPES
 from game.systems.definitions import with_defaults
 from game.objects.blast import Blast
+from game.systems.events import add_event
 
 
 class Weapon:
@@ -117,6 +118,12 @@ class Weapon:
                 if self.muzzle_animation is not None:
                     blast = Blast(self, target, get_preset(self.muzzle_animation, "blast"))
                 projectile = self.projectile_class(self, target)
+                add_event("fired", {
+                    "owner": self.owner,
+                    "weapon": self,
+                    "target": target,
+                    "projectile": projectile,
+                })
                 if blast is not None:
                     blast.follow(projectile)
         self.chosen_targets = []

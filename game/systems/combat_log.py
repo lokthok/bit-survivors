@@ -35,9 +35,17 @@ def log_died(data):
     print(f"{name_of(data['target'])} died")
 
 
+def log_fired(data):
+    shooter = name_of(data["owner"])
+    target = name_of(data["target"])
+    weapon = data["weapon"].name
+    print(f"{shooter} fires at {target} ({weapon})")
+
+
 def start_combat_log():
     add_subscriber("hit", log_hit)
     add_subscriber("hit_ignored", log_hit_ignored)
     add_subscriber("healed", log_healed)
     add_subscriber("refilled", log_refilled)
     add_subscriber("died", log_died)
+    add_subscriber("fired", log_fired)
