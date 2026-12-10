@@ -1,3 +1,51 @@
+<!--
+Regeln für diese README. Der Kommentar bleibt stehen und wird auf GitHub nicht angezeigt.
+
+Wozu die README da ist
+- Sie ist die Einstiegsseite für jemanden, der das Repo zum ersten Mal öffnet. Sie beantwortet drei Fragen:
+  Was ist das Projekt, warum gibt es es, und wie bringe ich es zum Laufen?
+- Sie beschreibt den Zustand, wie er ist, nicht den Weg dorthin. Jeder Satz muss auch in drei Monaten noch
+  stimmen, solange sich am Code nichts ändert.
+
+Reihenfolge: vom Allgemeinen zum Speziellen
+- Oben steht, was jeder Leser braucht (Titel, ein Satz Kurzbeschreibung, Spielidee).
+- Danach folgt, was jemand braucht, der das Spiel starten oder ändern will (Funktionen, Steuerung,
+  Voraussetzungen, Einrichten, Rauchtest, Struktur, Wo steht was).
+- Unten steht, was nur wenige brauchen (Dokumentation, Hintergrund, lokale Befehle, Herkunft).
+
+Was hineingehört
+- Spielidee: das Zielbild des Spiels. Sie darf beschreiben, was es noch nicht gibt, und steht deshalb
+  getrennt von den Funktionen.
+- Was das Spiel kann / Technik: nur, was im Code fertig ist und läuft, im Präsens. Neue Punkte kommen
+  erst hinein, wenn die Funktion fertig ist.
+- Befehle zum Einrichten, Starten und Testen, als kopierbare Codeblöcke, die so funktionieren, wie sie dastehen.
+- Verweise auf weitere Dokumentation, mit relativen Links (docs/…), damit sie auch im geklonten Repo funktionieren.
+
+Was nicht hineingehört (und wo es stattdessen steht)
+- Was gerade getan wird oder als Nächstes kommt: docs/ROADMAP.md.
+- Was wann geändert wurde, Meilensteine, Verlauf: Commits und Tagesberichte. Die README ist kein Änderungsprotokoll.
+- Ideen, Backlog und Entscheidungen mit Begründung: Gesamtdokumentation außerhalb des Repos.
+- Regeln für den Code: docs/architecture.md.
+- Einzelwerte, die der Code zeigt (Zahlen, Parameter, Dateiinhalte): Die README nennt, wo etwas steht, nicht den Wert.
+- Zwischenstände („vorbereitet“, „geplant“, „in Arbeit“) und Werbesprache.
+- Dasselbe an zwei Stellen: Wenn es woanders steht, wird es verlinkt.
+
+Prüfen bei jeder Änderung
+- Wörter wie „zurzeit“, „gerade“, „demnächst“, „noch nicht“, „neu“ oder „inzwischen“ verraten einen Zwischenstand.
+  Solche Sätze werden umgeschrieben oder gestrichen.
+- Die README ist so kurz wie möglich. Wird ein Abschnitt lang oder braucht ihn kaum jemand, kommt er nach docs/
+  und wird hier verlinkt.
+- Wird eine Funktion entfernt oder geändert, wird die README im selben Zug angepasst.
+
+Quellen
+- GitHub Docs, „About the repository README file“:
+  https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
+- Google Documentation Guide, „READMEs“: https://google.github.io/styleguide/docguide/READMEs
+- Standard Readme (Spezifikation von Richard Littauer): https://github.com/RichardLitt/standard-readme
+- Art of README (Kira Oakley): https://github.com/hackergrrl/art-of-readme
+- Keep a Changelog (Abgrenzung von Änderungsprotokoll und Commits): https://keepachangelog.com/en/1.1.0/
+-->
+
 # Bit Survivors
 
 **Ein Roguelike mit Extraction, und dein Build ist eine Platine, die du selbst verkabelst.**
@@ -45,24 +93,25 @@ Dazu kommt Modulschaden: Bei jedem Treffer besteht die Chance, dass eines deiner
 Damit das fair bleibt, greifen Gegner nicht über bloße Berührung an, sondern mit angekündigten Angriffen, die man lesen und denen man ausweichen kann. Das **Bit** läuft auf dich zu, lädt sich sichtbar auf und sendet eine Welle um sich aus. Das **Byte** schießt aus der Distanz und zerfällt beim Tod in Bits. Gegner haben Rollen und wirken in Gruppen: Einige blockieren und lenken ab, andere kontern bestimmte Spielweisen, etwa reine Nahkampf-Builds.
 
 
-## Aktueller Stand
+## Was das Spiel kann
 
-Meilenstein 1 (Grundgerüst) und Meilenstein 2 (Kampf) sind abgeschlossen. Das Kampfsystem ist datengetrieben: Gegner, Waffen, Spieler, Maps, Projektilstile und Animationen sind Einträge in `game/data/`. Zurzeit entsteht ein Testraum, danach kommen das Event-System und darauf aufbauend Sound.
-
-- Spielfeld größer als das Fenster, die Kamera folgt dem Spieler und bleibt am Rand stehen
+- Spielfeld größer als das Fenster: Die Kamera folgt dem Spieler und bleibt am Rand stehen, kleinere Maps stehen mittig
 - Hintergrundraster aus Hex-Zeichen, Werte pro Map
+- Maps mit zufällig spawnenden Gegnern oder mit Gegnern an festen Stellen, auch mit eigenen Werten pro Platzierung (z. B. unsterbliche Übungsziele)
 - Kollision jeder Form gegen jede Form: Kreis, Rechteck, Dreieck, Fünfeck, Sechseck
 - Trefferregel über Tags (Fraktion, Ebene, Immunität), zentrale Trefferprüfung
 - Zwei Gegner: Bits verfolgen den Spieler und senden nach sichtbarem Aufladen eine Welle aus; Bytes halten Abstand, zielen mit einer Linie, die von Gelb nach Rot wechselt, schießen lenkende Kugeln und zerfallen beim Tod in Bits
 - Die Rifle des Spielers feuert automatisch auf die nächsten Gegner in Reichweite
 - Schüsse kündigen sich an: Während des Aufladens bildet sich die Kugel an der Mündung, beim Abfeuern entsteht eine weiche Druckwelle
-- Farbkonzept: Angriffe der Gegner warm (Rot-Orange nach Gold), Angriffe des Spielers kühl (Türkis); Kugeln mit Verlauf, Glanzpunkt, weichem Schatten und dezentem Schweif; Patronenkugeln, die in Flugrichtung zeigen, sind vorbereitet
+- Farbkonzept: Angriffe der Gegner warm (Rot-Orange nach Gold), Angriffe des Spielers kühl (Türkis); Kugeln mit Verlauf, Glanzpunkt, weichem Schatten und dezentem Schweif
 - Rückmeldung bei Treffern: Gegner blinken kurz, Splitter fliegen zurück oder bei einem Kill nach vorn durch, tote Gegner zerbröseln
 - Lebenspunkte des Spielers mit Anzeige im Sechseck und kurzer Unverwundbarkeit nach einem Treffer; der Spieler dreht sich weich in seine Bewegungsrichtung
-- Alle Einträge in `game/data/` haben Standardwerte und nennen nur, was abweicht; Tippfehler in Schlüsseln brechen beim Start mit klarer Meldung ab
-- Testraum: eigene Map ohne zufällige Gegner, Gegner an festen Stellen mit eigenen Werten pro Platzierung; welche Map startet, steht in `game/config.py`
 
-Alle nächsten Schritte: [docs/ROADMAP.md](docs/ROADMAP.md).
+## Technik
+
+- Datengetrieben: Gegner, Waffen, Spieler, Maps, Projektilstile und Animationen sind Einträge in `game/data/`. Jede Datei hat Standardwerte, Einträge nennen nur, was abweicht; Tippfehler in Schlüsseln brechen beim Start mit klarer Meldung ab
+- Fester Zeitschritt: Die Spiellogik rechnet in gleich großen Schritten, unabhängig von der Bildrate; gezeichnet wird zwischen den Schritten interpoliert
+- Zufall für Spiellogik und Optik getrennt; mit festem Startwert (`LOGIC_SEED` in `game/config.py`) läuft ein Spiel bei gleichen Eingaben exakt gleich ab
 
 ## Steuerung
 
