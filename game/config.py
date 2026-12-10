@@ -15,6 +15,12 @@ LOG_RAW_EVENTS = False
 DEBUG_COLOR = (255, 0, 0)
 DEBUG_FONT_SIZE = 20
 DEBUG_LABEL_MARGIN = 10
+# Combat log on screen (debug mode only): how many of the latest lines, font size, line color,
+# distance from the bottom left corner of the window in pixels
+COMBAT_LOG_LINES = 12
+COMBAT_LOG_FONT_SIZE = 14
+COMBAT_LOG_COLOR = (200, 200, 200)
+COMBAT_LOG_MARGIN = 10
 
 
 # ============================================================

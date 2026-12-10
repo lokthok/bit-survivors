@@ -17,7 +17,7 @@ from game.systems.combat import check_hits
 from game.systems.definitions import with_defaults
 from game.systems.randomness import seed_logic
 from game.systems.events import call_subscribers
-from game.systems.combat_log import start_combat_log
+from game.systems.combat_log import start_combat_log, draw_combat_log
 
 
 def delta_time(clock):
@@ -33,6 +33,7 @@ def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, 
     debug_font = pygame.font.Font(c.GRID_FONT, c.DEBUG_FONT_SIZE)
     debug_label = debug_font.render("DEBUG", True, c.DEBUG_COLOR)
     debug_position = debug_label.get_rect(midtop=(c.SCREEN_WIDTH / 2, c.DEBUG_LABEL_MARGIN))
+    combat_log_font = pygame.font.Font(c.GRID_FONT, c.COMBAT_LOG_FONT_SIZE)
 
     while True:
         # Events
@@ -87,6 +88,7 @@ def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, 
                 if hasattr(obj, "draw_debug"):
                     obj.draw_debug(screen, camera_offset)
             screen.blit(debug_label, debug_position)
+            draw_combat_log(screen, combat_log_font)
 
         pygame.display.flip()
         dt = delta_time(clock)
