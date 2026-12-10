@@ -5,6 +5,7 @@ Arbeitsliste für den aktuellen Plan, kein Gesetz. Alles Spätere steht im Backl
 ## Aktuell: Event-System
 
 - [ ] Event-System als Grundlage für alles, was auf Ereignisse im Spiel reagiert (Sound, Statistiken, Trigger der Verkabelung, Fortschrittsleiste, Kampflog)
-  - [ ] Weitere Ereignisse nach den Regeln in `docs/architecture.md` (Abschnitt Ereignisse): beim Spieler Treffer, Tod und Heilung, Schuss aus `Weapon.fire()`, Erscheinen eines Gegners in `Enemy.__init__`; Gegner melden Treffer, Auffüllen und Tod schon
+  - [ ] Weitere Ereignisse nach den Regeln in `docs/architecture.md` (Abschnitt Ereignisse): Schuss aus `Weapon.fire()`, Erscheinen eines Gegners in `Enemy.__init__`, ablaufende Geschosse; Gegner und Spieler melden Treffer, ignorierte Treffer, Heilung, Auffüllen und Tod schon
+  - [ ] Laufende Ereignisse (Bewegung, Zielen) hinter einem Schalter in `config.py`, standardmäßig aus
   - [ ] Kampflog (`game/systems/combat_log.py`) zusätzlich im Debug-Modus am Bildschirmrand anzeigen; im Terminal läuft er schon
   - Regeln bleiben in ihren Methoden, der Bus meldet nur; Sound, Statistik und Trigger kommen später als weitere Zuhörer dazu

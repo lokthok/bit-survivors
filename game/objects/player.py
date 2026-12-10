@@ -6,6 +6,7 @@ from game.objects.game_object import GameObject
 from game.objects.weapon import Weapon
 from game.systems.shapes import SHAPES
 from game.systems.definitions import with_defaults
+from game.systems.events import add_event
 
 
 class Player(GameObject):
@@ -196,15 +197,40 @@ class Player(GameObject):
 
     def take_damage(self, amount, source):
         if self.invulnerable_timer > 0:
+            add_event("hit_ignored", {
+                "target": self,
+                "amount": amount,
+                "source": source,
+                "reason": "invulnerable",
+            })
             return
         self.health = max(self.health - amount, 0)
+        add_event("hit", {
+            "target": self,
+            "amount": amount,
+            "source": source,
+            "health": self.health,
+        })
         self.invulnerable_timer = self.invulnerable_time
         if self.health <= 0:
-            print("Game over!")
+            self.die()
+
+
+    def die(self):
+        add_event("died", {
+            "target": self,
+        })
+        print("Game over!")
 
 
     def heal(self, amount):
+        before = self.health
         self.health = min(self.health + amount, self.max_health)
+        add_event("healed", {
+            "target": self,
+            "amount": self.health - before,
+            "health": self.health,
+        })
 
 
     def turn_look(self, dt):

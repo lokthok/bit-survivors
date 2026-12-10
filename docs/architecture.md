@@ -29,8 +29,8 @@ Die vollständige Wissensquelle des Projekts ist die Gesamtdokumentation außerh
 
 ## Ereignisse
 
-- **Jedes spielrelevante Ergebnis wird gemeldet.** Die Methode, die ein Ergebnis herbeiführt (Schaden, Heilung, Auffüllen, Tod, Schuss, Erscheinen eines Gegners), meldet es im selben Zug mit `add_event(typ, daten)`. Das gilt ab jetzt für jede neue Methode dieser Art.
-- **Gemeldet wird, was einmal passiert, nicht was laufend gilt.** Bewegung, Zielen, Alter, Timer und alles, was in jedem Logikschritt neu berechnet wird, erzeugt keine Meldung, ebenso reine Optik (Partikel, Schweif, Blitz).
+- **Jedes Ereignis im Spiel wird gemeldet, ohne Ausnahme nach Bedeutung.** Die Methode, die ein Ergebnis herbeiführt (Schaden, Heilung, Auffüllen, Tod, Schuss, Erscheinen eines Gegners, später auch Treffer an Deko-Objekten), meldet es im selben Zug mit `add_event(typ, daten)`. Auch was abgewehrt oder ignoriert wird, ist ein Ereignis (z. B. `"hit_ignored"` mit Grund). Das gilt für jede neue Methode dieser Art.
+- **Erfassen und Anzeigen sind getrennt.** Die Warteschlange fängt alles auf; was sichtbar wird, entscheiden die Zuhörer (z. B. blendet ein Kampflog im Spiel Deko-Treffer aus). Laufende Zustände, die in jedem Logikschritt neu berechnet werden (Bewegung, Zielen, Alter, Timer), werden nur gemeldet, wenn ein Schalter in `config.py` es einschaltet; reine Optik (Partikel, Schweif, Blitz) erzeugt keine Meldung.
 - **Gemeldet wird an genau einer Stelle:** in der Methode, über die die Zustandsänderung läuft (siehe Aufbau), nicht beim Aufrufer. Ein Tod wird in `die()` gemeldet, nicht dort, wo `die()` aufgerufen wird; ein neuer Gegner in `Enemy.__init__`, nicht im Spawner.
 - **Zeitpunkt in der Methode:** nach der Zustandsänderung, die gemeldet wird, und vor allem, was daraus folgt. Ein Treffer wird nach dem Abzug des Schadens gemeldet und vor Tod oder Auffüllen, damit die Reihenfolge in der Warteschlange stimmt.
 - **Die meldende Methode kennt keine Zuhörer.** Regeln bleiben in ihren Methoden; Reaktionen (Kampflog, Sound, Statistik, Trigger) melden sich mit `add_subscriber` an. Für eine neue Reaktion ändert sich die meldende Methode nicht.

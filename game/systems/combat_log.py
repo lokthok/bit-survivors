@@ -16,6 +16,17 @@ def log_hit(data):
     print(f"{attacker} hits {target} ({weapon}): {data['amount']} damage, {data['health']} health left")
 
 
+def log_hit_ignored(data):
+    attacker = name_of(data["source"].owner)
+    target = name_of(data["target"])
+    weapon = data["source"].weapon.name
+    print(f"{attacker} hits {target} ({weapon}): {data['amount']} damage ignored, {data['reason']}")
+
+
+def log_healed(data):
+    print(f"{name_of(data['target'])} healed by {data['amount']}, {data['health']} health")
+
+
 def log_refilled(data):
     print(f"{name_of(data['target'])} refilled to {data['health']} health")
 
@@ -26,5 +37,7 @@ def log_died(data):
 
 def start_combat_log():
     add_subscriber("hit", log_hit)
+    add_subscriber("hit_ignored", log_hit_ignored)
+    add_subscriber("healed", log_healed)
     add_subscriber("refilled", log_refilled)
     add_subscriber("died", log_died)
