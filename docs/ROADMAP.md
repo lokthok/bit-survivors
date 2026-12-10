@@ -14,3 +14,6 @@ Arbeitsliste für den aktuellen Plan, kein Gesetz. Alles Spätere steht im Backl
 ## Danach
 
 - [ ] Gegner: Die KI bestimmt, ob, wann und wen ein Gegner angreift; heute feuern die Waffen der Gegner noch selbst, sobald ein Ziel in Reichweite ist
+- [ ] Besprechung, dann Entscheidung und Umsetzung: Zustände am Spieler sichtbar machen
+  - Waffenschalter: Der Bumper zeigt an, ob die Waffensysteme an oder aus sind (Farbe des Bumpers als Anzeige); dafür das Orange als Akzentfarbe des Spielers neu besprechen
+  - Der freie Bereich vorne im Spieler bleibt für eine Leiste reserviert, z. B. ob der Schild aktiv ist oder sich gerade auflädt (Abklingzeit ablesbar)
