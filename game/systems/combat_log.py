@@ -42,6 +42,14 @@ def log_fired(data):
     print(f"{shooter} fires at {target} ({weapon})")
 
 
+def log_spawned(data):
+    print(f"{name_of(data['target'])} spawned with {data['health']} health")
+
+
+def log_expired(data):
+    print(f"{name_of(data['owner'])}'s {type(data['projectile']).__name__} expired ({data['weapon'].name})")
+
+
 def start_combat_log():
     add_subscriber("hit", log_hit)
     add_subscriber("hit_ignored", log_hit_ignored)
@@ -49,3 +57,5 @@ def start_combat_log():
     add_subscriber("refilled", log_refilled)
     add_subscriber("died", log_died)
     add_subscriber("fired", log_fired)
+    add_subscriber("spawned", log_spawned)
+    add_subscriber("expired", log_expired)

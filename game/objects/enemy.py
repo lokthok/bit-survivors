@@ -55,6 +55,10 @@ class Enemy(GameObject):
         self.on_death = list(definition["on_death"])
         # Seconds since the last hit while the hit flash runs, otherwise None
         self.hit_time = None
+        add_event("spawned", {
+            "target": self,
+            "health": self.health,
+        })
 
 
     def update(self, dt):

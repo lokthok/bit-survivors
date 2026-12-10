@@ -8,6 +8,7 @@ from game.objects.game_object import GameObject
 from game.systems.shapes import SHAPES, shrink
 from game.systems.graphics import draw_filled, get_projectile_image
 from game.systems.randomness import look
+from game.systems.events import add_event
 
 
 # ============================================================
@@ -162,6 +163,11 @@ class Bullet(Projectile):
 
     def expire(self):
         # End of lifetime: sheds the remaining pieces (all of them if dissolve_time is 0), then leaves the game.
+        add_event("expired", {
+            "projectile": self,
+            "owner": self.owner,
+            "weapon": self.weapon,
+        })
         if self.expire_animation is not None:
             self.emit_pieces(get_preset(self.expire_animation, "particles")["count"])
         self.kill()
@@ -196,6 +202,11 @@ class Wave(Projectile):
 
     def update(self, dt):
         if self.advance_age(dt):
+            add_event("expired", {
+                "projectile": self,
+                "owner": self.owner,
+                "weapon": self.weapon,
+            })
             self.kill()
             return
         self.position = self.owner.position.copy()
