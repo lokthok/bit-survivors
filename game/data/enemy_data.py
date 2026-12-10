@@ -14,9 +14,11 @@
 # Gameplay
 #   ai_type: movement, a class in AI_TYPES (systems/ai.py), e.g. "chaser", "ranger".
 #   weapons: names in WEAPON_DEFINITIONS (data/weapon_data.py).
-#   immortal: unit can not be killed.
+#   immortal: unit can not be killed, its health refills at 0.
+#   invulnerable_time: seconds without damage after a hit.
 #   on_death: effects when it dies, each a dict with the name in "effect" (EFFECTS in systems/effects.py),
 #     e.g. crumble into pieces or spawn other enemies.
+#   remove_on_death: True: leaves the game after its death effects.
 #
 # Identity
 #   flying: layer, flying or grounded. tags: what it is. target_tags: what it attacks.
@@ -42,7 +44,9 @@ ENEMY_DEFAULTS = {
 
     # Gameplay (defaults)
     "immortal": False,
+    "invulnerable_time": 0,
     "on_death": [],
+    "remove_on_death": True,
 
     # Identity (defaults)
     "flying": False,

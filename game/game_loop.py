@@ -13,7 +13,7 @@ from game.systems.camera import Camera
 from game.systems.grid import Grid
 from game.systems.spawner import Spawner
 from game.systems.collision import separate, block_player
-from game.systems.combat import check_hits
+from game.systems.combat import check_hits, heal
 from game.systems.definitions import with_defaults
 from game.systems.randomness import seed_logic
 from game.systems.events import call_subscribers
@@ -43,7 +43,7 @@ def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, 
                 return
             if c.DEBUG and event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_q:
-                    player.heal(10)
+                    heal(player, 10)
 
         # Logic: as many fixed steps as fit into the collected time, at most MAX_LOGIC_STEPS
         accumulator += dt

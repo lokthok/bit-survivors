@@ -26,7 +26,13 @@ def crumble(owner, values):
     Animation(owner.position, [owner.color, owner.border_color], get_preset(values["animation"], "particles"))
 
 
+def game_over(owner, values):
+    # The end of the game. For now only a message; a real game over state comes later.
+    print("Game over!")
+
+
 EFFECTS = {
     "spawn": spawn,
     "crumble": crumble,
+    "game_over": game_over,
 }

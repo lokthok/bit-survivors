@@ -9,6 +9,7 @@ from game.systems.shapes import SHAPES, shrink
 from game.systems.graphics import draw_filled, get_projectile_image
 from game.systems.randomness import look
 from game.systems.events import add_event
+from game.systems.combat import take_damage
 
 
 # ============================================================
@@ -52,7 +53,7 @@ class Projectile(GameObject):
         if target in self.hit_targets:
             return
         self.hit_targets.add(target)
-        target.take_damage(self.damage, self)
+        take_damage(target, self.damage, self)
 
 
     def advance_age(self, dt):

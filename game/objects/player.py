@@ -40,8 +40,13 @@ class Player(GameObject):
         # Combat
         self.max_health = definition["max_health"]
         self.health = self.max_health
+        self.immortal = definition["immortal"]
         self.invulnerable_time = definition["invulnerable_time"]
         self.invulnerable_timer = 0
+        self.on_death = list(definition["on_death"])
+        self.remove_on_death = definition["remove_on_death"]
+        # Set to 0 by every hit (systems/combat.py); the player draws no hit flash yet
+        self.hit_time = None
         self.flying = definition["flying"]
         self.tags = set(definition["tags"])
         self.target_tags = set(definition["target_tags"])
@@ -193,44 +198,6 @@ class Player(GameObject):
     def draw_debug(self, screen, offset):
         for weapon in self.weapons:
             weapon.draw_debug(screen, offset)
-
-
-    def take_damage(self, amount, source):
-        if self.invulnerable_timer > 0:
-            add_event("hit_ignored", {
-                "target": self,
-                "amount": amount,
-                "source": source,
-                "reason": "invulnerable",
-            })
-            return
-        self.health = max(self.health - amount, 0)
-        add_event("hit", {
-            "target": self,
-            "amount": amount,
-            "source": source,
-            "health": self.health,
-        })
-        self.invulnerable_timer = self.invulnerable_time
-        if self.health <= 0:
-            self.die()
-
-
-    def die(self):
-        add_event("died", {
-            "target": self,
-        })
-        print("Game over!")
-
-
-    def heal(self, amount):
-        before = self.health
-        self.health = min(self.health + amount, self.max_health)
-        add_event("healed", {
-            "target": self,
-            "amount": self.health - before,
-            "health": self.health,
-        })
 
 
     def turn_look(self, dt):

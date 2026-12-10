@@ -14,7 +14,8 @@ Die vollständige Wissensquelle des Projekts ist die Gesamtdokumentation außerh
 - **Standardwerte:** Jede Datei in `data/` hat ein `*_DEFAULTS` mit allen Einstellungen; `REQUIRED` muss jeder Eintrag setzen. Einträge nennen nur Pflichtwerte und Abweichungen, gruppiert nach Gameplay, Identity, Look, Effects. Neue Einstellungen kommen zuerst in `*_DEFAULTS`.
 - **Namen:** Waffen und Projektilstile heißen `<seite>_<name>` (`player_…`, `enemy_…`).
 - **Grundwerte:** Werte aus `config.py` und `data/` werden nur in `__init__` gelesen, Instanzattributen zugewiesen und nie verändert; die Logik arbeitet nur mit `self.…`.
-- **Zustandsänderungen** laufen über genau eine Methode: Schaden über `take_damage(amount, source)`, Tod über `die()`, nie `kill()` direkt im Game Loop.
+- **Objekte und Systeme:** Ein Objekt hält, was es ist (Werte, Zustand), und wie es aussieht (`draw`). Regeln, die für mehrere Arten von Objekten gelten, stehen als Funktionen in `systems/` und arbeiten über Attribute, nie über den Typ. Keine Elternklasse für gemeinsames Verhalten.
+- **Kampfregeln an einer Stelle:** Schaden, Heilung und Tod laufen über `take_damage(target, amount, source)`, `heal(target, amount)` und `die(target)` in `systems/combat.py`, nie über `kill()` direkt. Welche Attribute ein Objekt dafür braucht, steht im Kopf von `combat.py`. Was sich je Objekt unterscheidet (unsterblich, Unverwundbarkeit, was beim Tod passiert, ob es danach verschwindet), sind Werte in `data/`.
 - **Sprache:** Das Spiel ist vollständig Englisch: Code, Namen, Kommentare, Event-Typen und Keys, Ausgaben im Terminal, Kampflog und alle Texte im Spiel. Deutsch ist nur die Dokumentation in `docs/` und die README.
 - **Kommentare** im Code als eigene Zeilen oder Überschriften über dem Code, nicht hinter Codezeilen.
 - **Imports** absolut vom Projektordner aus.
@@ -32,7 +33,7 @@ Die vollständige Wissensquelle des Projekts ist die Gesamtdokumentation außerh
 - **Jedes Ereignis im Spiel wird gemeldet, ohne Ausnahme nach Bedeutung.** Die Methode, die ein Ergebnis herbeiführt (Schaden, Heilung, Auffüllen, Tod, Schuss, Erscheinen eines Gegners, später auch Treffer an Deko-Objekten), meldet es im selben Zug mit `add_event(typ, daten)`. Auch was abgewehrt oder ignoriert wird, ist ein Ereignis (z. B. `"hit_ignored"` mit Grund). Das gilt für jede neue Methode dieser Art.
 - **Erfassen und Anzeigen sind getrennt.** Die Warteschlange fängt alles auf; was sichtbar wird, entscheiden die Zuhörer (z. B. blendet ein Kampflog im Spiel Deko-Treffer aus).
 - **Laufende Zustände werden nicht gemeldet.** Position, Zielen, Alter und Timer, die in jedem Logikschritt neu berechnet werden, erzeugen keine Meldung, ebenso reine Optik (Partikel, Schweif, Blitz). Abläufe werden über aufgezeichnete Eingaben nachvollziehbar (fester Zeitschritt, `LOGIC_SEED`). Gemeldet werden die einmaligen Ereignisse darum herum, z. B. Ziel gewählt, Bereich betreten, Dash, Rückstoß.
-- **Gemeldet wird an genau einer Stelle:** in der Methode, über die die Zustandsänderung läuft (siehe Aufbau), nicht beim Aufrufer. Ein Tod wird in `die()` gemeldet, nicht dort, wo `die()` aufgerufen wird; ein neuer Gegner in `Enemy.__init__`, nicht im Spawner.
+- **Gemeldet wird an genau einer Stelle:** in der Funktion oder Methode, über die die Zustandsänderung läuft (siehe Aufbau), nicht beim Aufrufer. Ein Tod wird in `die()` gemeldet, nicht dort, wo `die()` aufgerufen wird; ein neuer Gegner in `Enemy.__init__`, nicht im Spawner.
 - **Zeitpunkt in der Methode:** nach der Zustandsänderung, die gemeldet wird, und vor allem, was daraus folgt. Ein Treffer wird nach dem Abzug des Schadens gemeldet und vor Tod oder Auffüllen, damit die Reihenfolge in der Warteschlange stimmt.
 - **Die meldende Methode kennt keine Zuhörer.** Regeln bleiben in ihren Methoden; Reaktionen (Kampflog, Sound, Statistik, Trigger) melden sich mit `add_subscriber` an. Für eine neue Reaktion ändert sich die meldende Methode nicht.
 - **Aufbau einer Meldung:** Typ als String, Daten als Dictionary. Objekte kommen als Referenz hinein, Werte, die sich bis zur Verarbeitung ändern können (z. B. Leben), als Zahl.
@@ -45,7 +46,7 @@ Die vollständige Wissensquelle des Projekts ist die Gesamtdokumentation außerh
 - **Waffe und Projektil getrennt:** Die Waffe feuert und erzeugt das Projektil; das Projektil bewegt sich und trifft. Wann und auf wen gefeuert wird, entscheidet beim Spieler die Waffe selbst, beim Gegner die KI.
 - **Spieler und Gegner unterscheiden sich in der Steuerung der Waffen.** Die Waffen des Spielers arbeiten selbstständig, solange sie eingeschaltet sind; die Steuerung des Spielers beschränkt sich auf Bewegung und Interaktion (z. B. Markieren, Hacken, Kontrolleffekte), nie auf Schaden.
 - **Die KI ist das ganze Verhalten eines Gegners:** Bewegung und Angriff, also ob, wann und wen er angreift. Ein Gegner muss aufhören können anzugreifen.
-- **Effekte bei Ereignissen** (z. B. `on_death`) stehen als Liste im Eintrag. Neue Effekte sind neue Funktionen, `Enemy` ändert sich dafür nicht.
+- **Effekte bei Ereignissen** (z. B. `on_death`) stehen als Liste im Eintrag, bei Gegnern wie beim Spieler. Neue Effekte sind neue Funktionen in `systems/effects.py`, die Objekte ändern sich dafür nicht.
 
 ### Tags
 
@@ -60,7 +61,7 @@ Ob ein Angriff ein Ziel trifft, entscheidet nur `can_hit()` über Mengen von Tag
 
 ### Trefferablauf
 
-Erkennen, Reaktion und Wirkung sind getrennt: Erkannt wird nur zentral in `check_hits()`. Was danach mit dem Angriff passiert, entscheidet das Projektil in `on_hit()`. Was am Ziel passiert (Schaden, Unverwundbarkeit, später Schild und Resistenzen), entscheidet das Ziel in `take_damage()`.
+Erkennen, Reaktion und Wirkung sind getrennt: Erkannt wird nur zentral in `check_hits()`. Was danach mit dem Angriff passiert, entscheidet das Projektil in `on_hit()`. Was am Ziel passiert (Schaden, Unverwundbarkeit, Unsterblichkeit, später Schild und Resistenzen), entscheidet die Regel `take_damage()` in `combat.py` anhand der Attribute des Ziels; das Ziel liefert nur die Werte. Schaden hängt nicht am Projektil: Zonen und Effekte rufen dieselbe Funktion auf.
 
 ## Formen und Darstellung
 

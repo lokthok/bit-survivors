@@ -5,7 +5,6 @@ from game.data.enemy_data import ENEMY_DEFINITIONS, ENEMY_DEFAULTS
 from game.objects.game_object import GameObject
 from game.objects.weapon import Weapon
 from game.systems.ai import AI_TYPES
-from game.systems.effects import EFFECTS
 from game.systems.shapes import SHAPES, Circle, shrink
 from game.systems.definitions import with_defaults
 from game.systems.events import add_event
@@ -40,6 +39,9 @@ class Enemy(GameObject):
         self.max_health = definition["max_health"]
         self.health = self.max_health
         self.immortal = definition["immortal"]
+        self.invulnerable_time = definition["invulnerable_time"]
+        self.invulnerable_timer = 0
+        self.remove_on_death = definition["remove_on_death"]
         self.speed = definition["speed"]
         self.color = definition["color"]
         self.border_color = definition["border_color"]
@@ -62,6 +64,7 @@ class Enemy(GameObject):
 
 
     def update(self, dt):
+        self.invulnerable_timer -= dt
         if self.hit_time is not None:
             self.hit_time += dt
             if self.hit_time >= c.HIT_FLASH_DURATION:
@@ -129,35 +132,3 @@ class Enemy(GameObject):
         if pixel:
             return pygame.transform.scale(layer, (size * c.ENEMY_PIXEL_SIZE, size * c.ENEMY_PIXEL_SIZE))
         return pygame.transform.smoothscale(layer, (size // factor, size // factor))
-
-
-    def take_damage(self, amount, source):
-        # Start the hit flash, or restart it if it is still running
-        self.hit_time = 0
-        self.health -= amount
-        add_event("hit", {
-            "target": self,
-            "amount": amount,
-            "source": source,
-            "health": self.health,
-        })
-        if self.health <= 0:
-            if self.immortal:
-                self.health = self.max_health
-                add_event("refilled", {
-                    "target": self,
-                    "health": self.health,
-                    "reason": "immortal",
-                })
-            else:
-                self.die()
-
-
-    def die(self):
-        # Runs the effects from on_death, then leaves the game.
-        add_event("died", {
-            "target": self,
-        })
-        for effect in self.on_death:
-            EFFECTS[effect["effect"]](self, effect)
-        self.kill()
