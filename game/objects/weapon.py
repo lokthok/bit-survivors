@@ -69,6 +69,13 @@ class Weapon:
                 self.chosen_targets = targets
                 self.state = "charging"
                 self.timer = self.charge_time
+                for target in targets:
+                    add_event("target_selected", {
+                        "owner": self.owner,
+                        "weapon": self,
+                        "target": target,
+                        "charge_time": self.charge_time,
+                    })
                 self.display.start()
 
         if self.state == "charging":

@@ -27,7 +27,7 @@ def call_subscribers():
     for entry in current:
         event_type = entry[0]
         data = entry[1]
-        if c.PRINT_EVENTS:
+        if c.LOG_RAW_EVENTS:
             print(event_type, data)
         if event_type in subscribers:
             for subscriber in subscribers[event_type]:

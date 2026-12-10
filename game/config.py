@@ -9,8 +9,9 @@ from pathlib import Path
 # ============================================================
 
 DEBUG = False
-# PRINT_EVENTS: print every event unformatted in the terminal when it is processed (all types, all data)
-PRINT_EVENTS = False
+# LOG_RAW_EVENTS: show every event unformatted in the terminal when it is processed (all types, all data),
+# independent of the combat log
+LOG_RAW_EVENTS = False
 DEBUG_COLOR = (255, 0, 0)
 DEBUG_FONT_SIZE = 20
 DEBUG_LABEL_MARGIN = 10
