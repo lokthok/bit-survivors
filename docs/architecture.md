@@ -41,8 +41,9 @@ Die vollständige Wissensquelle des Projekts ist die Gesamtdokumentation außerh
 ## Kampfsystem
 
 - **Waffen sind nicht an einen Träger gebunden:** Eine Waffe braucht vom Besitzer nur `position` und `target_tags`. Spieler und Gegner tragen dieselbe Klasse `Weapon`.
-- **Waffe und Projektil getrennt:** Die Waffe entscheidet, wann und auf wen gefeuert wird; das Projektil bewegt sich und trifft.
-- **KI entscheidet nur die Bewegung.** Sie darf den Zustand der Waffen ihres Besitzers lesen, die Waffen feuern selbst.
+- **Waffe und Projektil getrennt:** Die Waffe feuert und erzeugt das Projektil; das Projektil bewegt sich und trifft. Wann und auf wen gefeuert wird, entscheidet beim Spieler die Waffe selbst, beim Gegner die KI.
+- **Spieler und Gegner unterscheiden sich in der Steuerung der Waffen.** Die Waffen des Spielers arbeiten selbstständig, solange sie eingeschaltet sind; die Steuerung des Spielers beschränkt sich auf Bewegung und Interaktion (z. B. Markieren, Hacken, Kontrolleffekte), nie auf Schaden.
+- **Die KI ist das ganze Verhalten eines Gegners:** Bewegung und Angriff, also ob, wann und wen er angreift. Ein Gegner muss aufhören können anzugreifen.
 - **Effekte bei Ereignissen** (z. B. `on_death`) stehen als Liste im Eintrag. Neue Effekte sind neue Funktionen, `Enemy` ändert sich dafür nicht.
 
 ### Tags
