@@ -8,6 +8,7 @@ from game.systems.ai import AI_TYPES
 from game.systems.effects import EFFECTS
 from game.systems.shapes import SHAPES, Circle, shrink
 from game.systems.definitions import with_defaults
+from game.systems.events import add_event
 
 
 class Enemy(GameObject):
@@ -130,15 +131,28 @@ class Enemy(GameObject):
         # Start the hit flash, or restart it if it is still running
         self.hit_time = 0
         self.health -= amount
+        add_event("hit", {
+            "target": self,
+            "amount": amount,
+            "source": source,
+            "health": self.health,
+        })
         if self.health <= 0:
             if self.immortal:
                 self.health = self.max_health
+                add_event("refilled", {
+                    "target": self,
+                    "health": self.health,
+                })
             else:
                 self.die()
 
 
     def die(self):
         # Runs the effects from on_death, then leaves the game.
+        add_event("died", {
+            "target": self,
+        })
         for effect in self.on_death:
             EFFECTS[effect["effect"]](self, effect)
         self.kill()

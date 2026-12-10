@@ -15,7 +15,8 @@ Die vollständige Wissensquelle des Projekts ist die Gesamtdokumentation außerh
 - **Namen:** Waffen und Projektilstile heißen `<seite>_<name>` (`player_…`, `enemy_…`).
 - **Grundwerte:** Werte aus `config.py` und `data/` werden nur in `__init__` gelesen, Instanzattributen zugewiesen und nie verändert; die Logik arbeitet nur mit `self.…`.
 - **Zustandsänderungen** laufen über genau eine Methode: Schaden über `take_damage(amount, source)`, Tod über `die()`, nie `kill()` direkt im Game Loop.
-- **Kommentare** im Code auf Englisch, als eigene Zeilen oder Überschriften über dem Code, nicht hinter Codezeilen.
+- **Sprache:** Das Spiel ist vollständig Englisch: Code, Namen, Kommentare, Event-Typen und Keys, Ausgaben im Terminal, Kampflog und alle Texte im Spiel. Deutsch ist nur die Dokumentation in `docs/` und die README.
+- **Kommentare** im Code als eigene Zeilen oder Überschriften über dem Code, nicht hinter Codezeilen.
 - **Imports** absolut vom Projektordner aus.
 - **Rauchtest** `uv run python tests/smoke_test.py` nach jedem Umbau.
 
@@ -25,6 +26,17 @@ Die vollständige Wissensquelle des Projekts ist die Gesamtdokumentation außerh
 - **Werte in Sekunden, nie in Schritten oder Frames:** Zeiten in Sekunden, Strecken in Pixeln, Geschwindigkeiten in px/s. Kein Wert und kein Code zählt Logikschritte, damit `LOGIC_RATE` änderbar bleibt.
 - **Zufall:** Zufall, der die Spiellogik beeinflusst, kommt aus einem Generator mit festem Startwert; rein optischer Zufall (Partikel, Schweif) aus einem eigenen Generator. So bleibt das Spiel wiederholbar (Replays, Tests).
 - **Interpoliertes Zeichnen:** `draw()` zeichnet bewegte Objekte zwischen ihrer Position vor und nach dem letzten Logikschritt. Die Logik selbst rechnet nie mit interpolierten Werten.
+
+## Ereignisse
+
+- **Jedes spielrelevante Ergebnis wird gemeldet.** Die Methode, die ein Ergebnis herbeiführt (Schaden, Heilung, Auffüllen, Tod, Schuss, Erscheinen eines Gegners), meldet es im selben Zug mit `add_event(typ, daten)`. Das gilt ab jetzt für jede neue Methode dieser Art.
+- **Gemeldet wird, was einmal passiert, nicht was laufend gilt.** Bewegung, Zielen, Alter, Timer und alles, was in jedem Logikschritt neu berechnet wird, erzeugt keine Meldung, ebenso reine Optik (Partikel, Schweif, Blitz).
+- **Gemeldet wird an genau einer Stelle:** in der Methode, über die die Zustandsänderung läuft (siehe Aufbau), nicht beim Aufrufer. Ein Tod wird in `die()` gemeldet, nicht dort, wo `die()` aufgerufen wird; ein neuer Gegner in `Enemy.__init__`, nicht im Spawner.
+- **Zeitpunkt in der Methode:** nach der Zustandsänderung, die gemeldet wird, und vor allem, was daraus folgt. Ein Treffer wird nach dem Abzug des Schadens gemeldet und vor Tod oder Auffüllen, damit die Reihenfolge in der Warteschlange stimmt.
+- **Die meldende Methode kennt keine Zuhörer.** Regeln bleiben in ihren Methoden; Reaktionen (Kampflog, Sound, Statistik, Trigger) melden sich mit `add_subscriber` an. Für eine neue Reaktion ändert sich die meldende Methode nicht.
+- **Aufbau einer Meldung:** Typ als String, Daten als Dictionary. Objekte kommen als Referenz hinein, Werte, die sich bis zur Verarbeitung ändern können (z. B. Leben), als Zahl.
+- **Keine Wiederholung über Meldungen hinweg:** Was eine frühere Meldung schon enthält, steht in der folgenden nicht noch einmal. `"died"` nennt keinen Angreifer, der steht im `"hit"` direkt davor.
+- **Abarbeitung:** `call_subscribers()` einmal pro Logikschritt direkt nach `check_hits()`. Meldungen, die beim Abarbeiten entstehen, kommen im nächsten Schritt dran.
 
 ## Kampfsystem
 

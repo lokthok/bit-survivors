@@ -16,6 +16,8 @@ from game.systems.collision import separate, block_player
 from game.systems.combat import check_hits
 from game.systems.definitions import with_defaults
 from game.systems.randomness import seed_logic
+from game.systems.events import call_subscribers
+from game.systems.combat_log import start_combat_log
 
 
 def delta_time(clock):
@@ -53,6 +55,7 @@ def game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, 
             separate(enemies)
             block_player(player, enemies)
             check_hits(projectiles, GameObject.all_objects)
+            call_subscribers()
             accumulator -= step
             steps += 1
         # Limit reached: drop the rest, the game slows down for a moment instead of falling behind
@@ -131,4 +134,5 @@ def run_game():
 
     grid = Grid(map.get_rect(), map_definition)
 
+    start_combat_log()
     game_loop(screen, clock, updatable, drawable, enemies, projectiles, player, camera, grid)

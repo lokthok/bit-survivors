@@ -1,0 +1,30 @@
+# Combat log: subscribes to the combat events and prints one readable line per event in the terminal.
+from game.systems.events import add_subscriber
+
+
+def name_of(obj):
+    # Enemies carry their name from the data (bit, byte), everything else is named by its class
+    if hasattr(obj, "name"):
+        return obj.name.capitalize()
+    return type(obj).__name__
+
+
+def log_hit(data):
+    attacker = name_of(data["source"].owner)
+    target = name_of(data["target"])
+    weapon = data["source"].weapon.name
+    print(f"{attacker} hits {target} ({weapon}): {data['amount']} damage, {data['health']} health left")
+
+
+def log_refilled(data):
+    print(f"{name_of(data['target'])} refilled to {data['health']} health")
+
+
+def log_died(data):
+    print(f"{name_of(data['target'])} died")
+
+
+def start_combat_log():
+    add_subscriber("hit", log_hit)
+    add_subscriber("refilled", log_refilled)
+    add_subscriber("died", log_died)
