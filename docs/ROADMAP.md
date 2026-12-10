@@ -2,6 +2,15 @@
 
 Arbeitsliste für den aktuellen Plan, kein Gesetz. Alles Spätere steht im Backlog der Gesamtdokumentation außerhalb des Repos und kommt erst hierher, wenn es drankommt. Vor jedem Schritt wird geprüft, ob er so noch sinnvoll ist, und die Liste wird angepasst. Erledigte Punkte werden gelöscht, der Verlauf steht in den Commits. Punkte, die nicht erledigt, sondern gestrichen oder umformuliert werden, kommen vorher in die Gesamtdokumentation (außerhalb des Repos), damit keine Idee verloren geht.
 
-## Als Nächstes (Reihenfolge noch abzustimmen)
+## Aktuell: Tastenbelegung über Aktionen
+
+- [ ] Eingabe nach dem Command-Muster (Nystrom, „Game Programming Patterns“, Kapitel „Command“): Eine Taste löst nicht direkt Code aus, sondern wird auf eine benannte Aktion abgebildet; die Aktion wird an anderer Stelle ausgeführt. Kein Code außer `systems/input.py` kennt eine Taste
+  - [ ] Belegung als Daten: `game/data/input_data.py`, ein Dictionary Aktion → Taste (heute: Waffen umschalten E, Debug-Heilen Q, Bewegen W A S D)
+  - [ ] Einmal gedrückte Tasten in Aktionsnamen übersetzen (`game/systems/input.py`)
+  - [ ] Aktionen ausführen über ein Dictionary Aktion → Funktion (wie `EFFECTS`); `game_loop.py` fragt keine Tasten mehr ab
+  - [ ] Gehaltene Tasten (Bewegung) über dieselbe Belegung; `Player.get_facing()` fragt keine Tasten mehr ab
+  - Grundlage für Replays (Aufzeichnung der Aktionen pro Logikschritt), Controller und Umbelegen ohne Code
+
+## Danach
 
 - [ ] Gegner: Die KI bestimmt, ob, wann und wen ein Gegner angreift; heute feuern die Waffen der Gegner noch selbst, sobald ein Ziel in Reichweite ist
