@@ -5,7 +5,7 @@ Arbeitsliste für den aktuellen Plan, kein Gesetz. Alles Spätere steht im Backl
 ## Aktuell: Tastenbelegung über Aktionen
 
 - [ ] Eingabe nach dem Command-Muster (Nystrom, „Game Programming Patterns“, Kapitel „Command“): Eine Taste löst nicht direkt Code aus, sondern wird auf eine benannte Aktion abgebildet; die Aktion wird an anderer Stelle ausgeführt. Kein Code außer `systems/input.py` kennt eine Taste
-  - [ ] Belegung als Daten: `game/data/input_data.py`, ein Dictionary Aktion → Taste (heute: Waffen umschalten E, Debug-Heilen Q, Bewegen W A S D)
+  - [x] Belegung als Daten: `game/data/input_data.py`, ein Dictionary Aktion → Taste (`weapon_toggle` T, `repair_cycle` F, Bewegen W A S D; vorher E und Q)
   - [ ] Einmal gedrückte Tasten in Aktionsnamen übersetzen (`game/systems/input.py`)
   - [ ] Aktionen ausführen über ein Dictionary Aktion → Funktion (wie `EFFECTS`); `game_loop.py` fragt keine Tasten mehr ab
   - [ ] Gehaltene Tasten (Bewegung) über dieselbe Belegung; `Player.get_facing()` fragt keine Tasten mehr ab
