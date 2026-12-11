@@ -8,7 +8,7 @@ from pathlib import Path
 # Debug
 # ============================================================
 
-DEBUG = False
+DEBUG = True
 # DEBUG_SHOW_WEAPON_RANGE: in debug mode, draw the range of the player's weapons as a ring
 DEBUG_SHOW_WEAPON_RANGE = False
 # LOG_RAW_EVENTS: show every event unformatted in the terminal when it is processed (all types, all data),

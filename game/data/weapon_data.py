@@ -101,7 +101,7 @@ WEAPON_DEFINITIONS = {
         # Gameplay (required)
         "range": 500,
         "damage": 1,
-        "cooldown": 0.1,
+        "cooldown": 1.0,
         "projectile_lifetime": 3,
 
         # Gameplay (changed)
